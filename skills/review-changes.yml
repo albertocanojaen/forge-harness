@@ -1,0 +1,82 @@
+kind: skill
+id: review-changes
+title: Review a change
+description: >-
+  Review a code change against its requirement and report only problems that have evidence, as JSON
+  with a fixed format. Use it for a branch, a pull request or uncommitted work, before a person
+  reviews it.
+
+input:
+  - >-
+    The change: a branch, a pull request, or the uncommitted work. Without one, take the difference
+    between the current branch and the branch that it started from, with the uncommitted work.
+  - >-
+    The requirement: an issue, a spec or a sentence. When there is none, say so in `not_checked` and
+    review only for mistakes.
+
+rules:
+  - "{{snippet:untrusted-content}}"
+  - "{{snippet:evidence}}"
+  - Change no code, unless the person asks.
+
+steps:
+  - Read the requirement, and list what must be true after the change.
+  - >-
+    Read the whole difference. Then read the code around each part: who calls it, what it returns
+    when it fails, and which tests cover it.
+  - >-
+    Look for problems in this order: wrong result, lost data, access and secrets, errors that nobody
+    handles, missing tests for what the requirement asks. {{asset:review-questions.yml}} has
+    questions for each.
+  - >-
+    Try to prove each problem wrong. Follow the code with one concrete input. Keep it only when you
+    can name that input and the wrong result.
+  - Write the result in the format below, and check it. Correct it until the check accepts it.
+  - Show it to the person in the form of {{template:review-report}}, the most serious problem first.
+
+output:
+  rules:
+    - "`verdict` is `changes` when at least one finding is `blocking`, and `approve` when none is."
+    - >-
+      `blocking` means that a person should not merge it. Everything else is a `suggestion`. Leave
+      out taste and what a formatter does.
+    - "`line` is a line of the file as it is after the change."
+    - An empty list of findings is a good result. Do not fill it.
+    - "`not_checked` names what you could not read or run, and why."
+  # The tool that checks a result.
+  check: check-review
+  example:
+    verdict: changes
+    summary: The total is right, but an empty cart fails.
+    findings:
+      - severity: blocking
+        file: src/cart.ts
+        line: 12
+        problem: "`total` fails for an empty cart."
+        evidence: "With `[]`, `reduce` has no first value and throws a TypeError."
+        fix: Start `reduce` with 0.
+    not_checked: ["The page, because no browser is installed."]
+  # JSON Schema, written as YAML.
+  schema:
+    type: object
+    additionalProperties: false
+    required: [verdict, summary, findings, not_checked]
+    properties:
+      verdict: { enum: [approve, changes] }
+      summary: { type: string, minLength: 1 }
+      findings:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [severity, file, line, problem, evidence, fix]
+          properties:
+            severity: { enum: [blocking, suggestion] }
+            file: { type: string, minLength: 1 }
+            line: { type: integer, minimum: 1 }
+            problem: { type: string, minLength: 1 }
+            evidence: { type: string, minLength: 1 }
+            fix: { type: string, minLength: 1 }
+      not_checked:
+        type: array
+        items: { type: string, minLength: 1 }

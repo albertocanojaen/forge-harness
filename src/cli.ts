@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { buildAll } from "./build.ts";
-import { loadCatalog } from "./load.ts";
+import { type Catalog, loadCatalog } from "./load.ts";
 import { render, together } from "./render.ts";
 import { ENVIRONMENTS } from "./schema.ts";
 
@@ -17,9 +17,9 @@ function fail(text: string): never {
 const USAGE = `Usage: node src/cli.ts build | verify | unpack BUNDLE ENVIRONMENT FOLDER [OPTIONAL...]`;
 if (!["build", "verify", "unpack"].includes(command ?? "")) fail(USAGE);
 /** Writes a bundle in a folder, to try it before Forge can install it. It never replaces a file. */
-function unpack() {
+function unpack(catalog: Catalog) {
   const [name = "", environment, target, ...chosen] = args;
-  const bundle = catalog.compositions.get(name);
+  const bundle = catalog.harness.bundles.find(({ id }) => id === name);
   const known = ENVIRONMENTS.find((one) => one === environment);
   if (!bundle || !known || !target) fail(USAGE);
   const { files, optional, notes } = render(catalog, bundle, known);
@@ -41,10 +41,9 @@ function unpack() {
 }
 
 const { catalog, problems } = loadCatalog(root);
-if (problems.length > 0)
+if (!catalog || problems.length > 0)
   fail(`The catalog is not right:\n${problems.map((one) => `- ${one}`).join("\n")}`);
-const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-const files = buildAll(catalog, version);
+const files = buildAll(catalog);
 
 if (command === "build") {
   rmSync(folder, { recursive: true, force: true });
@@ -54,7 +53,7 @@ if (command === "build") {
   }
   console.log(`Wrote ${files.length} files to built/.`);
 } else if (command === "unpack") {
-  unpack();
+  unpack(catalog);
 } else {
   const read = (path: string) => {
     try {
@@ -74,6 +73,6 @@ if (command === "build") {
     );
   }
   console.log(
-    `The catalog is right: ${catalog.compositions.size} bundle(s), ${files.length} files.`,
+    `The catalog is right: ${catalog.harness.bundles.length} bundle(s), ${files.length} files.`,
   );
 }

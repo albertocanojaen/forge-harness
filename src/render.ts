@@ -1,12 +1,18 @@
 import { stringify } from "yaml";
-import type { Agent, Catalog, File, Guidance, Prompt, Skill } from "./load.ts";
-import type { Composition, Environment, Integration, Tool } from "./schema.ts";
+import { type Catalog, type File, fill } from "./load.ts";
+import type { Ability, Bundle, Environment, Mcp, Of } from "./schema.ts";
+
+/** A resource with its text ready, so that a target only decides where it goes and with which fields. */
+type Ready<T> = T & { body: string };
+type Agent = Ready<Of<"agents">>;
+type Rule = Ready<Of<"rules">>;
+type Prompt = Ready<Of<"prompts">>;
 
 /** `merge` is for a JSON file that the workspace can have already: only these keys are added. */
 export type Output = File & { merge?: true };
-export type Bundle = {
+export type Rendered = {
   files: Output[];
-  /** Each optional integration, with the files for all chosen ones merged one by one. */
+  /** The files of each optional MCP server. */
   optional: Record<string, Output[]>;
   /** What this environment cannot do, for a person. */
   notes: string[];
@@ -16,17 +22,17 @@ const markdown = (fields: object, body: string) =>
   `---\n${stringify(fields, { lineWidth: 0 })}---\n\n${body}`;
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
-const CLAUDE_TOOLS: Record<Tool, string[]> = {
+const CLAUDE: Record<Ability, string[]> = {
   read: ["Read"],
   search: ["Grep", "Glob"],
   edit: ["Edit", "Write"],
   shell: ["Bash"],
   web: ["WebFetch", "WebSearch"],
 };
-const COPILOT_TOOLS: Record<Tool, string> = {
+const COPILOT: Record<Ability, string> = {
   ...{ read: "read", search: "search", edit: "edit", shell: "execute", web: "web" },
 };
-const OPENCODE_TOOLS: Record<Tool, string[]> = {
+const OPENCODE: Record<Ability, string[]> = {
   read: ["read"],
   search: ["glob", "grep"],
   edit: ["edit"],
@@ -44,27 +50,24 @@ const OPENCODE_SECRETS = [
 type Target = {
   skills: string;
   agent: (agent: Agent) => File;
-  guidance: (guidance: Guidance) => Output[];
+  rule: (rule: Rule) => Output[];
   /** Without it, the environment has no prompts. */
   prompt?: (prompt: Prompt) => File;
-  integration: (integration: Integration) => Output;
+  mcp: (mcp: Mcp) => Output;
 };
 
-const copilotAgent = ({ id, description, tools, body }: Agent): File => ({
+const copilotAgent = ({ id, description, can, body }: Agent): File => ({
   path: `.github/agents/${id}.agent.md`,
-  content: markdown(
-    { name: id, description, tools: tools.map((tool) => COPILOT_TOOLS[tool]) },
-    body,
-  ),
+  content: markdown({ name: id, description, tools: can.map((one) => COPILOT[one]) }, body),
 });
-const copilotGuidance = ({ id, description, applies_to = ["**"], body }: Guidance): Output[] => [
+const copilotRule = ({ id, description, applies_to = ["**"], body }: Rule): Output[] => [
   {
     path: `.github/instructions/${id}.instructions.md`,
     content: markdown({ description, applyTo: applies_to.join(",") }, body),
   },
 ];
 
-const server = (one: Integration, variable: (name: string) => string, local: object) => {
+const server = (one: Mcp, variable: (name: string) => string, local: object) => {
   if ("url" in one) {
     const headers = one.token && { Authorization: `Bearer ${variable(one.token)}` };
     return { type: "http", url: one.url, ...(headers && { headers }) };
@@ -77,19 +80,19 @@ const server = (one: Integration, variable: (name: string) => string, local: obj
 const TARGETS: Record<Environment, Target> = {
   "claude-code": {
     skills: ".claude/skills",
-    agent: ({ id, description, tools, skills, body }) => ({
+    agent: ({ id, description, can, skills, body }) => ({
       path: `.claude/agents/${id}.md`,
       content: markdown(
         {
           name: id,
           description,
-          tools: tools.flatMap((tool) => CLAUDE_TOOLS[tool]).join(", "),
+          tools: can.flatMap((one) => CLAUDE[one]).join(", "),
           ...(skills.length > 0 && { skills }),
         },
         body,
       ),
     }),
-    guidance: ({ id, applies_to, body }) => [
+    rule: ({ id, applies_to, body }) => [
       {
         path: `.claude/rules/${id}.md`,
         content: applies_to ? markdown({ paths: applies_to }, body) : body,
@@ -102,7 +105,7 @@ const TARGETS: Record<Environment, Target> = {
         body,
       ),
     }),
-    integration: (one) => ({
+    mcp: (one) => ({
       path: ".mcp.json",
       content: json({ mcpServers: { [one.id]: server(one, (name) => `\${${name}}`, {}) } }),
       merge: true,
@@ -111,7 +114,7 @@ const TARGETS: Record<Environment, Target> = {
   copilot: {
     skills: ".github/skills",
     agent: copilotAgent,
-    guidance: copilotGuidance,
+    rule: copilotRule,
     prompt: ({ id, description, argument_hint, body }) => ({
       path: `.github/prompts/${id}.prompt.md`,
       content: markdown(
@@ -120,7 +123,7 @@ const TARGETS: Record<Environment, Target> = {
         body.replaceAll("$ARGUMENTS", `\${input:arguments:${argument_hint ?? "More details"}}`),
       ),
     }),
-    integration: (one) => ({
+    mcp: (one) => ({
       path: ".vscode/mcp.json",
       content: json({
         servers: { [one.id]: server(one, (name) => `\${env:${name}}`, { type: "stdio" }) },
@@ -131,8 +134,8 @@ const TARGETS: Record<Environment, Target> = {
   "copilot-cli": {
     skills: ".github/skills",
     agent: copilotAgent,
-    guidance: copilotGuidance,
-    integration: (one) => ({
+    rule: copilotRule,
+    mcp: (one) => ({
       path: ".github/mcp.json",
       content: json({
         mcpServers: {
@@ -144,7 +147,7 @@ const TARGETS: Record<Environment, Target> = {
   },
   opencode: {
     skills: ".opencode/skills",
-    agent: ({ id, description, tools, body }) => ({
+    agent: ({ id, description, can, body }) => ({
       path: `.opencode/agents/${id}.md`,
       content: markdown(
         {
@@ -153,18 +156,18 @@ const TARGETS: Record<Environment, Target> = {
           // The last rule that fits wins.
           permissions: [
             { action: "*", resource: "*", effect: "deny" },
-            ...[...tools.flatMap((tool) => OPENCODE_TOOLS[tool]), "skill"].map((action) => ({
+            ...[...can.flatMap((one) => OPENCODE[one]), "skill"].map((action) => ({
               ...{ action, resource: "*", effect: "allow" },
             })),
-            ...(tools.includes("read") ? OPENCODE_SECRETS : []),
+            ...(can.includes("read") ? OPENCODE_SECRETS : []),
           ],
         },
         body,
       ),
     }),
-    // It cannot load guidance only for some files, so the text says for which ones it counts.
-    guidance: ({ id, applies_to, body }) => {
-      const path = `.opencode/guidance/${id}.md`;
+    // It cannot load a rule only for some files, so the text says for which ones it counts.
+    rule: ({ id, applies_to, body }) => {
+      const path = `.opencode/rules/${id}.md`;
       const scope = applies_to?.map((one) => `\`${one}\``).join(", ");
       return [
         { path, content: scope ? `This counts only for files like ${scope}.\n\n${body}` : body },
@@ -179,7 +182,7 @@ const TARGETS: Record<Environment, Target> = {
       path: `.opencode/commands/${id}.md`,
       content: markdown({ description }, body),
     }),
-    integration: (one) => {
+    mcp: (one) => {
       const variable = (name: string) => `{env:${name}}`;
       const { url, headers } = server(one, variable, {}) as { url?: string; headers?: object };
       const entry =
@@ -230,29 +233,74 @@ export function together(files: Output[]): Output[] {
   return [...all.values()].sort((a, b) => (a.path < b.path ? -1 : 1));
 }
 
-/** The files of a composition for one environment. */
-export function render(catalog: Catalog, one: Composition, environment: Environment): Bundle {
+const bullets = (all: string[]) => all.map((one) => `- ${one.trim()}`).join("\n");
+
+/** The folder of a skill: its text, and the assets, templates and tool that it names. */
+function skillFiles(catalog: Catalog, one: Of<"skills">): File[] {
+  const { id, title, description, input, rules, steps, output } = one;
+  const tool = catalog.tools.get(output.check);
+  if (!tool) throw new Error(`There is no tool ${output.check}`);
+  const files = new Map<string, string>([
+    ["output.schema.json", json({ title: `Result of ${id}`, ...output.schema })],
+    [`scripts/${tool.file}`, catalog.scripts.get(tool.id) ?? ""],
+  ]);
+  const ready = (text: string) =>
+    fill(text, ({ type, name }) => {
+      if (type === "snippet") return catalog.snippets.get(name)?.text.trim() ?? "";
+      const template = type === "template" ? catalog.templates.get(name) : undefined;
+      const path = template ? `templates/${template.file}` : `assets/${name}`;
+      files.set(path, template ? template.content : (catalog.assets.get(name) ?? ""));
+      return `[${path}](${path})`;
+    });
+  const all = (texts: string[]) => bullets(texts.map(ready));
+  const body = [
+    `# ${title}`,
+    `## Input\n\n${all(input)}`,
+    ...(rules.length > 0 ? [`## Rules\n\n${all(rules)}`] : []),
+    `## Steps\n\n${steps.map((step, i) => `${i + 1}. ${ready(step).trim()}`).join("\n")}`,
+    "## Output\n\nOne JSON object, as in [output.schema.json](output.schema.json):",
+    `\`\`\`json\n${json(output.example)}\`\`\``,
+    ...(output.rules.length > 0 ? [all(output.rules)] : []),
+    `Write it to a file in a temporary folder, not in the repo. Then check it from the root of the repo. The script is in the folder of this skill:`,
+    `\`\`\`sh\n${tool.runs_with} <folder of this skill>/scripts/${tool.file} result.json\n\`\`\``,
+  ].join("\n\n");
+  return [
+    { path: "SKILL.md", content: markdown({ name: id, description }, `${body}\n`) },
+    ...[...files].map(([path, content]) => ({ path, content })),
+  ];
+}
+
+/** The files of a bundle for one environment. */
+export function render(catalog: Catalog, one: Bundle, environment: Environment): Rendered {
   const target = TARGETS[environment];
+  const { prompt } = target;
   const get = <T>(from: Map<string, T>, names: string[]): T[] =>
     names.flatMap((name) => from.get(name) ?? []);
-  const skillFiles = ({ id, description, body, files }: Skill): File[] =>
-    [{ path: "SKILL.md", content: markdown({ name: id, description }, body) }, ...files].map(
-      ({ path, content }) => ({ path: `${target.skills}/${id}/${path}`, content }),
-    );
-  const { prompt } = target;
+  const ready = (text: string) =>
+    `${fill(text, ({ name }) => catalog.snippets.get(name)?.text.trim() ?? "").trim()}\n`;
   return {
     files: together([
-      ...get(catalog.skills, one.skills).flatMap(skillFiles),
-      ...get(catalog.agents, one.agents).map(target.agent),
-      ...get(catalog.guidance, one.guidance).flatMap(target.guidance),
-      ...(prompt ? get(catalog.prompts, one.prompts).map(prompt) : []),
-      ...get(catalog.integrations, one.integrations).map(target.integration),
+      ...get(catalog.skills, one.skills).flatMap((skill) =>
+        skillFiles(catalog, skill).map(({ path, content }) => ({
+          path: `${target.skills}/${skill.id}/${path}`,
+          content,
+        })),
+      ),
+      ...get(catalog.agents, one.agents).map((agent) =>
+        target.agent({ ...agent, body: ready(agent.instructions) }),
+      ),
+      ...get(catalog.rules, one.rules).flatMap((rule) =>
+        target.rule({ ...rule, body: ready(`# ${rule.title}\n\n${bullets(rule.rules)}`) }),
+      ),
+      ...(prompt
+        ? get(catalog.prompts, one.prompts).map((each) =>
+            prompt({ ...each, body: ready(each.text) }),
+          )
+        : []),
+      ...get(catalog.mcps, one.mcps).map(target.mcp),
     ]),
     optional: Object.fromEntries(
-      get(catalog.integrations, one.optional.integrations).map((integration) => [
-        integration.id,
-        [target.integration(integration)],
-      ]),
+      get(catalog.mcps, one.optional.mcps).map((mcp) => [mcp.id, [target.mcp(mcp)]]),
     ),
     notes:
       !prompt && one.prompts.length > 0

@@ -1,37 +1,57 @@
 # Specification
 
-## Goal
-
-A team chooses a bundle for a step of its work and gets the same way of working in every environment that it uses. The resources are few, tested and maintained in one place.
-
 ## Rules
 
-1. A resource has no text for only one environment. The differences are in `src/render.ts`.
-2. A skill says exactly what comes out, in a section "Output". When the output is data, it has `output.schema.json`, a script that checks it, and good and bad examples in `validation/`.
-3. An agent gets only the tools that it needs, from `read`, `search`, `edit`, `shell` and `web`.
-4. A bundle has all that its agents need, and is for one step.
-5. No file has a secret, only the name of its variable.
-6. Forge copies files. It runs nothing from this repo on the computer of a person.
+1. Every definition is a `.yml` file named after its `id`, and starts with `kind`, `id` and `description`. A field that is not in the table is an error.
+2. Only two things are not definitions: the files in `assets/`, and the script of a tool.
+3. No definition is for only one environment. The differences are in `src/render.ts`.
+4. A skill says exactly what comes out, has a tool that checks it, and has valid and invalid cases in `tests/`.
+5. A bundle has all that its agents need, and is for one step.
+6. No file has a secret, only the name of its variable.
+7. What nothing uses is an error, for snippets, assets, templates and tools.
+8. Forge copies files. It runs nothing from this repo on the computer of a person.
 
-## Resources
+## Definitions
 
-| Kind | File | Fields |
-| --- | --- | --- |
-| Skill | `capabilities/skills/ID/SKILL.md`, with `references/`, `scripts/` and assets next to it | `name`, `description` |
-| Agent | `capabilities/agents/ID.md` | `name`, `description`, `tools`, `skills` |
-| Guidance | `guidance/ID.md` | `description`, `applies_to` (patterns without `,` and `{}`) |
-| Prompt | `support/prompts/ID.md`, with `$ARGUMENTS` for what the person adds | `description`, `argument_hint` |
-| Fragment | `support/fragments/ID.md`, used as `{{fragment:ID}}` | none |
-| Integration | `integrations/ID.yaml`, the format of Forge | `id`, `description`, and `url` with `token`, or `command` with `env` |
-| Composition | `compositions/ID.yaml` | `id`, `step`, `description`, the lists of resources, `optional`, `conflicts` |
+Fields with `?` can be left out.
+
+| Folder | Fields after `kind`, `id` and `description` |
+| --- | --- |
+| `agents/` | `can` (from `read`, `search`, `edit`, `shell`, `web`), `skills?`, `instructions` |
+| `mcps/` | `url` with `token?`, or `command` with `env?` |
+| `prompts/` | `argument_hint?`, `text` (`$ARGUMENTS` is what the person adds) |
+| `rules/` | `title`, `applies_to?` (patterns without `,` and `{}`), `rules` |
+| `skills/` | `title`, `input`, `rules?`, `steps`, `output` with `schema`, `example`, `check`, `rules?` |
+| `snippets/` | `text` |
+| `templates/` | `file`, `content` |
+| `tools/` | `file` (next to the definition), `runs_with` (`node` or `bash`) |
+| `tests/` | Only `kind`, `skill`, `files?` and `cases`, each with `name`, `valid` and `output` |
+
+`harness.yml` has `kind`, `name`, `version` and `bundles`. A bundle has `id`, `step`, `description`, the lists `skills`, `agents`, `rules`, `prompts` and `mcps`, then `optional.mcps` and `conflicts`.
+
+A text uses a snippet as `{{snippet:ID}}`. A skill can also use `{{asset:FILE}}` and `{{template:ID}}`: the file goes with the skill, and the text gets a link to it.
+
+`src/schema.ts` is what checks all of this.
+
+## Where it goes
+
+| | Claude Code | GitHub Copilot in an editor | Copilot CLI | OpenCode |
+| --- | --- | --- | --- | --- |
+| Skills | `.claude/skills` | `.github/skills` | `.github/skills` | `.opencode/skills` |
+| Agents | `.claude/agents` | `.github/agents` | `.github/agents` | `.opencode/agents` |
+| Rules | `.claude/rules` | `.github/instructions` | `.github/instructions` | `.opencode/rules`, in `opencode.json` |
+| Prompts | `.claude/commands` | `.github/prompts` | none, use the skill | `.opencode/commands` |
+| MCP servers | `.mcp.json` | `.vscode/mcp.json` | `.github/mcp.json` | `opencode.json` |
+
+Assets, templates and tools go in the folder of the skill that uses them.
 
 ## What Forge reads
 
-`built/index.json` lists each bundle with its step and, for each environment, its files: `path` in the workspace, `source` in `built/`, and `sha256`. A file with `merge` is JSON that the workspace can have already, so only the missing keys are added. `optional` has what a person can choose, and `integrations` the variables that they must set.
+`built/index.yml` lists each bundle with its step and, for each environment, its files: `path` in the workspace, `source` in `built/`, and `sha256`. A file with `merge` is JSON that the workspace can have already, so only the missing keys are added. `optional` has what a person can choose, and `mcps` the variables that they must set.
 
 ## Limits of the environments
 
-- OpenCode loads guidance for all files. The text says for which ones it counts.
+- OpenCode loads rules for all files. The text says for which ones they count.
 - Copilot CLI has no prompt files. The skill does the same.
 - An agent with `shell` can change files, also when it has no `edit`. Its text forbids it, but nothing stops it.
 - OpenCode also reads `.claude/skills`. A workspace with both gets each skill twice, with the same text.

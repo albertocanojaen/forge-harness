@@ -1,0 +1,56 @@
+kind: test
+skill: review-changes
+# The repo that the results are about.
+files:
+  src/cart.ts: |
+    export const total = (prices: number[]) =>
+      prices.reduce((sum, price) => sum + price);
+cases:
+  - name: a blocking problem
+    valid: true
+    output: &changes
+      verdict: changes
+      summary: An empty cart fails.
+      findings:
+        - &finding
+          severity: blocking
+          file: src/cart.ts
+          line: 2
+          problem: It fails for an empty cart.
+          evidence: "With [], reduce throws a TypeError."
+          fix: Start reduce with 0.
+      not_checked: []
+  - name: only a suggestion
+    valid: true
+    output:
+      verdict: approve
+      summary: It does what the issue asks.
+      findings: [{ <<: *finding, severity: suggestion }]
+      not_checked: [The page.]
+  - name: nothing found
+    valid: true
+    output: { verdict: approve, summary: It does what the issue asks., findings: [], not_checked: [] }
+  - name: approves with a blocking problem
+    valid: false
+    output: { <<: *changes, verdict: approve }
+  - name: asks for changes without a blocking problem
+    valid: false
+    output: { <<: *changes, findings: [] }
+  - name: a line after the end of the file
+    valid: false
+    output: { <<: *changes, findings: [{ <<: *finding, line: 3 }] }
+  - name: a file that does not exist
+    valid: false
+    output: { <<: *changes, findings: [{ <<: *finding, file: src/basket.ts }] }
+  - name: a file outside the repo
+    valid: false
+    output: { <<: *changes, findings: [{ <<: *finding, file: /etc/passwd, line: 1 }] }
+  - name: no evidence
+    valid: false
+    output: { <<: *changes, findings: [{ <<: *finding, evidence: " " }] }
+  - name: not_checked is missing
+    valid: false
+    output: { verdict: approve, summary: It is right., findings: [] }
+  - name: an unknown field
+    valid: false
+    output: { <<: *changes, score: 9 }

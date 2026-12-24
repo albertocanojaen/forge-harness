@@ -1,0 +1,12 @@
+kind: template
+id: review-report
+description: How a person gets to see the result of a review
+file: review-report.md
+content: |
+  **VERDICT:** SUMMARY
+
+  | | Where | Problem | Evidence | Fix |
+  | --- | --- | --- | --- | --- |
+  | SEVERITY | `FILE:LINE` | PROBLEM | EVIDENCE | FIX |
+
+  **Not checked:** NOT_CHECKED

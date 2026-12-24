@@ -1,6 +1,6 @@
 {
   "files": {
-    "includes": ["src/**", "capabilities/**/*.mjs", "*.json"]
+    "includes": ["src/**", "tools/*.mjs", "*.json"]
   },
   "formatter": {
     "indentStyle": "space",

@@ -1,6 +1,5 @@
 {
   "name": "forge-harness",
-  "version": "0.1.0",
   "private": true,
   "description": "A curated catalog of agent resources that Forge installs as bundles",
   "type": "module",

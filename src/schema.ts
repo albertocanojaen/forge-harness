@@ -3,75 +3,130 @@ import { z } from "zod";
 export const ENVIRONMENTS = ["claude-code", "copilot", "copilot-cli", "opencode"] as const;
 export type Environment = (typeof ENVIRONMENTS)[number];
 
-const line = z
-  .string()
-  .trim()
-  .min(1)
-  .max(1024)
-  .regex(/^[^\r\n]*$/, "write it on one line");
+const text = z.string().trim().min(1, "write a text");
+const line = text.max(1024).regex(/^[^\r\n]*$/, "write it on one line");
 export const id = z
   .string()
   .max(64)
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use small letters, digits and "-"');
+const fileName = z
+  .string()
+  .regex(/^[a-z0-9][a-z0-9.-]*$/, "write the name of a file, without a folder");
 /** Copilot separates patterns with a comma, so a pattern cannot have one, also not in braces. */
 const glob = z
   .string()
   .regex(/^[^\s,{}!][^\s,{}]*$/, "write one pattern, without , { } and spaces");
+const ids = z.array(id).default([]);
+/** What every definition starts with. */
+const head = <K extends string>(kind: K) => ({ kind: z.literal(kind), id, description: line });
 
-export const skillSchema = z.strictObject({ name: id, description: line });
+export const skill = z.strictObject({
+  ...head("skill"),
+  title: line,
+  input: z.array(text).min(1),
+  rules: z.array(text).default([]),
+  steps: z.array(text).min(1),
+  /** The contract: exactly what comes out. */
+  output: z.strictObject({
+    schema: z.record(z.string(), z.unknown()),
+    example: z.unknown(),
+    rules: z.array(text).default([]),
+    /** The tool that checks a result. */
+    check: id,
+  }),
+});
 
 /** One word for what each environment names in another way. */
-export const TOOLS = ["read", "search", "edit", "shell", "web"] as const;
-export type Tool = (typeof TOOLS)[number];
-export const agentSchema = z.strictObject({
-  name: id,
-  description: line,
-  tools: z.array(z.enum(TOOLS)).min(1),
-  skills: z.array(id).default([]),
+export const ABILITIES = ["read", "search", "edit", "shell", "web"] as const;
+export type Ability = (typeof ABILITIES)[number];
+export const agent = z.strictObject({
+  ...head("agent"),
+  can: z.array(z.enum(ABILITIES)).min(1),
+  skills: ids,
+  instructions: text,
 });
 
-export const guidanceSchema = z.strictObject({
-  description: line,
-  /** Without it, the guidance always counts. */
+export const rule = z.strictObject({
+  ...head("rule"),
+  title: line,
+  /** Without it, the rule counts for all files. */
   applies_to: z.array(glob).min(1).optional(),
+  rules: z.array(text).min(1),
 });
 
-export const promptSchema = z.strictObject({ description: line, argument_hint: line.optional() });
+export const prompt = z.strictObject({ ...head("prompt"), argument_hint: line.optional(), text });
+export const snippet = z.strictObject({ ...head("snippet"), text });
+export const template = z.strictObject({ ...head("template"), file: fileName, content: text });
+export const tool = z.strictObject({
+  ...head("tool"),
+  /** The script next to the definition. */
+  file: fileName,
+  runs_with: z.enum(["node", "bash"]),
+});
 
 /** Only the name of a secret. A person has its value on their own computer. */
 const variable = z
   .string()
   .regex(/^[A-Z][A-Z0-9_]*$/, "write the name of a variable, such as API_TOKEN");
-/** The same format as the MCP servers in the templates of Forge. */
-export const integrationSchema = z.union([
-  z.strictObject({
-    id,
-    description: line,
-    url: z.url({ protocol: /^https$/ }).regex(/^[^\s"$@{}]+$/, "write an address without a secret"),
-    token: variable.optional(),
-  }),
-  z.strictObject({
-    id,
-    description: line,
-    /** Starts without a shell. Name an exact version. */
-    command: line.regex(/^[\w@./:=+-]+( [\w@./:=+-]+)*$/, "use plain words, without quotes"),
-    env: z.array(variable).default([]),
-  }),
-]);
-export type Integration = z.infer<typeof integrationSchema>;
+const mcpUrl = z.strictObject({
+  ...head("mcp"),
+  url: z.url({ protocol: /^https$/ }).regex(/^[^\s"$@{}]+$/, "write an address without a secret"),
+  token: variable.optional(),
+});
+const mcpCommand = z.strictObject({
+  ...head("mcp"),
+  /** Starts without a shell. Name an exact version. */
+  command: line.regex(/^[\w@./:=+-]+( [\w@./:=+-]+)*$/, "use plain words, without quotes"),
+  env: z.array(variable).default([]),
+});
+export const mcp = z.union(
+  [mcpUrl, mcpCommand],
+  'write "kind", "id", "description", and "url" with maybe "token", or "command" with maybe "env"',
+);
 
-const ids = z.array(id).default([]);
-export const compositionSchema = z.strictObject({
+export const test = z.strictObject({
+  kind: z.literal("test"),
+  skill: id,
+  files: z
+    .record(
+      z.string().regex(/^(?!\/)(?!.*\.\.)[\w./-]+$/, "write a path inside the repo"),
+      z.string(),
+    )
+    .default({}),
+  cases: z
+    .array(z.strictObject({ name: line, valid: z.boolean(), output: z.unknown() }))
+    .refine((all) => all.some(({ valid }) => valid) && all.some(({ valid }) => !valid), {
+      error: "write at least one valid and one invalid case",
+    }),
+});
+
+const bundle = z.strictObject({
   id,
   /** The step of the work that it is for. */
   step: line,
   description: line,
   skills: ids,
   agents: ids,
-  guidance: ids,
+  rules: ids,
   prompts: ids,
-  integrations: ids,
-  optional: z.strictObject({ integrations: ids }).default({ integrations: [] }),
+  mcps: ids,
+  optional: z.strictObject({ mcps: ids }).default({ mcps: [] }),
   conflicts: ids,
 });
-export type Composition = z.infer<typeof compositionSchema>;
+export const harness = z.strictObject({
+  kind: z.literal("harness"),
+  name: id,
+  version: z.string().regex(/^\d+\.\d+\.\d+$/, "write a version such as 1.0.0"),
+  bundles: z.array(bundle).min(1),
+});
+
+/** The folders with definitions. `assets/` has any files, so it has no schema. */
+export const KINDS = {
+  ...{ agents: agent, mcps: mcp, prompts: prompt, rules: rule, skills: skill },
+  ...{ snippets: snippet, templates: template, tests: test, tools: tool },
+};
+export type Kind = keyof typeof KINDS;
+export type Of<K extends Kind> = z.infer<(typeof KINDS)[K]>;
+export type Mcp = z.infer<typeof mcp>;
+export type Bundle = z.infer<typeof bundle>;
+export type Harness = z.infer<typeof harness>;

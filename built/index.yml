@@ -1,0 +1,150 @@
+format: 1
+version: 0.2.0
+bundles:
+  - id: review
+    step: Review
+    description: Review a change against its requirement, with evidence for each problem
+    conflicts: []
+    environments:
+      claude-code:
+        files:
+          - path: .claude/agents/reviewer.md
+            source: review/claude-code/files/_claude/agents/reviewer.md
+            sha256: ff4113305f08dfc943fd30b35000303cb54298f675fa9d0c92329547bebf3f58
+          - path: .claude/commands/review.md
+            source: review/claude-code/files/_claude/commands/review.md
+            sha256: 1305d467399e11a51919208f63b26e4e9572e39aef771f843d3ffac3e7a0ed11
+          - path: .claude/rules/tests.md
+            source: review/claude-code/files/_claude/rules/tests.md
+            sha256: 3e205f89bdc54165dc494cab7eeaea5550fffe23d5a89de72f045c9f0105aca5
+          - path: .claude/skills/review-changes/SKILL.md
+            source: review/claude-code/files/_claude/skills/review-changes/SKILL.md
+            sha256: 975e264163b16c54c08874fbc1f21d5af28bb96c86f15c591a42ce196050451f
+          - path: .claude/skills/review-changes/assets/review-questions.yml
+            source: review/claude-code/files/_claude/skills/review-changes/assets/review-questions.yml
+            sha256: b5edf64c7918bc2450356533dba5188eabebaca6b26c233afbe6cb6f8fdbbfa1
+          - path: .claude/skills/review-changes/output.schema.json
+            source: review/claude-code/files/_claude/skills/review-changes/output.schema.json
+            sha256: 447331bba90b8bf9d900d9009b7dc831e54026111c6f02a28bdc64b123ab87dc
+          - path: .claude/skills/review-changes/scripts/check-review.mjs
+            source: review/claude-code/files/_claude/skills/review-changes/scripts/check-review.mjs
+            sha256: 88e5464f419c17de0cd863af22eb10c70d9ff6979a7952e8cf14acf52313cefc
+          - path: .claude/skills/review-changes/templates/review-report.md
+            source: review/claude-code/files/_claude/skills/review-changes/templates/review-report.md
+            sha256: 85af3064774fba10cbc6ec8bbbff96d2481e7141beafe473172206d06ab235df
+        optional:
+          - id: context7
+            files:
+              - path: .mcp.json
+                source: review/claude-code/optional/context7/_mcp.json
+                sha256: fce4dbd6f3476e6ba72f643e541aa12c70b4a13f129021b9cbcca3fd3bece200
+                merge: true
+        notes: []
+      copilot:
+        files:
+          - path: .github/agents/reviewer.agent.md
+            source: review/copilot/files/_github/agents/reviewer.agent.md
+            sha256: f994126e7a24f701bb7664040193a502ca37d36f553c3a0320f5a6112d5ea69d
+          - path: .github/instructions/tests.instructions.md
+            source: review/copilot/files/_github/instructions/tests.instructions.md
+            sha256: ccd46d6b7bef2262db654506b612855dc60d1ed62f1d13aff919f33989702502
+          - path: .github/prompts/review.prompt.md
+            source: review/copilot/files/_github/prompts/review.prompt.md
+            sha256: 909194362079611db7c94088240facb012acb9c0f74fb4875d383e369a3af0f7
+          - path: .github/skills/review-changes/SKILL.md
+            source: review/copilot/files/_github/skills/review-changes/SKILL.md
+            sha256: 975e264163b16c54c08874fbc1f21d5af28bb96c86f15c591a42ce196050451f
+          - path: .github/skills/review-changes/assets/review-questions.yml
+            source: review/copilot/files/_github/skills/review-changes/assets/review-questions.yml
+            sha256: b5edf64c7918bc2450356533dba5188eabebaca6b26c233afbe6cb6f8fdbbfa1
+          - path: .github/skills/review-changes/output.schema.json
+            source: review/copilot/files/_github/skills/review-changes/output.schema.json
+            sha256: 447331bba90b8bf9d900d9009b7dc831e54026111c6f02a28bdc64b123ab87dc
+          - path: .github/skills/review-changes/scripts/check-review.mjs
+            source: review/copilot/files/_github/skills/review-changes/scripts/check-review.mjs
+            sha256: 88e5464f419c17de0cd863af22eb10c70d9ff6979a7952e8cf14acf52313cefc
+          - path: .github/skills/review-changes/templates/review-report.md
+            source: review/copilot/files/_github/skills/review-changes/templates/review-report.md
+            sha256: 85af3064774fba10cbc6ec8bbbff96d2481e7141beafe473172206d06ab235df
+        optional:
+          - id: context7
+            files:
+              - path: .vscode/mcp.json
+                source: review/copilot/optional/context7/_vscode/mcp.json
+                sha256: f626718fae909e9ce74a62f67ae130dc3ad6e39fe3caeb698bd0e29cbdd4a506
+                merge: true
+        notes: []
+      copilot-cli:
+        files:
+          - path: .github/agents/reviewer.agent.md
+            source: review/copilot-cli/files/_github/agents/reviewer.agent.md
+            sha256: f994126e7a24f701bb7664040193a502ca37d36f553c3a0320f5a6112d5ea69d
+          - path: .github/instructions/tests.instructions.md
+            source: review/copilot-cli/files/_github/instructions/tests.instructions.md
+            sha256: ccd46d6b7bef2262db654506b612855dc60d1ed62f1d13aff919f33989702502
+          - path: .github/skills/review-changes/SKILL.md
+            source: review/copilot-cli/files/_github/skills/review-changes/SKILL.md
+            sha256: 975e264163b16c54c08874fbc1f21d5af28bb96c86f15c591a42ce196050451f
+          - path: .github/skills/review-changes/assets/review-questions.yml
+            source: review/copilot-cli/files/_github/skills/review-changes/assets/review-questions.yml
+            sha256: b5edf64c7918bc2450356533dba5188eabebaca6b26c233afbe6cb6f8fdbbfa1
+          - path: .github/skills/review-changes/output.schema.json
+            source: review/copilot-cli/files/_github/skills/review-changes/output.schema.json
+            sha256: 447331bba90b8bf9d900d9009b7dc831e54026111c6f02a28bdc64b123ab87dc
+          - path: .github/skills/review-changes/scripts/check-review.mjs
+            source: review/copilot-cli/files/_github/skills/review-changes/scripts/check-review.mjs
+            sha256: 88e5464f419c17de0cd863af22eb10c70d9ff6979a7952e8cf14acf52313cefc
+          - path: .github/skills/review-changes/templates/review-report.md
+            source: review/copilot-cli/files/_github/skills/review-changes/templates/review-report.md
+            sha256: 85af3064774fba10cbc6ec8bbbff96d2481e7141beafe473172206d06ab235df
+        optional:
+          - id: context7
+            files:
+              - path: .github/mcp.json
+                source: review/copilot-cli/optional/context7/_github/mcp.json
+                sha256: 135101b6f692af206b810ca9becc44f9d4bdd71e4d92e5dc8a471215faa4e7fa
+                merge: true
+        notes:
+          - "No prompt files, so these are left out: review. Use the skill by its name."
+      opencode:
+        files:
+          - path: .opencode/agents/reviewer.md
+            source: review/opencode/files/_opencode/agents/reviewer.md
+            sha256: e27c09fda9932e8f40d9ab1718b7b007328d2fd378e8a77ff9db53398b696658
+          - path: .opencode/commands/review.md
+            source: review/opencode/files/_opencode/commands/review.md
+            sha256: 475b0cb2012b38ecddc12256ff045628f2299fd73d8f36f2d1486e75b20a68e9
+          - path: .opencode/rules/tests.md
+            source: review/opencode/files/_opencode/rules/tests.md
+            sha256: 29557fc89df20f429136dfb2ded29b4e59d43d85db00c494bd1ddc60960e050b
+          - path: .opencode/skills/review-changes/SKILL.md
+            source: review/opencode/files/_opencode/skills/review-changes/SKILL.md
+            sha256: 975e264163b16c54c08874fbc1f21d5af28bb96c86f15c591a42ce196050451f
+          - path: .opencode/skills/review-changes/assets/review-questions.yml
+            source: review/opencode/files/_opencode/skills/review-changes/assets/review-questions.yml
+            sha256: b5edf64c7918bc2450356533dba5188eabebaca6b26c233afbe6cb6f8fdbbfa1
+          - path: .opencode/skills/review-changes/output.schema.json
+            source: review/opencode/files/_opencode/skills/review-changes/output.schema.json
+            sha256: 447331bba90b8bf9d900d9009b7dc831e54026111c6f02a28bdc64b123ab87dc
+          - path: .opencode/skills/review-changes/scripts/check-review.mjs
+            source: review/opencode/files/_opencode/skills/review-changes/scripts/check-review.mjs
+            sha256: 88e5464f419c17de0cd863af22eb10c70d9ff6979a7952e8cf14acf52313cefc
+          - path: .opencode/skills/review-changes/templates/review-report.md
+            source: review/opencode/files/_opencode/skills/review-changes/templates/review-report.md
+            sha256: 85af3064774fba10cbc6ec8bbbff96d2481e7141beafe473172206d06ab235df
+          - path: opencode.json
+            source: review/opencode/files/opencode.json
+            sha256: d1657e4d50f2eeaedd881e7120143fe4471dea84cb2d53f391e5097b645f1851
+            merge: true
+        optional:
+          - id: context7
+            files:
+              - path: opencode.json
+                source: review/opencode/optional/context7/opencode.json
+                sha256: 2c54fe2fed57b957324a794381eae7cd0f910e155bb2e4cad857a311f659d625
+                merge: true
+        notes: []
+    mcps:
+      - id: context7
+        description: Current documentation of libraries. It receives your questions, so do not put private code in them
+        variables: []

@@ -1,32 +1,30 @@
 # forge-harness
 
-A curated catalog of reusable instructions and tools for software development with AI. A workspace chooses a **bundle** for one step of the work, and gets the agents, skills, rules, prompts, MCP servers and scripts for it, in the format of its own environment:
+A curated catalog of reusable instructions and tools for software development with AI. A workspace chooses a **bundle** for one step of the work, and gets what it needs in the format of its own environment: Claude Code, GitHub Copilot, Copilot CLI or OpenCode.
 
-| | Claude Code | GitHub Copilot in an editor | Copilot CLI | OpenCode |
-| --- | --- | --- | --- | --- |
-| Skills | `.claude/skills` | `.github/skills` | `.github/skills` | `.opencode/skills` |
-| Agents | `.claude/agents` | `.github/agents` | `.github/agents` | `.opencode/agents` |
-| Guidance | `.claude/rules` | `.github/instructions` | `.github/instructions` | `.opencode/guidance`, in `opencode.json` |
-| Prompts | `.claude/commands` | `.github/prompts` | none, use the skill | `.opencode/commands` |
-| Integrations | `.mcp.json` | `.vscode/mcp.json` | `.github/mcp.json` | `opencode.json` |
-
-Each resource is written once here. `pnpm build` makes the files of each environment.
+Everything is defined once, in YAML with fixed fields. `pnpm build` makes the files of each environment.
 
 **Status:** one bundle, `review`. Forge cannot install bundles yet.
 
-## What is where
+## Structure
 
-| Folder | What it has |
+| Place | What it has |
 | --- | --- |
-| `capabilities/` | Skills, which are procedures with an exact output, and the agents that use them |
-| `guidance/` | Engineering standards, each for all files or only for some |
-| `compositions/` | The bundles: which resources go together for one step |
-| `integrations/` | Connections to services from outside, as MCP servers |
-| `support/` | Prompts, and fragments that several resources share |
-| `validation/` | Good and bad examples of what each skill gives |
+| `harness.yml` | The version, and the bundles: which resources go together for one step |
+| `agents/` | Who does the work, and what they can do |
+| `assets/` | Files that a skill reads, such as lists of questions |
+| `mcps/` | Connections to services from outside |
+| `prompts/` | Requests that a person starts by name |
+| `rules/` | Engineering standards, for all files or only for some |
+| `skills/` | Procedures, each with an exact output |
+| `snippets/` | Text that several resources share |
+| `templates/` | Forms that an agent fills in |
+| `tests/` | Valid and invalid results of each skill |
+| `tools/` | Scripts, each with a definition |
 | `built/` | What Forge copies. Made by `pnpm build`, never by hand |
+| `src/` | The program that checks and builds the catalog |
 
-[docs/SPEC.md](docs/SPEC.md) has the rules for each kind, and what is not decided.
+[docs/SPEC.md](docs/SPEC.md) has the fields of each kind.
 
 ## Try a bundle
 
@@ -42,6 +40,6 @@ It writes the files in that folder and never replaces one. The other environment
 
 ## Change something
 
-1. Change the source, not `built/`.
+1. Change the definition, not `built/`.
 2. Run `pnpm build`, and then `pnpm check`: types, lint, tests, and that `built/` is up to date.
 3. Commit both.

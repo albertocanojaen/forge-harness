@@ -1,0 +1,19 @@
+kind: harness
+name: forge-harness
+version: 0.2.0
+
+# What a workspace can choose. Each bundle is for one step of the work.
+bundles:
+  - id: review
+    step: Review
+    description: Review a change against its requirement, with evidence for each problem
+    skills: [review-changes]
+    agents: [reviewer]
+    rules: [tests]
+    prompts: [review]
+    mcps: []
+    # A person chooses these when they install the bundle.
+    optional:
+      mcps: [context7]
+    # Bundles that cannot be in the same workspace.
+    conflicts: []

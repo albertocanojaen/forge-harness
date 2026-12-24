@@ -1,212 +1,212 @@
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
-import { join, posix } from "node:path";
+import { join } from "node:path";
 import { parse } from "yaml";
 import type { z } from "zod";
-import {
-  agentSchema,
-  type Composition,
-  compositionSchema,
-  guidanceSchema,
-  type Integration,
-  id as idSchema,
-  integrationSchema,
-  promptSchema,
-  skillSchema,
-} from "./schema.ts";
+import { type Harness, harness as harnessSchema, KINDS, type Kind, type Of } from "./schema.ts";
 
 export type File = { path: string; content: string };
-type Text<T> = T & { id: string; body: string };
-export type Skill = Text<z.infer<typeof skillSchema>> & { files: File[] };
-export type Agent = Text<z.infer<typeof agentSchema>>;
-export type Guidance = Text<z.infer<typeof guidanceSchema>>;
-export type Prompt = Text<z.infer<typeof promptSchema>>;
-export type Catalog = {
-  skills: Map<string, Skill>;
-  agents: Map<string, Agent>;
-  guidance: Map<string, Guidance>;
-  prompts: Map<string, Prompt>;
-  integrations: Map<string, Integration>;
-  compositions: Map<string, Composition>;
+export type Catalog = { [K in Kind]: Map<string, Of<K>> } & {
+  harness: Harness;
+  assets: Map<string, string>;
+  /** The scripts of the tools, by the id of the tool. */
+  scripts: Map<string, string>;
 };
 
-const MAX_SKILL_LINES = 500;
+/** Such as {{snippet:evidence}} or {{asset:list.yml}}. */
+const REFERENCE = /\{\{([^{}]*)\}\}/g;
+const PLACES = { snippet: "snippets", asset: "assets", template: "templates" } as const;
+export type Reference = { type: keyof typeof PLACES; name: string };
+const readReference = (text: string): Reference | undefined => {
+  const [, type, name = ""] = /^(snippet|asset|template):([a-z0-9][a-z0-9.-]*)$/.exec(text) ?? [];
+  return type ? { type: type as Reference["type"], name } : undefined;
+};
+/** Puts something in the place of each reference. */
+export const fill = (text: string, make: (reference: Reference) => string): string =>
+  text.replace(REFERENCE, (whole, inside: string) => {
+    const reference = readReference(inside);
+    return reference ? make(reference) : whole;
+  });
 
-/** Reads the sources. Gives every problem at once, with its file. */
-export function loadCatalog(root: string): { catalog: Catalog; problems: string[] } {
+/** Reads all definitions. Gives every problem at once, with its file. */
+export function loadCatalog(root: string): { catalog?: Catalog; problems: string[] } {
   const problems: string[] = [];
-  const list = (folder: string) =>
-    existsSync(join(root, folder)) ? readdirSync(join(root, folder)).sort() : [];
   const read = (path: string) => readFileSync(join(root, path), "utf8");
-  const check = <T>(path: string, schema: z.ZodType<T>, value: unknown): T | undefined => {
+  /** The normal files of a folder. */
+  const list = (folder: string) =>
+    (existsSync(join(root, folder)) ? readdirSync(join(root, folder)).sort() : []).filter(
+      (name) => {
+        if (name === ".gitkeep") return false;
+        const isFile = lstatSync(join(root, folder, name)).isFile();
+        if (!isFile)
+          problems.push(`${folder}/${name}: only normal files can be here, and no links`);
+        return isFile;
+      },
+    );
+  function definition<T>(path: string, schema: z.ZodType<T>): T | undefined {
+    let value: unknown;
+    try {
+      value = parse(read(path), { merge: true });
+    } catch (error) {
+      problems.push(`${path}: this is not YAML: ${error instanceof Error ? error.message : error}`);
+      return undefined;
+    }
     const result = schema.safeParse(value);
     if (result.success) return result.data;
     for (const { path: field, message } of result.error.issues) {
       problems.push(`${path}: ${field.length > 0 ? `${field.join(".")}: ` : ""}${message}`);
     }
     return undefined;
+  }
+
+  const scriptNames: string[] = [];
+  function all<K extends Kind>(folder: K): Map<string, Of<K>> {
+    const found = new Map<string, Of<K>>();
+    for (const name of list(folder)) {
+      const path = `${folder}/${name}`;
+      if (!name.endsWith(".yml")) {
+        // Only a tool has another file, which is its script.
+        if (folder === "tools") scriptNames.push(name);
+        else problems.push(`${path}: a definition is a file that ends with .yml`);
+        continue;
+      }
+      const one = definition(path, KINDS[folder] as unknown as z.ZodType<Of<K>>);
+      if (!one) continue;
+      const id = "id" in one ? one.id : one.skill;
+      const field = "id" in one ? "id" : "skill";
+      if (`${id}.yml` !== name) problems.push(`${path}: "${field}" must be the name of the file`);
+      found.set(id, one);
+    }
+    return found;
+  }
+
+  const harness = existsSync(join(root, "harness.yml"))
+    ? definition("harness.yml", harnessSchema)
+    : void problems.push("harness.yml: it is missing");
+  const kinds = {
+    agents: all("agents"),
+    mcps: all("mcps"),
+    prompts: all("prompts"),
+    rules: all("rules"),
+    skills: all("skills"),
+    snippets: all("snippets"),
+    templates: all("templates"),
+    tests: all("tests"),
+    tools: all("tools"),
   };
-  const yaml = (path: string, text: string): unknown => {
-    try {
-      return parse(text);
-    } catch (error) {
-      problems.push(`${path}: this is not YAML: ${error instanceof Error ? error.message : error}`);
-      return undefined;
-    }
+  const textOf = (path: string) => {
+    const content = read(path);
+    if (/[\uFFFD\0]/.test(content)) problems.push(`${path}: only text files can be here`);
+    return content;
   };
-
-  const used = new Set<string>();
-  const fill = (path: string, text: string) =>
-    text.replace(/\{\{([^{}]*)\}\}/g, (whole, name: string) => {
-      const fragment = /^fragment:([a-z0-9-]+)$/.exec(name)?.[1];
-      const file = `support/fragments/${fragment}.md`;
-      if (!fragment || !existsSync(join(root, file))) {
-        problems.push(`${path}: there is no fragment for ${whole}`);
-        return whole;
-      }
-      used.add(`${fragment}.md`);
-      return read(file).trim();
-    });
-
-  /** Markdown with fields at the top. */
-  function text<T extends object>(path: string, id: string, schema: z.ZodType<T>) {
-    const [, head = "", body = ""] =
-      /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(read(path).replaceAll("\r\n", "\n")) ?? [];
-    if (!head) problems.push(`${path}: it must start with fields between two lines "---"`);
-    const fields = head ? check(path, schema, yaml(path, head)) : undefined;
-    if (fields && !body.trim()) problems.push(`${path}: it has no text`);
-    if (fields && "name" in fields && fields.name !== id) {
-      problems.push(`${path}: "name" must be "${id}", like the file or folder`);
-    }
-    return fields && { ...fields, id, body: `${fill(path, body).trim()}\n` };
+  const assets = new Map(list("assets").map((name) => [name, textOf(`assets/${name}`)]));
+  const scripts = new Map<string, string>();
+  for (const { id, file } of kinds.tools.values()) {
+    if (scriptNames.includes(file)) scripts.set(id, textOf(`tools/${file}`));
+    else problems.push(`tools/${id}.yml: there is no file tools/${file}`);
   }
-
-  const all = <T>(folder: string, ending: string, make: (path: string, id: string) => T) =>
-    new Map(
-      list(folder).flatMap((name) => {
-        const path = `${folder}/${name}`;
-        const id = name.endsWith(ending) ? name.slice(0, name.length - ending.length) : "";
-        if (!idSchema.safeParse(id).success) {
-          problems.push(`${path}: the name must be like "my-name${ending}"`);
-          return [];
-        }
-        const made = make(path, id);
-        return made === undefined ? [] : [[id, made] as const];
-      }),
-    ) as Map<string, NonNullable<T>>;
-
-  /** The files next to SKILL.md. */
-  function inside(folder: string, below = ""): File[] {
-    return list(posix.join(folder, below)).flatMap((name) => {
-      const path = posix.join(below, name);
-      const stat = lstatSync(join(root, folder, path));
-      if (stat.isDirectory()) return inside(folder, path);
-      if (!stat.isFile()) {
-        problems.push(`${folder}/${path}: only normal files can be in a skill, and no links`);
-        return [];
-      }
-      const content = read(`${folder}/${path}`);
-      if (content.includes("\uFFFD") || content.includes("\0")) {
-        problems.push(`${folder}/${path}: only text files can be in a skill`);
-      }
-      return path === "SKILL.md" ? [] : [{ path, content }];
-    });
+  for (const name of scriptNames) {
+    if (![...kinds.tools.values()].some(({ file }) => file === name)) {
+      problems.push(`tools/${name}: no definition names it`);
+    }
   }
-
-  const skills = all("capabilities/skills", "", (folder, id): Skill | undefined => {
-    const path = `${folder}/SKILL.md`;
-    if (!existsSync(join(root, path))) {
-      problems.push(`${folder}: it has no SKILL.md`);
-      return undefined;
-    }
-    const found = text(path, id, skillSchema);
-    if (!found) return undefined;
-    const files = inside(folder);
-    if (!/^## Output$/m.test(found.body)) {
-      problems.push(`${path}: add a section "## Output" that says exactly what comes out`);
-    }
-    if (found.body.split("\n").length > MAX_SKILL_LINES) {
-      problems.push(`${path}: more than ${MAX_SKILL_LINES} lines. Move parts to references/`);
-    }
-    for (const [, link = ""] of found.body.matchAll(/\]\((?!https?:|#)([^)\s#]+)/g)) {
-      const target = posix.normalize(link);
-      if (!files.some((file) => file.path === target)) {
-        problems.push(`${path}: the link ${link} goes to no file of this skill`);
-      }
-    }
-    const schema = files.find((file) => file.path === "output.schema.json");
-    if (schema) {
-      try {
-        JSON.parse(schema.content);
-      } catch {
-        problems.push(`${folder}/output.schema.json: this is not JSON`);
-      }
-    }
-    return { ...found, files };
-  });
-  const agents = all("capabilities/agents", ".md", (path, id) => text(path, id, agentSchema));
-  const guidance = all("guidance", ".md", (path, id) => text(path, id, guidanceSchema));
-  const prompts = all("support/prompts", ".md", (path, id) => text(path, id, promptSchema));
-  const data =
-    <T extends { id: string }>(schema: z.ZodType<T>) =>
-    (path: string, id: string) => {
-      const found = check(path, schema, yaml(path, read(path)));
-      if (found && found.id !== id) problems.push(`${path}: "id" must be "${id}", like the file`);
-      return found;
-    };
-  const integrations = all("integrations", ".yaml", data(integrationSchema));
-  const compositions = all("compositions", ".yaml", data(compositionSchema));
-
-  for (const name of list("support/fragments")) {
-    if (!used.has(name)) problems.push(`support/fragments/${name}: nothing uses it`);
-  }
-  const catalog = { skills, agents, guidance, prompts, integrations, compositions };
-  problems.push(...wrongLinks(catalog));
+  if (!harness) return { problems };
+  const catalog: Catalog = { harness, ...kinds, assets, scripts };
+  problems.push(...wrongReferences(catalog), ...wrongBundles(catalog));
   return { catalog, problems };
 }
 
-/** What names something that is not there, or cannot work together. */
-function wrongLinks(catalog: Catalog): string[] {
-  const { skills, agents, prompts, compositions } = catalog;
+/** All that is named must exist, and all that exists must be named. */
+function wrongReferences(catalog: Catalog): string[] {
   const problems: string[] = [];
-  for (const agent of agents.values()) {
-    for (const name of agent.skills) {
-      if (!skills.has(name)) problems.push(`agent ${agent.id}: there is no skill ${name}`);
+  const used = new Set<string>();
+  const use = (
+    place: string,
+    folder: "snippets" | "assets" | "templates" | "tools",
+    name: string,
+  ) => {
+    used.add(`${folder}/${name}`);
+    if (!catalog[folder].has(name)) problems.push(`${place}: there is no "${name}" in ${folder}/`);
+  };
+  const { agents, prompts, rules, snippets, skills } = catalog;
+  const texts: [place: string, text: string][] = [
+    ...[...agents.values()].map((one): [string, string] => [
+      `agents/${one.id}.yml`,
+      one.instructions,
+    ]),
+    ...[...prompts.values()].map((one): [string, string] => [`prompts/${one.id}.yml`, one.text]),
+    ...[...rules.values()].map((one): [string, string] => [
+      `rules/${one.id}.yml`,
+      one.rules.join("\n"),
+    ]),
+    ...[...snippets.values()].map((one): [string, string] => [`snippets/${one.id}.yml`, one.text]),
+    ...[...skills.values()].map((one): [string, string] => [
+      `skills/${one.id}.yml`,
+      [...one.input, ...one.rules, ...one.steps, ...one.output.rules].join("\n"),
+    ]),
+  ];
+  for (const [place, text] of texts) {
+    for (const [whole, inside = ""] of text.matchAll(REFERENCE)) {
+      const reference = readReference(inside);
+      if (!reference) {
+        problems.push(`${place}: ${whole} must be a snippet, an asset or a template`);
+      } else if (place.startsWith("snippets/")) {
+        problems.push(`${place}: a snippet cannot use ${whole}`);
+      } else if (!place.startsWith("skills/") && reference.type !== "snippet") {
+        problems.push(`${place}: only a skill can use ${whole}`);
+      } else use(place, PLACES[reference.type], reference.name);
     }
   }
-  for (const one of compositions.values()) {
-    const kinds = ["skills", "agents", "guidance", "prompts", "integrations"] as const;
-    for (const kind of kinds) {
-      for (const name of one[kind]) {
-        if (!catalog[kind].has(name)) problems.push(`composition ${one.id}: no ${kind} "${name}"`);
-      }
-      if (new Set(one[kind]).size < one[kind].length) {
-        problems.push(`composition ${one.id}: ${kind} names something twice`);
-      }
+  for (const { id, output } of catalog.skills.values()) {
+    use(`skills/${id}.yml`, "tools", output.check);
+    if (!catalog.tests.has(id))
+      problems.push(`skills/${id}.yml: write its cases in tests/${id}.yml`);
+  }
+  for (const { id, skills } of catalog.agents.values()) {
+    for (const name of skills) {
+      if (!catalog.skills.has(name)) problems.push(`agents/${id}.yml: there is no skill "${name}"`);
     }
-    for (const name of one.optional.integrations) {
-      if (!catalog.integrations.has(name)) {
-        problems.push(`composition ${one.id}: no integrations "${name}"`);
+  }
+  for (const name of catalog.tests.keys()) {
+    if (!catalog.skills.has(name)) problems.push(`tests/${name}.yml: there is no skill "${name}"`);
+  }
+  for (const folder of ["snippets", "assets", "templates", "tools"] as const) {
+    for (const name of catalog[folder].keys()) {
+      if (!used.has(`${folder}/${name}`)) problems.push(`${folder}/${name}: nothing uses it`);
+    }
+  }
+  return problems;
+}
+
+/** What a bundle names must be there and work together. */
+function wrongBundles(catalog: Catalog): string[] {
+  const problems: string[] = [];
+  const { bundles } = catalog.harness;
+  const names = bundles.map(({ id }) => id);
+  for (const [i, one] of bundles.entries()) {
+    const wrong = (text: string) => problems.push(`harness.yml, ${one.id}: ${text}`);
+    if (names.indexOf(one.id) !== i) wrong("another bundle has this id");
+    for (const kind of ["skills", "agents", "rules", "prompts", "mcps"] as const) {
+      for (const name of one[kind]) {
+        if (!catalog[kind].has(name)) wrong(`there is no "${name}" in ${kind}/`);
       }
-      if (one.integrations.includes(name)) {
-        problems.push(`composition ${one.id}: "${name}" is optional and not optional`);
-      }
+      if (new Set(one[kind]).size < one[kind].length) wrong(`${kind} names something twice`);
+    }
+    for (const name of one.optional.mcps) {
+      if (!catalog.mcps.has(name)) wrong(`there is no "${name}" in mcps/`);
+      if (one.mcps.includes(name)) wrong(`"${name}" is optional and not optional`);
     }
     for (const name of one.agents) {
-      for (const skill of agents.get(name)?.skills ?? []) {
-        if (!one.skills.includes(skill)) {
-          problems.push(`composition ${one.id}: agent ${name} needs the skill ${skill}. Add it`);
-        }
+      for (const skill of catalog.agents.get(name)?.skills ?? []) {
+        if (!one.skills.includes(skill))
+          wrong(`the agent ${name} needs the skill ${skill}. Add it`);
       }
     }
     // Claude Code has both under the same "/name", and then only one of them can be used.
     for (const name of one.prompts) {
-      if (skills.has(name) && prompts.has(name)) {
-        problems.push(`composition ${one.id}: a skill and a prompt have the name ${name}`);
-      }
+      if (one.skills.includes(name)) wrong(`a skill and a prompt have the name ${name}`);
     }
-    for (const name of one.conflicts) {
-      if (!compositions.has(name)) problems.push(`composition ${one.id}: no composition "${name}"`);
-    }
+    for (const name of one.conflicts)
+      if (!names.includes(name)) wrong(`there is no bundle "${name}"`);
   }
   return problems;
 }
