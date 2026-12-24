@@ -1,0 +1,8 @@
+kind: prompt
+id: release
+description: Prepare a release and find what stops it
+argument_hint: "[environment, version or commit]"
+text: |
+  Prepare this release with the skill `prepare-release`: $ARGUMENTS
+
+  When nothing is named, take what is on staging and not in production yet.

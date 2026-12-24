@@ -16,6 +16,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The commit before the merge too, to compare the version.
+          fetch-depth: 2
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -23,3 +25,14 @@ jobs:
       - run: corepack enable pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      # A workspace sees a new version only by its number.
+      - name: A change of built/ has a new version
+        if: github.event_name == 'pull_request'
+        run: |
+          git diff --quiet HEAD^1 HEAD -- built && exit 0
+          old="$(git show HEAD^1:harness.yml | sed -n 's/^version: //p')"
+          new="$(sed -n 's/^version: //p' harness.yml)"
+          if [[ "$old" == "$new" || "$(printf '%s\n' "$old" "$new" | sort -V | tail -n 1)" != "$new" ]]; then
+            echo "::error file=harness.yml::built/ changed, so raise the version above $old, and run pnpm build."
+            exit 1
+          fi

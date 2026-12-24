@@ -1,0 +1,6 @@
+kind: tool
+id: check-release
+description: Checks that a release is ready only when its tests, staging, backup and migrations allow it
+file: check-release.mjs
+runs_with: node
+uses: [check-schema, repo-files]

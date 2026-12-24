@@ -1,0 +1,78 @@
+kind: test
+skill: prepare-release
+files:
+  prisma/migrations/0007_cart/migration.sql: |
+    ALTER TABLE "cart" ADD COLUMN "days" INTEGER;
+cases:
+  - name: ready
+    valid: true
+    output: &ready
+      environment: production
+      from: 4f2a9c1d
+      to: 9b81e07a
+      verdict: ready
+      summary: People can save their cart.
+      changes: [{ what: A cart is still there the next day., proof: "#31" }]
+      migrations:
+        - &migration
+          file: prisma/migrations/0007_cart/migration.sql
+          old_version_works: true
+          why: It only adds a column that can be empty.
+      checks:
+        - &tests { name: tests, status: passed, evidence: Run 812 of CI. }
+        - &staging { name: staging, status: passed, evidence: Run 813 of Release. }
+        - &backup { name: backup, status: passed, evidence: Put back on staging on 2 March. }
+      blockers: []
+      by_hand: []
+      way_back: { steps: [Run the workflow Production with the last release.], loses: Nothing. }
+      watch: [{ what: Errors, minutes: 30, go_back_when: One in 100 requests fails. }]
+  - name: the first release, of an app without a database
+    valid: true
+    output:
+      <<: *ready
+      from: none
+      migrations: []
+      checks: [*tests, *staging, { name: backup, status: not_needed, evidence: It keeps no data. }]
+  - name: not ready, with the reason
+    valid: true
+    output:
+      <<: *ready
+      verdict: not_ready
+      checks: [*tests, { <<: *staging, status: failed }, *backup]
+      blockers: [Try it on staging.]
+  - name: ready while staging failed
+    valid: false
+    says: 'the check "staging" failed, so write "not_ready"'
+    output: { <<: *ready, checks: [*tests, { <<: *staging, status: failed }, *backup] }
+  - name: ready while the old version breaks
+    valid: false
+    says: the old version does not work after prisma/migrations/0007_cart/migration.sql
+    output: { <<: *ready, migrations: [{ <<: *migration, old_version_works: false }] }
+  - name: ready with a blocker
+    valid: false
+    says: something is in blockers
+    output: { <<: *ready, blockers: [Set CART_DAYS.] }
+  - name: not ready without a reason
+    valid: false
+    says: say what must happen
+    output: { <<: *ready, verdict: not_ready }
+  - name: nothing said about the backup
+    valid: false
+    says: '"backup" must be there once, not 0 times'
+    output: { <<: *ready, checks: [*tests, *staging] }
+  - name: tests are not needed
+    valid: false
+    says: '"tests" are always needed'
+    output: { <<: *ready, checks: [{ <<: *tests, status: not_needed }, *staging, *backup] }
+  - name: a migration that does not exist
+    valid: false
+    says: there is no file prisma/migrations/0008/migration.sql
+    output: { <<: *ready, migrations: [{ <<: *migration, file: prisma/migrations/0008/migration.sql }] }
+  - name: the same version again
+    valid: false
+    says: are the same commit
+    output: { <<: *ready, from: 9b81e07a }
+  - name: no way back
+    valid: false
+    says: way_back, steps
+    output: { <<: *ready, way_back: { steps: [], loses: Nothing. } }

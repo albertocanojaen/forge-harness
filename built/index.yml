@@ -1,5 +1,5 @@
 format: 1
-version: 0.3.0
+version: 0.4.0
 bundles:
   - id: product
     step: Product
@@ -729,6 +729,154 @@ bundles:
         description: Issues and pull requests on GitHub. It can also write there, so give the token only the access that you need
         variables:
           - GITHUB_MCP_TOKEN
+  - id: release
+    step: Release
+    description: Check if a version can go to production, with its proof and a way back
+    conflicts: []
+    environments:
+      claude-code:
+        files:
+          - path: .claude/commands/release.md
+            source: release/claude-code/files/_claude/commands/release.md
+            sha256: a1c6542b354141570c67a69017502c9f424db2f8330f4a8b833b455255d1d513
+          - path: .claude/rules/delivery.md
+            source: release/claude-code/files/_claude/rules/delivery.md
+            sha256: 3999ea57fab0d53cbe0f37c347e2447618e294b6df26a2c818531c2a9d6fe64f
+          - path: .claude/skills/prepare-release/SKILL.md
+            source: release/claude-code/files/_claude/skills/prepare-release/SKILL.md
+            sha256: 8f14643ff9f0905703d7cb9ad02058bfdfb6f504a81773824f884170fd0b4815
+          - path: .claude/skills/prepare-release/output.schema.json
+            source: release/claude-code/files/_claude/skills/prepare-release/output.schema.json
+            sha256: f6beab130aed1d5ad0e3c4279e271b50281c270decbe7cbdca193d88c987e116
+          - path: .claude/skills/prepare-release/scripts/check-release.mjs
+            source: release/claude-code/files/_claude/skills/prepare-release/scripts/check-release.mjs
+            sha256: 7a47165be21ac9a1e134e9b18fac62760f2d3048edfa336a6d125012ff1ee49b
+          - path: .claude/skills/prepare-release/scripts/check-schema.mjs
+            source: release/claude-code/files/_claude/skills/prepare-release/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .claude/skills/prepare-release/scripts/repo-files.mjs
+            source: release/claude-code/files/_claude/skills/prepare-release/scripts/repo-files.mjs
+            sha256: f783eb5bb281f1ebe2779e0fce72d23837f3774a7d9ab05caa4715af7fa8788f
+          - path: .claude/skills/prepare-release/templates/release-plan.md
+            source: release/claude-code/files/_claude/skills/prepare-release/templates/release-plan.md
+            sha256: 369ed320eb8903b07ed012e9f0936c69e0e986a731f751dff4f36949ac8dd68a
+        optional:
+          - id: github
+            files:
+              - path: .mcp.json
+                source: release/claude-code/optional/github/_mcp.json
+                sha256: 304265add8ab19dd63e2bb2e7544593f19917069e3d8603f1104a1d6db58c65c
+                merge: true
+        notes: []
+      copilot:
+        files:
+          - path: .github/instructions/delivery.instructions.md
+            source: release/copilot/files/_github/instructions/delivery.instructions.md
+            sha256: ea967ffd7df92dff7020f4d41e65e1834d527b034d65b268d01f5be7e7522b65
+          - path: .github/prompts/release.prompt.md
+            source: release/copilot/files/_github/prompts/release.prompt.md
+            sha256: 81eb8cb05d00a3221df360cafdd58f9bdc451cd9044b92ad19b72dc44634944f
+          - path: .github/skills/prepare-release/SKILL.md
+            source: release/copilot/files/_github/skills/prepare-release/SKILL.md
+            sha256: 8f14643ff9f0905703d7cb9ad02058bfdfb6f504a81773824f884170fd0b4815
+          - path: .github/skills/prepare-release/output.schema.json
+            source: release/copilot/files/_github/skills/prepare-release/output.schema.json
+            sha256: f6beab130aed1d5ad0e3c4279e271b50281c270decbe7cbdca193d88c987e116
+          - path: .github/skills/prepare-release/scripts/check-release.mjs
+            source: release/copilot/files/_github/skills/prepare-release/scripts/check-release.mjs
+            sha256: 7a47165be21ac9a1e134e9b18fac62760f2d3048edfa336a6d125012ff1ee49b
+          - path: .github/skills/prepare-release/scripts/check-schema.mjs
+            source: release/copilot/files/_github/skills/prepare-release/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .github/skills/prepare-release/scripts/repo-files.mjs
+            source: release/copilot/files/_github/skills/prepare-release/scripts/repo-files.mjs
+            sha256: f783eb5bb281f1ebe2779e0fce72d23837f3774a7d9ab05caa4715af7fa8788f
+          - path: .github/skills/prepare-release/templates/release-plan.md
+            source: release/copilot/files/_github/skills/prepare-release/templates/release-plan.md
+            sha256: 369ed320eb8903b07ed012e9f0936c69e0e986a731f751dff4f36949ac8dd68a
+        optional:
+          - id: github
+            files:
+              - path: .vscode/mcp.json
+                source: release/copilot/optional/github/_vscode/mcp.json
+                sha256: 173e7d6f5a0a1751d8705c4f96d770b775b0295eaeb9646d6a74946d154c0c5f
+                merge: true
+        notes: []
+      copilot-cli:
+        files:
+          - path: .github/instructions/delivery.instructions.md
+            source: release/copilot-cli/files/_github/instructions/delivery.instructions.md
+            sha256: ea967ffd7df92dff7020f4d41e65e1834d527b034d65b268d01f5be7e7522b65
+          - path: .github/skills/prepare-release/SKILL.md
+            source: release/copilot-cli/files/_github/skills/prepare-release/SKILL.md
+            sha256: 8f14643ff9f0905703d7cb9ad02058bfdfb6f504a81773824f884170fd0b4815
+          - path: .github/skills/prepare-release/output.schema.json
+            source: release/copilot-cli/files/_github/skills/prepare-release/output.schema.json
+            sha256: f6beab130aed1d5ad0e3c4279e271b50281c270decbe7cbdca193d88c987e116
+          - path: .github/skills/prepare-release/scripts/check-release.mjs
+            source: release/copilot-cli/files/_github/skills/prepare-release/scripts/check-release.mjs
+            sha256: 7a47165be21ac9a1e134e9b18fac62760f2d3048edfa336a6d125012ff1ee49b
+          - path: .github/skills/prepare-release/scripts/check-schema.mjs
+            source: release/copilot-cli/files/_github/skills/prepare-release/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .github/skills/prepare-release/scripts/repo-files.mjs
+            source: release/copilot-cli/files/_github/skills/prepare-release/scripts/repo-files.mjs
+            sha256: f783eb5bb281f1ebe2779e0fce72d23837f3774a7d9ab05caa4715af7fa8788f
+          - path: .github/skills/prepare-release/templates/release-plan.md
+            source: release/copilot-cli/files/_github/skills/prepare-release/templates/release-plan.md
+            sha256: 369ed320eb8903b07ed012e9f0936c69e0e986a731f751dff4f36949ac8dd68a
+        optional:
+          - id: github
+            files:
+              - path: .github/mcp.json
+                source: release/copilot-cli/optional/github/_github/mcp.json
+                sha256: fb21ae67b9a28bed895ed372a5f4eaaf6c227c65f3124355143fdc65c7cd66b2
+                merge: true
+        notes:
+          - It has no prompt files. Ask for a skill by its name instead.
+      opencode:
+        files:
+          - path: .opencode/commands/release.md
+            source: release/opencode/files/_opencode/commands/release.md
+            sha256: 49822ef2e43e54c7869fcf7586458f71bd8bd400dd114f4e70aa7f31e2e0707f
+          - path: .opencode/rules/delivery.md
+            source: release/opencode/files/_opencode/rules/delivery.md
+            sha256: 73720baf82bc62a13f0caacc00a73799be35244868b4ce7ddae312a712277ab5
+          - path: .opencode/skills/prepare-release/SKILL.md
+            source: release/opencode/files/_opencode/skills/prepare-release/SKILL.md
+            sha256: 8f14643ff9f0905703d7cb9ad02058bfdfb6f504a81773824f884170fd0b4815
+          - path: .opencode/skills/prepare-release/output.schema.json
+            source: release/opencode/files/_opencode/skills/prepare-release/output.schema.json
+            sha256: f6beab130aed1d5ad0e3c4279e271b50281c270decbe7cbdca193d88c987e116
+          - path: .opencode/skills/prepare-release/scripts/check-release.mjs
+            source: release/opencode/files/_opencode/skills/prepare-release/scripts/check-release.mjs
+            sha256: 7a47165be21ac9a1e134e9b18fac62760f2d3048edfa336a6d125012ff1ee49b
+          - path: .opencode/skills/prepare-release/scripts/check-schema.mjs
+            source: release/opencode/files/_opencode/skills/prepare-release/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .opencode/skills/prepare-release/scripts/repo-files.mjs
+            source: release/opencode/files/_opencode/skills/prepare-release/scripts/repo-files.mjs
+            sha256: f783eb5bb281f1ebe2779e0fce72d23837f3774a7d9ab05caa4715af7fa8788f
+          - path: .opencode/skills/prepare-release/templates/release-plan.md
+            source: release/opencode/files/_opencode/skills/prepare-release/templates/release-plan.md
+            sha256: 369ed320eb8903b07ed012e9f0936c69e0e986a731f751dff4f36949ac8dd68a
+          - path: opencode.json
+            source: release/opencode/files/opencode.json
+            sha256: 83f233a4b045ffda9c6981b152bd4191915a429d2c24627c6d4487284cb642b5
+            merge: true
+        optional:
+          - id: github
+            files:
+              - path: opencode.json
+                source: release/opencode/optional/github/opencode.json
+                sha256: 28c361d2ac7141cfd1f7c4e99cd406784b9c8eb0c7eb1b0bbe7c91e469bd506d
+                merge: true
+        notes: []
+    mcps:
+      - id: github
+        description: Issues and pull requests on GitHub. It can also write there, so give the token only the access that you need
+        variables:
+          - GITHUB_MCP_TOKEN
   - id: retro
     step: End of the sprint
     description: Look back at a sprint, and change what did not work
@@ -825,3 +973,236 @@ bundles:
         description: Issues and pull requests on GitHub. It can also write there, so give the token only the access that you need
         variables:
           - GITHUB_MCP_TOKEN
+  - id: typescript
+    step: TypeScript
+    description: Standards for types, input from outside, errors and promises
+    conflicts: []
+    environments:
+      claude-code:
+        files:
+          - path: .claude/rules/typescript.md
+            source: typescript/claude-code/files/_claude/rules/typescript.md
+            sha256: b0ab26fd579f886aab3e1bfbc4c9f4cb2d467da67381aaf8f0781bae8f810c16
+        optional: []
+        notes: []
+      copilot:
+        files:
+          - path: .github/instructions/typescript.instructions.md
+            source: typescript/copilot/files/_github/instructions/typescript.instructions.md
+            sha256: 1967906d66da41e135011d46348a8f73433cadc764507e7b7a4725ccde1e6057
+        optional: []
+        notes: []
+      copilot-cli:
+        files:
+          - path: .github/instructions/typescript.instructions.md
+            source: typescript/copilot-cli/files/_github/instructions/typescript.instructions.md
+            sha256: 1967906d66da41e135011d46348a8f73433cadc764507e7b7a4725ccde1e6057
+        optional: []
+        notes: []
+      opencode:
+        files:
+          - path: .opencode/rules/typescript.md
+            source: typescript/opencode/files/_opencode/rules/typescript.md
+            sha256: ca669674e058848b3a2f26b902bbfe988924c75f7b6752b6a76e77c6fb62d551
+          - path: opencode.json
+            source: typescript/opencode/files/opencode.json
+            sha256: 1d00b722381aef3e5ba5fec5314972f73315b7b73aef001e3b905debff51653e
+            merge: true
+        optional: []
+        notes: []
+    mcps: []
+  - id: nextjs
+    step: Next.js
+    description: Standards for server and client components, access, caching and accessibility
+    conflicts: []
+    environments:
+      claude-code:
+        files:
+          - path: .claude/rules/nextjs.md
+            source: nextjs/claude-code/files/_claude/rules/nextjs.md
+            sha256: 65c39659428c8a7b47c0bf8372fa993d31b42a3a8aca8daf1199b21740b1c46a
+        optional:
+          - id: context7
+            files:
+              - path: .mcp.json
+                source: nextjs/claude-code/optional/context7/_mcp.json
+                sha256: fce4dbd6f3476e6ba72f643e541aa12c70b4a13f129021b9cbcca3fd3bece200
+                merge: true
+        notes: []
+      copilot:
+        files:
+          - path: .github/instructions/nextjs.instructions.md
+            source: nextjs/copilot/files/_github/instructions/nextjs.instructions.md
+            sha256: ba0955bcd70757115a610accbdcf5cb487323dd0fb0183ed1b587395ae03d21d
+        optional:
+          - id: context7
+            files:
+              - path: .vscode/mcp.json
+                source: nextjs/copilot/optional/context7/_vscode/mcp.json
+                sha256: f626718fae909e9ce74a62f67ae130dc3ad6e39fe3caeb698bd0e29cbdd4a506
+                merge: true
+        notes: []
+      copilot-cli:
+        files:
+          - path: .github/instructions/nextjs.instructions.md
+            source: nextjs/copilot-cli/files/_github/instructions/nextjs.instructions.md
+            sha256: ba0955bcd70757115a610accbdcf5cb487323dd0fb0183ed1b587395ae03d21d
+        optional:
+          - id: context7
+            files:
+              - path: .github/mcp.json
+                source: nextjs/copilot-cli/optional/context7/_github/mcp.json
+                sha256: 135101b6f692af206b810ca9becc44f9d4bdd71e4d92e5dc8a471215faa4e7fa
+                merge: true
+        notes: []
+      opencode:
+        files:
+          - path: .opencode/rules/nextjs.md
+            source: nextjs/opencode/files/_opencode/rules/nextjs.md
+            sha256: dfddd93effb521fa9a438806e1086ea1416b1280d12e1a8cf47fa78b453a1a4a
+          - path: opencode.json
+            source: nextjs/opencode/files/opencode.json
+            sha256: ff2543d7ffcdb8cc2ab41d85fec193add6101b9b9d1f785196640c077af01cda
+            merge: true
+        optional:
+          - id: context7
+            files:
+              - path: opencode.json
+                source: nextjs/opencode/optional/context7/opencode.json
+                sha256: 2c54fe2fed57b957324a794381eae7cd0f910e155bb2e4cad857a311f659d625
+                merge: true
+        notes: []
+    mcps:
+      - id: context7
+        description: Current documentation of libraries. It receives your questions, so do not put private code in them
+        variables: []
+  - id: nestjs
+    step: NestJS
+    description: Standards for controllers, services, access, answers and a clean stop
+    conflicts: []
+    environments:
+      claude-code:
+        files:
+          - path: .claude/rules/nestjs.md
+            source: nestjs/claude-code/files/_claude/rules/nestjs.md
+            sha256: 472c5ebb7f30cada6f017339b7c0a2c93905d6dade9f26fb36d0319232cc69eb
+        optional:
+          - id: context7
+            files:
+              - path: .mcp.json
+                source: nestjs/claude-code/optional/context7/_mcp.json
+                sha256: fce4dbd6f3476e6ba72f643e541aa12c70b4a13f129021b9cbcca3fd3bece200
+                merge: true
+        notes: []
+      copilot:
+        files:
+          - path: .github/instructions/nestjs.instructions.md
+            source: nestjs/copilot/files/_github/instructions/nestjs.instructions.md
+            sha256: a216ad8f96f384a120d009d5d4ca93e5b33a435b91419edf6be366de59a52829
+        optional:
+          - id: context7
+            files:
+              - path: .vscode/mcp.json
+                source: nestjs/copilot/optional/context7/_vscode/mcp.json
+                sha256: f626718fae909e9ce74a62f67ae130dc3ad6e39fe3caeb698bd0e29cbdd4a506
+                merge: true
+        notes: []
+      copilot-cli:
+        files:
+          - path: .github/instructions/nestjs.instructions.md
+            source: nestjs/copilot-cli/files/_github/instructions/nestjs.instructions.md
+            sha256: a216ad8f96f384a120d009d5d4ca93e5b33a435b91419edf6be366de59a52829
+        optional:
+          - id: context7
+            files:
+              - path: .github/mcp.json
+                source: nestjs/copilot-cli/optional/context7/_github/mcp.json
+                sha256: 135101b6f692af206b810ca9becc44f9d4bdd71e4d92e5dc8a471215faa4e7fa
+                merge: true
+        notes: []
+      opencode:
+        files:
+          - path: .opencode/rules/nestjs.md
+            source: nestjs/opencode/files/_opencode/rules/nestjs.md
+            sha256: 7f84f9e844fff672d1d23642b849fa82c1cae28ec90ef9d3664bcad0403a82cf
+          - path: opencode.json
+            source: nestjs/opencode/files/opencode.json
+            sha256: 9e2cd9f6ab3c582f70dc77b49163e47aab783592ee995ca5043fdc0621eb405b
+            merge: true
+        optional:
+          - id: context7
+            files:
+              - path: opencode.json
+                source: nestjs/opencode/optional/context7/opencode.json
+                sha256: 2c54fe2fed57b957324a794381eae7cd0f910e155bb2e4cad857a311f659d625
+                merge: true
+        notes: []
+    mcps:
+      - id: context7
+        description: Current documentation of libraries. It receives your questions, so do not put private code in them
+        variables: []
+  - id: prisma
+    step: Prisma and Postgres
+    description: Standards for safe migrations, constraints, transactions and fast queries
+    conflicts: []
+    environments:
+      claude-code:
+        files:
+          - path: .claude/rules/prisma.md
+            source: prisma/claude-code/files/_claude/rules/prisma.md
+            sha256: 8261e041ad6a2f2c4c14eeda944271c379c90c86e3fe459e680b70b680cec861
+        optional:
+          - id: context7
+            files:
+              - path: .mcp.json
+                source: prisma/claude-code/optional/context7/_mcp.json
+                sha256: fce4dbd6f3476e6ba72f643e541aa12c70b4a13f129021b9cbcca3fd3bece200
+                merge: true
+        notes: []
+      copilot:
+        files:
+          - path: .github/instructions/prisma.instructions.md
+            source: prisma/copilot/files/_github/instructions/prisma.instructions.md
+            sha256: 95c168890766d45c5527bf0a68e9d4ad3f2f0b2ca56401edf57667306418a045
+        optional:
+          - id: context7
+            files:
+              - path: .vscode/mcp.json
+                source: prisma/copilot/optional/context7/_vscode/mcp.json
+                sha256: f626718fae909e9ce74a62f67ae130dc3ad6e39fe3caeb698bd0e29cbdd4a506
+                merge: true
+        notes: []
+      copilot-cli:
+        files:
+          - path: .github/instructions/prisma.instructions.md
+            source: prisma/copilot-cli/files/_github/instructions/prisma.instructions.md
+            sha256: 95c168890766d45c5527bf0a68e9d4ad3f2f0b2ca56401edf57667306418a045
+        optional:
+          - id: context7
+            files:
+              - path: .github/mcp.json
+                source: prisma/copilot-cli/optional/context7/_github/mcp.json
+                sha256: 135101b6f692af206b810ca9becc44f9d4bdd71e4d92e5dc8a471215faa4e7fa
+                merge: true
+        notes: []
+      opencode:
+        files:
+          - path: .opencode/rules/prisma.md
+            source: prisma/opencode/files/_opencode/rules/prisma.md
+            sha256: 748fa5947ffc5836a5e408320829af37479a6e40ab6252d520f6a2f5e830067b
+          - path: opencode.json
+            source: prisma/opencode/files/opencode.json
+            sha256: 2fc18fdd00d6eb90677ad6c317fdf97570324d78f4d19d958e4f1b652de56ab3
+            merge: true
+        optional:
+          - id: context7
+            files:
+              - path: opencode.json
+                source: prisma/opencode/optional/context7/opencode.json
+                sha256: 2c54fe2fed57b957324a794381eae7cd0f910e155bb2e4cad857a311f659d625
+                merge: true
+        notes: []
+    mcps:
+      - id: context7
+        description: Current documentation of libraries. It receives your questions, so do not put private code in them
+        variables: []

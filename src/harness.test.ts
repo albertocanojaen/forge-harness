@@ -299,6 +299,15 @@ describe("behavior", () => {
     }
   });
 
+  it("a bundle for a part of the stack counts only for the files of that part", () => {
+    const stack = catalog.harness.bundles.filter(({ skills }) => skills.length === 0);
+    expect(stack.map(({ id }) => id)).toContain("typescript");
+    for (const { id, rules } of stack) {
+      const open = rules.filter((name) => !catalog.rules.get(name)?.applies_to);
+      expect([id, open]).toEqual([id, []]);
+    }
+  });
+
   it("all bundles fit in one workspace", () => {
     for (const environment of ENVIRONMENTS) {
       const all = new Map<string, string>();

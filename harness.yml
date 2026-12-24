@@ -1,8 +1,8 @@
 kind: harness
 name: forge-harness
-version: 0.3.0
+version: 0.4.0
 
-# What a workspace can choose. Each bundle is for one step of the work, in the order of the work.
+# What a workspace can choose: a bundle for each step, in the order of the work, and then one for each part of the stack.
 bundles:
   - id: product
     step: Product
@@ -42,6 +42,14 @@ bundles:
     prompts: [review]
     optional:
       mcps: [context7, github]
+  - id: release
+    step: Release
+    description: Check if a version can go to production, with its proof and a way back
+    skills: [prepare-release]
+    rules: [delivery]
+    prompts: [release]
+    optional:
+      mcps: [github]
   - id: retro
     step: End of the sprint
     description: Look back at a sprint, and change what did not work
@@ -49,3 +57,26 @@ bundles:
     prompts: [retro]
     optional:
       mcps: [github]
+  # Only rules, and only for the files that they are about. They go together with the bundles above.
+  - id: typescript
+    step: TypeScript
+    description: Standards for types, input from outside, errors and promises
+    rules: [typescript]
+  - id: nextjs
+    step: Next.js
+    description: Standards for server and client components, access, caching and accessibility
+    rules: [nextjs]
+    optional:
+      mcps: [context7]
+  - id: nestjs
+    step: NestJS
+    description: Standards for controllers, services, access, answers and a clean stop
+    rules: [nestjs]
+    optional:
+      mcps: [context7]
+  - id: prisma
+    step: Prisma and Postgres
+    description: Standards for safe migrations, constraints, transactions and fast queries
+    rules: [prisma]
+    optional:
+      mcps: [context7]

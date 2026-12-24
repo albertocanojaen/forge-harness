@@ -6,7 +6,7 @@
 2. Only two things are not definitions: the files in `assets/`, and the script of a tool.
 3. No definition is for only one environment. The differences are in `src/render.ts`.
 4. A skill says exactly what comes out, has a tool that checks it, and has valid and invalid cases in `tests/`.
-5. A bundle has all that its agents need, and is for one step.
+5. A bundle has all that its agents need, and is for one step of the work or one part of the stack. One for the stack has only rules, each with `applies_to`.
 6. No file has a secret, only the name of its variable.
 7. What nothing uses is an error, for snippets, assets, templates and tools.
 8. Forge copies files. It runs nothing from this repo on the computer of a person.
@@ -61,6 +61,7 @@ Assets, templates and tools go in the folder of the skill that uses them.
 ## How it fits with Forge
 
 - The skill `plan-sprint` writes `forge-plan.yaml`, which the tab Plan of Forge reads. `decide-architecture` uses the topics and the format for restrictions of Forge. `build-story` puts the id of each criterion in the name of its test, which is how Forge finds the proof.
+- `prepare-release` checks a release and never makes one. In a project from the template `product`, its way back is the workflow Production, as `docs/DEPLOY.md` says.
 - The bundles are for people who work with an agent themselves. The agent that Forge starts in CI ignores the files of the checkout, so that a pull request cannot change its instructions.
 - Forge pins the commit of the catalog in `.forge/harness.lock`. Another version comes only with `forge harness update` or a pull request of the page.
 - When a new version changes a file that somebody changed too, Forge shows the difference and asks.
