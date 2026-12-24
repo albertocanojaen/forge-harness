@@ -1,0 +1,15 @@
+{
+  "verdict": "changes",
+  "summary": "An empty cart fails.",
+  "findings": [
+    {
+      "severity": "blocking",
+      "file": "src/cart.ts",
+      "line": 2,
+      "problem": "It fails for an empty cart.",
+      "evidence": " ",
+      "fix": "Start reduce with 0."
+    }
+  ],
+  "not_checked": []
+}

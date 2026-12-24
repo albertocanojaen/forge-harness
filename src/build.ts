@@ -1,0 +1,51 @@
+import { createHash } from "node:crypto";
+import type { Catalog, File } from "./load.ts";
+import { type Output, render } from "./render.ts";
+import { ENVIRONMENTS, type Integration } from "./schema.ts";
+
+/** Changes when Forge must read the index in another way. */
+const FORMAT = 1;
+const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
+const variablesOf = (one: Integration) => ("url" in one ? (one.token ? [one.token] : []) : one.env);
+
+/** Without dots at the start, so that an agent that works on this repo does not load the bundles. */
+const stored = (path: string) => path.replace(/(^|\/)\./g, "$1_");
+
+/** All of `built/`: the files of each bundle and environment, and the index that Forge reads. */
+export function buildAll(catalog: Catalog, version: string): File[] {
+  const built: File[] = [];
+  const bundles = [...catalog.compositions.values()].map((one) => ({
+    id: one.id,
+    step: one.step,
+    description: one.description,
+    conflicts: one.conflicts,
+    environments: Object.fromEntries(
+      ENVIRONMENTS.map((environment) => {
+        const { files, optional, notes } = render(catalog, one, environment);
+        const save = (folder: string, outputs: Output[]) =>
+          outputs.map(({ path, content, merge }) => {
+            const source = `${one.id}/${environment}/${folder}/${stored(path)}`;
+            built.push({ path: source, content });
+            return { path, source, sha256: sha256(content), ...(merge && { merge }) };
+          });
+        return [
+          environment,
+          {
+            files: save("files", files),
+            optional: Object.entries(optional).map(([id, outputs]) => ({
+              id,
+              files: save(`optional/${id}`, outputs),
+            })),
+            notes,
+          },
+        ];
+      }),
+    ),
+    integrations: [...one.integrations, ...one.optional.integrations].flatMap((id) => {
+      const found = catalog.integrations.get(id);
+      return found ? [{ id, description: found.description, variables: variablesOf(found) }] : [];
+    }),
+  }));
+  const index = { format: FORMAT, version, bundles };
+  return [...built, { path: "index.json", content: `${JSON.stringify(index, null, 2)}\n` }];
+}

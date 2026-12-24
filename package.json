@@ -1,0 +1,26 @@
+{
+  "name": "forge-harness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A curated catalog of agent resources that Forge installs as bundles",
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node src/cli.ts build",
+    "verify": "node src/cli.ts verify",
+    "check": "tsc && biome check --error-on-warnings && vitest run && node src/cli.ts verify"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

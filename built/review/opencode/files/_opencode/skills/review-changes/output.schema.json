@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Result of review-changes",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "summary", "findings", "not_checked"],
+  "properties": {
+    "verdict": { "enum": ["approve", "changes"] },
+    "summary": { "type": "string", "minLength": 1 },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["severity", "file", "line", "problem", "evidence", "fix"],
+        "properties": {
+          "severity": { "enum": ["blocking", "suggestion"] },
+          "file": { "type": "string", "minLength": 1 },
+          "line": { "type": "integer", "minimum": 1 },
+          "problem": { "type": "string", "minLength": 1 },
+          "evidence": { "type": "string", "minLength": 1 },
+          "fix": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "not_checked": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+  }
+}

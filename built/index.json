@@ -1,0 +1,236 @@
+{
+  "format": 1,
+  "version": "0.1.0",
+  "bundles": [
+    {
+      "id": "review",
+      "step": "Review",
+      "description": "Review a change against its requirement, with evidence for each problem",
+      "conflicts": [],
+      "environments": {
+        "claude-code": {
+          "files": [
+            {
+              "path": ".claude/agents/reviewer.md",
+              "source": "review/claude-code/files/_claude/agents/reviewer.md",
+              "sha256": "b9a6089b9748efba12bd9ff625bc5b345a96d89d37ea062f8c30f7d63d7a5766"
+            },
+            {
+              "path": ".claude/commands/review.md",
+              "source": "review/claude-code/files/_claude/commands/review.md",
+              "sha256": "1305d467399e11a51919208f63b26e4e9572e39aef771f843d3ffac3e7a0ed11"
+            },
+            {
+              "path": ".claude/rules/tests.md",
+              "source": "review/claude-code/files/_claude/rules/tests.md",
+              "sha256": "3e205f89bdc54165dc494cab7eeaea5550fffe23d5a89de72f045c9f0105aca5"
+            },
+            {
+              "path": ".claude/skills/review-changes/SKILL.md",
+              "source": "review/claude-code/files/_claude/skills/review-changes/SKILL.md",
+              "sha256": "549ace5295f153570d81499eb37bc844f050944eaae7d9429acf46a4d657755d"
+            },
+            {
+              "path": ".claude/skills/review-changes/output.schema.json",
+              "source": "review/claude-code/files/_claude/skills/review-changes/output.schema.json",
+              "sha256": "6ac91bb75a7d72977ff933d19c08e11bf98f3ae11684cf16cdcf0d483d238027"
+            },
+            {
+              "path": ".claude/skills/review-changes/references/what-to-look-for.md",
+              "source": "review/claude-code/files/_claude/skills/review-changes/references/what-to-look-for.md",
+              "sha256": "3c7bb5e0ac1ad2a111d8ddc9df4d3cf3e9f551209e864ddf7077c7f522ab041b"
+            },
+            {
+              "path": ".claude/skills/review-changes/scripts/check-output.mjs",
+              "source": "review/claude-code/files/_claude/skills/review-changes/scripts/check-output.mjs",
+              "sha256": "88e5464f419c17de0cd863af22eb10c70d9ff6979a7952e8cf14acf52313cefc"
+            }
+          ],
+          "optional": [
+            {
+              "id": "context7",
+              "files": [
+                {
+                  "path": ".mcp.json",
+                  "source": "review/claude-code/optional/context7/_mcp.json",
+                  "sha256": "fce4dbd6f3476e6ba72f643e541aa12c70b4a13f129021b9cbcca3fd3bece200",
+                  "merge": true
+                }
+              ]
+            }
+          ],
+          "notes": []
+        },
+        "copilot": {
+          "files": [
+            {
+              "path": ".github/agents/reviewer.agent.md",
+              "source": "review/copilot/files/_github/agents/reviewer.agent.md",
+              "sha256": "6574b3cb8adcb5b0381c9e5a31a86985b446b9ee69cfd33742afdfb8885af6d2"
+            },
+            {
+              "path": ".github/instructions/tests.instructions.md",
+              "source": "review/copilot/files/_github/instructions/tests.instructions.md",
+              "sha256": "ccd46d6b7bef2262db654506b612855dc60d1ed62f1d13aff919f33989702502"
+            },
+            {
+              "path": ".github/prompts/review.prompt.md",
+              "source": "review/copilot/files/_github/prompts/review.prompt.md",
+              "sha256": "909194362079611db7c94088240facb012acb9c0f74fb4875d383e369a3af0f7"
+            },
+            {
+              "path": ".github/skills/review-changes/SKILL.md",
+              "source": "review/copilot/files/_github/skills/review-changes/SKILL.md",
+              "sha256": "549ace5295f153570d81499eb37bc844f050944eaae7d9429acf46a4d657755d"
+            },
+            {
+              "path": ".github/skills/review-changes/output.schema.json",
+              "source": "review/copilot/files/_github/skills/review-changes/output.schema.json",
+              "sha256": "6ac91bb75a7d72977ff933d19c08e11bf98f3ae11684cf16cdcf0d483d238027"
+            },
+            {
+              "path": ".github/skills/review-changes/references/what-to-look-for.md",
+              "source": "review/copilot/files/_github/skills/review-changes/references/what-to-look-for.md",
+              "sha256": "3c7bb5e0ac1ad2a111d8ddc9df4d3cf3e9f551209e864ddf7077c7f522ab041b"
+            },
+            {
+              "path": ".github/skills/review-changes/scripts/check-output.mjs",
+              "source": "review/copilot/files/_github/skills/review-changes/scripts/check-output.mjs",
+              "sha256": "88e5464f419c17de0cd863af22eb10c70d9ff6979a7952e8cf14acf52313cefc"
+            }
+          ],
+          "optional": [
+            {
+              "id": "context7",
+              "files": [
+                {
+                  "path": ".vscode/mcp.json",
+                  "source": "review/copilot/optional/context7/_vscode/mcp.json",
+                  "sha256": "f626718fae909e9ce74a62f67ae130dc3ad6e39fe3caeb698bd0e29cbdd4a506",
+                  "merge": true
+                }
+              ]
+            }
+          ],
+          "notes": []
+        },
+        "copilot-cli": {
+          "files": [
+            {
+              "path": ".github/agents/reviewer.agent.md",
+              "source": "review/copilot-cli/files/_github/agents/reviewer.agent.md",
+              "sha256": "6574b3cb8adcb5b0381c9e5a31a86985b446b9ee69cfd33742afdfb8885af6d2"
+            },
+            {
+              "path": ".github/instructions/tests.instructions.md",
+              "source": "review/copilot-cli/files/_github/instructions/tests.instructions.md",
+              "sha256": "ccd46d6b7bef2262db654506b612855dc60d1ed62f1d13aff919f33989702502"
+            },
+            {
+              "path": ".github/skills/review-changes/SKILL.md",
+              "source": "review/copilot-cli/files/_github/skills/review-changes/SKILL.md",
+              "sha256": "549ace5295f153570d81499eb37bc844f050944eaae7d9429acf46a4d657755d"
+            },
+            {
+              "path": ".github/skills/review-changes/output.schema.json",
+              "source": "review/copilot-cli/files/_github/skills/review-changes/output.schema.json",
+              "sha256": "6ac91bb75a7d72977ff933d19c08e11bf98f3ae11684cf16cdcf0d483d238027"
+            },
+            {
+              "path": ".github/skills/review-changes/references/what-to-look-for.md",
+              "source": "review/copilot-cli/files/_github/skills/review-changes/references/what-to-look-for.md",
+              "sha256": "3c7bb5e0ac1ad2a111d8ddc9df4d3cf3e9f551209e864ddf7077c7f522ab041b"
+            },
+            {
+              "path": ".github/skills/review-changes/scripts/check-output.mjs",
+              "source": "review/copilot-cli/files/_github/skills/review-changes/scripts/check-output.mjs",
+              "sha256": "88e5464f419c17de0cd863af22eb10c70d9ff6979a7952e8cf14acf52313cefc"
+            }
+          ],
+          "optional": [
+            {
+              "id": "context7",
+              "files": [
+                {
+                  "path": ".github/mcp.json",
+                  "source": "review/copilot-cli/optional/context7/_github/mcp.json",
+                  "sha256": "135101b6f692af206b810ca9becc44f9d4bdd71e4d92e5dc8a471215faa4e7fa",
+                  "merge": true
+                }
+              ]
+            }
+          ],
+          "notes": [
+            "No prompt files, so these are left out: review. Use the skill by its name."
+          ]
+        },
+        "opencode": {
+          "files": [
+            {
+              "path": ".opencode/agents/reviewer.md",
+              "source": "review/opencode/files/_opencode/agents/reviewer.md",
+              "sha256": "32b4f13161d16278b570f8d882817095642d920eab55364cb29da7b01baf5890"
+            },
+            {
+              "path": ".opencode/commands/review.md",
+              "source": "review/opencode/files/_opencode/commands/review.md",
+              "sha256": "475b0cb2012b38ecddc12256ff045628f2299fd73d8f36f2d1486e75b20a68e9"
+            },
+            {
+              "path": ".opencode/guidance/tests.md",
+              "source": "review/opencode/files/_opencode/guidance/tests.md",
+              "sha256": "29557fc89df20f429136dfb2ded29b4e59d43d85db00c494bd1ddc60960e050b"
+            },
+            {
+              "path": ".opencode/skills/review-changes/SKILL.md",
+              "source": "review/opencode/files/_opencode/skills/review-changes/SKILL.md",
+              "sha256": "549ace5295f153570d81499eb37bc844f050944eaae7d9429acf46a4d657755d"
+            },
+            {
+              "path": ".opencode/skills/review-changes/output.schema.json",
+              "source": "review/opencode/files/_opencode/skills/review-changes/output.schema.json",
+              "sha256": "6ac91bb75a7d72977ff933d19c08e11bf98f3ae11684cf16cdcf0d483d238027"
+            },
+            {
+              "path": ".opencode/skills/review-changes/references/what-to-look-for.md",
+              "source": "review/opencode/files/_opencode/skills/review-changes/references/what-to-look-for.md",
+              "sha256": "3c7bb5e0ac1ad2a111d8ddc9df4d3cf3e9f551209e864ddf7077c7f522ab041b"
+            },
+            {
+              "path": ".opencode/skills/review-changes/scripts/check-output.mjs",
+              "source": "review/opencode/files/_opencode/skills/review-changes/scripts/check-output.mjs",
+              "sha256": "88e5464f419c17de0cd863af22eb10c70d9ff6979a7952e8cf14acf52313cefc"
+            },
+            {
+              "path": "opencode.json",
+              "source": "review/opencode/files/opencode.json",
+              "sha256": "7f2f678247727b582824ac5ae12f7bcfd617424cdf1ed2fce077f5ca1de612e2",
+              "merge": true
+            }
+          ],
+          "optional": [
+            {
+              "id": "context7",
+              "files": [
+                {
+                  "path": "opencode.json",
+                  "source": "review/opencode/optional/context7/opencode.json",
+                  "sha256": "2c54fe2fed57b957324a794381eae7cd0f910e155bb2e4cad857a311f659d625",
+                  "merge": true
+                }
+              ]
+            }
+          ],
+          "notes": []
+        }
+      },
+      "integrations": [
+        {
+          "id": "context7",
+          "description": "Current documentation of libraries. It receives your questions, so do not put private code in them",
+          "variables": []
+        }
+      ]
+    }
+  ]
+}

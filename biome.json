@@ -1,0 +1,16 @@
+{
+  "files": {
+    "includes": ["src/**", "capabilities/**/*.mjs", "*.json"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 100
+  },
+  "linter": {
+    "rules": {
+      "suspicious": {
+        "noTemplateCurlyInString": "off"
+      }
+    }
+  }
+}
