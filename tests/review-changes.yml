@@ -32,25 +32,33 @@ cases:
     output: { verdict: approve, summary: It does what the issue asks., findings: [], not_checked: [] }
   - name: approves with a blocking problem
     valid: false
+    says: 'write "changes"'
     output: { <<: *changes, verdict: approve }
   - name: asks for changes without a blocking problem
     valid: false
+    says: 'write "approve"'
     output: { <<: *changes, findings: [] }
   - name: a line after the end of the file
     valid: false
+    says: 'has only 2 lines'
     output: { <<: *changes, findings: [{ <<: *finding, line: 3 }] }
   - name: a file that does not exist
     valid: false
+    says: 'there is no file'
     output: { <<: *changes, findings: [{ <<: *finding, file: src/basket.ts }] }
   - name: a file outside the repo
     valid: false
+    says: 'is outside the repo'
     output: { <<: *changes, findings: [{ <<: *finding, file: /etc/passwd, line: 1 }] }
   - name: no evidence
     valid: false
+    says: 'findings 1, evidence'
     output: { <<: *changes, findings: [{ <<: *finding, evidence: " " }] }
   - name: not_checked is missing
     valid: false
+    says: '"not_checked" is missing'
     output: { verdict: approve, summary: It is right., findings: [] }
   - name: an unknown field
     valid: false
+    says: 'remove "score"'
     output: { <<: *changes, score: 9 }

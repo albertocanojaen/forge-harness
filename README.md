@@ -4,7 +4,30 @@ A curated catalog of reusable instructions and tools for software development wi
 
 Everything is defined once, in YAML with fixed fields. `pnpm build` makes the files of each environment.
 
-**Status:** one bundle, `review`. Forge cannot install bundles yet.
+## Bundles
+
+| Bundle | Step | What the agents get |
+| --- | --- | --- |
+| `product` | Product | `/brief`: agree on the goal, the people and the first version |
+| `architecture` | Architecture | `/architecture`: decide each topic, and what must always hold |
+| `sprint` | Sprint | `/sprint`: small stories, in the format that Forge reads |
+| `build` | Build | `/build`: a story with a test for each criterion, the agent `builder`, and rules for code, security and tests |
+| `review` | Review | `/review`: problems with evidence, the agent `reviewer`, and rules for security and tests |
+| `retro` | End of the sprint | `/retro`: what is done, what is not, and what to change |
+
+Some have optional MCP servers: `context7`, `github` and `playwright`.
+
+## Use it in a repo
+
+With [Forge](https://github.com/albertocanojaen/forge), in the root folder of the repo:
+
+```sh
+forge harness                                     # choose step by step
+forge harness add build review --for claude-code  # or say it in one line
+forge harness update                              # take the newest version
+```
+
+Or open the tab Harness of the repo in `forge ui`. The choice is in `.forge/harness.yml`. Forge never replaces a file that somebody changed without asking.
 
 ## Structure
 
@@ -26,20 +49,11 @@ Everything is defined once, in YAML with fixed fields. `pnpm build` makes the fi
 
 [docs/SPEC.md](docs/SPEC.md) has the fields of each kind.
 
-## Try a bundle
-
-Needs Node 24 and pnpm.
-
-```sh
-pnpm install
-node src/cli.ts unpack review claude-code ~/projects/my-app
-node src/cli.ts unpack review opencode ~/projects/my-app context7   # with something optional
-```
-
-It writes the files in that folder and never replaces one. The other environments are `copilot` and `copilot-cli`.
-
 ## Change something
 
-1. Change the definition, not `built/`.
+Needs Node 24 and pnpm. Run `pnpm install` once.
+
+1. Change the definition, not `built/`. A new version also needs a new `version` in `harness.yml`.
 2. Run `pnpm build`, and then `pnpm check`: types, lint, tests, and that `built/` is up to date.
-3. Commit both.
+3. Try it in another repo before you push: `forge harness update --from ../forge-harness`.
+4. Commit the definition and `built/` together.

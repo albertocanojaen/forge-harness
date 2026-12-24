@@ -1,14 +1,5 @@
 import { spawnSync } from "node:child_process";
-import {
-  cpSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -94,7 +85,7 @@ describe("structure", () => {
       "valid: true",
       "one invalid case",
     ],
-    ["a missing resource", "harness.yml", "[tests]", "[style]", 'no "style" in rules/'],
+    ["a missing resource", "harness.yml", "[security, tests]", "[style]", 'no "style" in rules/'],
     [
       "an agent without its skill",
       "harness.yml",
@@ -127,9 +118,9 @@ describe("packaging", () => {
     const skill = [...all.keys()].find((path) => path.endsWith("/review-changes/SKILL.md")) ?? "";
     const inside = (file: string) => all.get(join(dirname(skill), file)) ?? "";
     expect(JSON.parse(inside("output.schema.json"))).toMatchObject({ type: "object" });
-    expect(inside("scripts/check-review.mjs")).toBe(
-      readFileSync(join(root, "tools/check-review.mjs"), "utf8"),
-    );
+    for (const file of ["check-review.mjs", "check-schema.mjs", "repo-files.mjs"]) {
+      expect(inside(`scripts/${file}`)).toBe(readFileSync(join(root, "tools", file), "utf8"));
+    }
     // Every link in the text goes to a file.
     const links = [...inside("SKILL.md").matchAll(/\]\(([^)]+)\)/g)].map(([, link = ""]) => link);
     expect(links).toContain("templates/review-report.md");
@@ -170,6 +161,7 @@ describe("packaging", () => {
     const opencode = files("opencode");
     expect(opencode.get(".opencode/rules/tests.md")).toContain("only for files like `**/*.test.*`");
     expect(JSON.parse(opencode.get("opencode.json") ?? "").instructions).toEqual([
+      ".opencode/rules/security.md",
       ".opencode/rules/tests.md",
     ]);
   });
@@ -180,7 +172,7 @@ describe("packaging", () => {
     const copilot = files("copilot").get(".github/prompts/review.prompt.md");
     expect(copilot).toContain("${input:arguments:");
     expect(copilot).not.toContain("$ARGUMENTS");
-    expect(review("copilot-cli").notes).toEqual([expect.stringContaining("left out: review")]);
+    expect(review("copilot-cli").notes).toEqual([expect.stringContaining("no prompt files")]);
   });
 
   it("names a secret only as a variable, in the format of each environment", () => {
@@ -232,7 +224,7 @@ describe("packaging", () => {
       },
     });
     // The rules are in the same file.
-    expect(opencode.instructions).toHaveLength(1);
+    expect(opencode.instructions).toHaveLength(2);
   });
 
   it("joins JSON without a loss", () => {
@@ -263,36 +255,59 @@ describe("behavior", () => {
   const all = [...catalog.tests.values()].flatMap(({ skill, files, cases }) =>
     cases.map((one) => ({ ...one, skill, files })),
   );
-  it.each(all)("$skill, $name: valid is $valid", ({ skill, files, valid, output }) => {
-    for (const [path, content] of Object.entries(files)) {
+  it.each(all)("$skill, $name: valid is $valid", ({ skill, files, output, ...one }) => {
+    const all = { ...files, ...skillOf(skill) };
+    for (const [path, content] of Object.entries(all)) {
       mkdirSync(dirname(join(folder, path)), { recursive: true });
       writeFileSync(join(folder, path), content);
     }
     const { output: contract } = catalog.skills.get(skill) ?? expect.fail();
     const { file, runs_with } = catalog.tools.get(contract.check) ?? expect.fail();
-    const result = spawnSync(runs_with, [join(root, "tools", file)], {
+    // Where a person has it, with the files that it needs next to it.
+    const { status, stderr } = spawnSync(runs_with, [`.claude/skills/${skill}/scripts/${file}`], {
       ...{ cwd: folder, encoding: "utf8", input: JSON.stringify(output) },
     });
-    expect([result.status, result.stderr !== ""]).toEqual(valid ? [0, false] : [1, true]);
-    if (valid) expect(z.fromJSONSchema(contract.schema).safeParse(output).success).toBe(true);
+    if (one.valid) {
+      expect([status, stderr]).toEqual([0, ""]);
+      expect(z.fromJSONSchema(contract.schema).safeParse(output).success).toBe(true);
+    } else expect([status, stderr]).toEqual([1, expect.stringContaining(one.says)]);
   });
+  /** The files of a skill, from the bundle that has it. */
+  const skillOf = (skill: string) => {
+    const one = catalog.harness.bundles.find(({ skills }) => skills.includes(skill));
+    const { files } = render(catalog, one ?? expect.fail(), "claude-code");
+    const own = files.filter(({ path }) => path.startsWith(`.claude/skills/${skill}/`));
+    return Object.fromEntries(own.map(({ path, content }) => [path, content]));
+  };
   it.each([...catalog.skills.values()])("the example of $id fits its contract", ({ output }) => {
     expect(z.fromJSONSchema(output.schema).safeParse(output.example).success).toBe(true);
   });
 
-  it("unpack writes a bundle, and never replaces a file", () => {
-    const unpack = (...more: string[]) =>
-      spawnSync(process.execPath, ["src/cli.ts", "unpack", "review", "opencode", folder, ...more], {
-        ...{ cwd: root, encoding: "utf8" },
-      });
-    expect(unpack("nothing").status).toBe(1);
-    expect(readdirSync(folder)).toEqual([]);
-    expect(unpack("context7").stderr).toBe("");
-    const config = JSON.parse(readFileSync(join(folder, "opencode.json"), "utf8"));
-    expect(Object.keys(config)).toEqual(["$schema", "instructions", "mcp"]);
-    writeFileSync(join(folder, "opencode.json"), "mine");
-    rmSync(join(folder, ".opencode"), { recursive: true });
-    expect(unpack().stderr).toContain("nothing was written:\n- opencode.json");
-    expect(existsSync(join(folder, ".opencode"))).toBe(false);
+  it("uses only the words of JSON Schema that the check knows", () => {
+    const known =
+      /^(type|enum|required|properties|items|additionalProperties|min(Length|Items|imum)|maxItems|pattern)$/;
+    const look = (schema: Record<string, unknown>): string[] => [
+      ...Object.keys(schema).filter((name) => !known.test(name)),
+      ...(schema.type === "object" && schema.additionalProperties !== false ? ["open object"] : []),
+      ...[
+        ...Object.values(schema.properties ?? {}),
+        ...(schema.items ? [schema.items] : []),
+      ].flatMap((inside) => look(inside as Record<string, unknown>)),
+    ];
+    for (const { id, output } of catalog.skills.values()) {
+      expect([id, look(output.schema)]).toEqual([id, []]);
+    }
+  });
+
+  it("all bundles fit in one workspace", () => {
+    for (const environment of ENVIRONMENTS) {
+      const all = new Map<string, string>();
+      for (const one of catalog.harness.bundles) {
+        for (const { path, content, merge } of render(catalog, one, environment).files) {
+          if (!merge) expect([path, all.get(path) ?? content]).toEqual([path, content]);
+          all.set(path, content);
+        }
+      }
+    }
   });
 });

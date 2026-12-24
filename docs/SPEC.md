@@ -24,12 +24,14 @@ Fields with `?` can be left out.
 | `skills/` | `title`, `input`, `rules?`, `steps`, `output` with `schema`, `example`, `check`, `rules?` |
 | `snippets/` | `text` |
 | `templates/` | `file`, `content` |
-| `tools/` | `file` (next to the definition), `runs_with` (`node` or `bash`) |
-| `tests/` | Only `kind`, `skill`, `files?` and `cases`, each with `name`, `valid` and `output` |
+| `tools/` | `file` (next to the definition), `runs_with` (`node` or `bash`), `uses?` (other tools that must be next to it) |
+| `tests/` | Only `kind`, `skill`, `files?` and `cases`, each with `name`, `valid`, `output`, and for an invalid one `says`: a part of what the check answers |
 
 `harness.yml` has `kind`, `name`, `version` and `bundles`. A bundle has `id`, `step`, `description`, the lists `skills`, `agents`, `rules`, `prompts` and `mcps`, then `optional.mcps` and `conflicts`.
 
 A text uses a snippet as `{{snippet:ID}}`. A skill can also use `{{asset:FILE}}` and `{{template:ID}}`: the file goes with the skill, and the text gets a link to it.
+
+The check of a skill first compares the result with its schema, with the tool `check-schema`, and then with rules of its own. The schema uses only the words that `check-schema` knows; a test says when it does not.
 
 `src/schema.ts` is what checks all of this.
 
@@ -56,9 +58,14 @@ Assets, templates and tools go in the folder of the skill that uses them.
 - An agent with `shell` can change files, also when it has no `edit`. Its text forbids it, but nothing stops it.
 - OpenCode also reads `.claude/skills`. A workspace with both gets each skill twice, with the same text.
 
+## How it fits with Forge
+
+- The skill `plan-sprint` writes `forge-plan.yaml`, which the tab Plan of Forge reads. `decide-architecture` uses the topics and the format for restrictions of Forge. `build-story` puts the id of each criterion in the name of its test, which is how Forge finds the proof.
+- The bundles are for people who work with an agent themselves. The agent that Forge starts in CI ignores the files of the checkout, so that a pull request cannot change its instructions.
+- Forge pins the commit of the catalog in `.forge/harness.lock`. Another version comes only with `forge harness update` or a pull request of the page.
+- When a new version changes a file that somebody changed too, Forge shows the difference and asks.
+
 ## Not decided
 
-- How Forge names the version: a commit, as for its templates, is the proposal.
-- What happens with a file that a person changed, when a newer version of the bundle comes.
-- The next bundles. The steps of Forge are a good list: product, architecture, sprint, build, review, end of the sprint.
 - If a paid test with real models checks what a skill gives.
+- If Forge offers bundles when it creates a new project.

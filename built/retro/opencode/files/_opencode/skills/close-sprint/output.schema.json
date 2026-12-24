@@ -1,0 +1,98 @@
+{
+  "title": "Result of close-sprint",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "goal",
+    "reached",
+    "done",
+    "not_done",
+    "learned"
+  ],
+  "properties": {
+    "goal": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reached": {
+      "type": "boolean"
+    },
+    "done": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "what",
+          "proof"
+        ],
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1
+          },
+          "proof": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "not_done": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "what",
+          "why",
+          "next"
+        ],
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          },
+          "next": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "learned": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lesson",
+          "where",
+          "change"
+        ],
+        "properties": {
+          "lesson": {
+            "type": "string",
+            "minLength": 1
+          },
+          "where": {
+            "enum": [
+              "restriction",
+              "instructions",
+              "architecture",
+              "nothing"
+            ]
+          },
+          "change": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

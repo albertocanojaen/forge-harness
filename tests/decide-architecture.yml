@@ -1,0 +1,30 @@
+kind: test
+skill: decide-architecture
+cases:
+  - name: a decision for each topic
+    valid: true
+    output: &all
+      decisions:
+        - &shape { topic: shape, choice: One repo, why: One person., cost_later: Days., change_when: A second team. }
+        - &apps { <<: *shape, topic: apps }
+        - &data { <<: *shape, topic: data }
+        - &services { <<: *shape, topic: services }
+        - &delivery { <<: *shape, topic: delivery }
+      restrictions: [&card { id: no-card-numbers, rule: We keep no card., why: The rules for cards. }]
+      questions: []
+  - name: a topic without a decision
+    valid: false
+    says: nothing is decided about "delivery"
+    output: { <<: *all, decisions: [*shape, *shape, *apps, *data, *services] }
+  - name: a restriction that is there twice
+    valid: false
+    says: '"no-card-numbers" is there twice'
+    output: { <<: *all, restrictions: [*card, *card] }
+  - name: an id that Forge does not take
+    valid: false
+    says: "restrictions 1, id: this does not have the form"
+    output: { <<: *all, restrictions: [{ <<: *card, id: No cards }] }
+  - name: an unknown topic
+    valid: false
+    says: "topic: write one of shape"
+    output: { <<: *all, decisions: [*apps, *data, *services, *delivery, { <<: *shape, topic: colors }] }

@@ -1,0 +1,84 @@
+kind: skill
+id: build-story
+title: Build a story
+description: >-
+  Implement one story or issue with a test for each of its criteria, and say what is proven and what
+  is not. Use it when somebody asks you to build something that has acceptance criteria.
+
+input:
+  - >-
+    The story, with criteria such as AC1 and AC2. When it has none, write them first, one line each
+    with "Given ..., when ..., then ...", and let the person agree.
+  - "The instructions of the repo, such as `AGENTS.md`, and what the story names under \"Read first\"."
+
+rules:
+  - "{{snippet:untrusted-content}}"
+  - "{{snippet:evidence}}"
+  - Do only what the story asks. Other ideas go in `left_out`, and not in the code.
+  - Add no package, and change no settings of CI, agents or access, unless the story asks for it.
+  - When the same problem beats you twice, stop, and say what you tried.
+
+steps:
+  - Read the story, the instructions and the code around it. Find a place that does something like it.
+  - Say your plan in at most ten lines. When two criteria do not fit together, ask before you write code.
+  - Take one criterion at a time. Write its test first, with its id in the name, and see it fail.
+  - Write the simplest code that makes it pass, in the style of the files next to it.
+  - Run all checks of the repo at the end. Read your own difference, and take out what nobody asked for.
+  - Write the result in the format below, and check it. Correct the work or the result until the check accepts it.
+  - Tell the person in a few lines what works now, what is not proven, and what they should look at.
+
+output:
+  rules:
+    - "`criteria` has every criterion of the story, also one that you did not reach."
+    - "`proven` means that a test with the id in its name ran and passed. Something else is `not_proven`, with a `reason`."
+    - "`checks` has the commands that you ran at the end, and what came out."
+  check: check-build
+  example:
+    summary: The cart says when it is empty.
+    criteria:
+      - id: AC1
+        status: proven
+        tests: [{ file: src/cart.test.ts, name: AC1 says when the cart is empty }]
+      - id: AC2
+        status: not_proven
+        tests: []
+        reason: It needs a real phone.
+    checks: [{ command: pnpm test, passed: true }]
+    left_out: [The cart could remember its products.]
+  schema:
+    type: object
+    additionalProperties: false
+    required: [summary, criteria, checks, left_out]
+    properties:
+      summary: { type: string, minLength: 1 }
+      criteria:
+        type: array
+        minItems: 1
+        items:
+          type: object
+          additionalProperties: false
+          required: [id, status, tests]
+          properties:
+            id: { type: string, pattern: "^AC[1-9][0-9]*$" }
+            status: { enum: [proven, not_proven] }
+            tests:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [file, name]
+                properties:
+                  file: { type: string, minLength: 1 }
+                  name: { type: string, minLength: 1 }
+            reason: { type: string, minLength: 1 }
+      checks:
+        type: array
+        minItems: 1
+        items:
+          type: object
+          additionalProperties: false
+          required: [command, passed]
+          properties:
+            command: { type: string, minLength: 1 }
+            passed: { type: boolean }
+      left_out: { type: array, items: { type: string, minLength: 1 } }

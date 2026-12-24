@@ -1,0 +1,6 @@
+kind: prompt
+id: sprint
+description: Plan the next sprint as small stories
+argument_hint: "[goal]"
+text: |
+  Help me plan the next sprint with the skill `plan-sprint`: $ARGUMENTS

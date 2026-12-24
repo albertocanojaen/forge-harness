@@ -1,0 +1,92 @@
+{
+  "title": "Result of write-brief",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "goal",
+    "people",
+    "first_version",
+    "left_out",
+    "risks",
+    "questions"
+  ],
+  "properties": {
+    "goal": {
+      "type": "string",
+      "minLength": 1
+    },
+    "people": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "who",
+          "today",
+          "better"
+        ],
+        "properties": {
+          "who": {
+            "type": "string",
+            "minLength": 1
+          },
+          "today": {
+            "type": "string",
+            "minLength": 1
+          },
+          "better": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "first_version": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 7,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "left_out": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "risks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "risk",
+          "sign"
+        ],
+        "properties": {
+          "risk": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sign": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

@@ -220,7 +220,7 @@ export function join(a: unknown, b: unknown): unknown {
 }
 
 /** One entry for each path, with JSON for the same file put together. */
-export function together(files: Output[]): Output[] {
+function together(files: Output[]): Output[] {
   const all = new Map<string, Output>();
   for (const file of files) {
     const old = all.get(file.path);
@@ -242,7 +242,10 @@ function skillFiles(catalog: Catalog, one: Of<"skills">): File[] {
   if (!tool) throw new Error(`There is no tool ${output.check}`);
   const files = new Map<string, string>([
     ["output.schema.json", json({ title: `Result of ${id}`, ...output.schema })],
-    [`scripts/${tool.file}`, catalog.scripts.get(tool.id) ?? ""],
+    ...[tool.id, ...tool.uses].map((name): [string, string] => [
+      `scripts/${catalog.tools.get(name)?.file}`,
+      catalog.scripts.get(name) ?? "",
+    ]),
   ]);
   const ready = (text: string) =>
     fill(text, ({ type, name }) => {
@@ -304,9 +307,7 @@ export function render(catalog: Catalog, one: Bundle, environment: Environment):
     ),
     notes:
       !prompt && one.prompts.length > 0
-        ? [
-            `No prompt files, so these are left out: ${one.prompts.join(", ")}. Use the skill by its name.`,
-          ]
+        ? ["It has no prompt files. Ask for a skill by its name instead."]
         : [],
   };
 }

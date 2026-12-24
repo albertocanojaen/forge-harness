@@ -1,0 +1,4 @@
+kind: mcp
+id: playwright
+description: A browser that the agent can use to try a page. It opens any address that the agent names
+command: npx -y @playwright/mcp@0.0.88 --headless

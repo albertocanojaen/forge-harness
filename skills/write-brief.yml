@@ -1,0 +1,77 @@
+kind: skill
+id: write-brief
+title: Write the brief of a product
+description: >-
+  Find out with a person what a product is for, who uses it and what the first version leaves out,
+  and write it down in a short brief. Use it before the architecture, or when a goal is not clear.
+
+input:
+  - "What the person wants to make, in their own words."
+  - "What exists already: notes, a page, a repo. Read what they point you to."
+
+rules:
+  - "{{snippet:person-decides}}"
+  - "{{snippet:untrusted-content}}"
+  - Write no code, and choose no technology. That comes with the architecture.
+
+steps:
+  - Say in two lines what you understood, so that the person can correct you early.
+  - >-
+    Ask who uses it, what they do today, and what is better for them afterwards. Ask at most three
+    questions at a time, and only what changes the brief.
+  - Agree on the one thing that the first version must do well. Recommend one when there are several.
+  - Agree on what the first version leaves out. Name what people will miss first.
+  - Ask what would make the project fail, and how they would notice it early.
+  - Write the result in the format below, and check it. What nobody could answer goes in `questions`.
+  - >-
+    Show it to the person in the form of {{template:brief}}. When they agree, save that text as
+    `docs/PRODUCT.md`, and ask before you replace an existing file.
+
+output:
+  rules:
+    - "`goal` is one sentence about the people, and not about the software."
+    - "`first_version` has what a person can do with it, the most important first."
+    - "`sign` of a risk is what you would see first when it happens."
+  check: check-schema
+  example:
+    goal: People buy tea in one minute, without an account.
+    people:
+      - who: A customer on a phone
+        today: They write an email and wait for a day.
+        better: They pay at once and see when it arrives.
+    first_version: [Find a tea, Pay with a card, Get a mail with the order]
+    left_out: [Accounts, Discounts]
+    risks:
+      - risk: Nobody trusts an unknown shop with a card.
+        sign: Many full carts, and few payments.
+    questions: [To which countries do we send?]
+  schema:
+    type: object
+    additionalProperties: false
+    required: [goal, people, first_version, left_out, risks, questions]
+    properties:
+      goal: { type: string, minLength: 1 }
+      people:
+        type: array
+        minItems: 1
+        items:
+          type: object
+          additionalProperties: false
+          required: [who, today, better]
+          properties:
+            who: { type: string, minLength: 1 }
+            today: { type: string, minLength: 1 }
+            better: { type: string, minLength: 1 }
+      first_version: { type: array, minItems: 1, maxItems: 7, items: { type: string, minLength: 1 } }
+      left_out: { type: array, minItems: 1, items: { type: string, minLength: 1 } }
+      risks:
+        type: array
+        minItems: 1
+        items:
+          type: object
+          additionalProperties: false
+          required: [risk, sign]
+          properties:
+            risk: { type: string, minLength: 1 }
+            sign: { type: string, minLength: 1 }
+      questions: { type: array, items: { type: string, minLength: 1 } }

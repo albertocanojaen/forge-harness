@@ -1,0 +1,87 @@
+{
+  "title": "Result of decide-architecture",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "decisions",
+    "restrictions",
+    "questions"
+  ],
+  "properties": {
+    "decisions": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "topic",
+          "choice",
+          "why",
+          "cost_later",
+          "change_when"
+        ],
+        "properties": {
+          "topic": {
+            "enum": [
+              "shape",
+              "apps",
+              "data",
+              "services",
+              "delivery"
+            ]
+          },
+          "choice": {
+            "type": "string",
+            "minLength": 1
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cost_later": {
+            "type": "string",
+            "minLength": 1
+          },
+          "change_when": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "restrictions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "rule",
+          "why"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "rule": {
+            "type": "string",
+            "minLength": 1
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

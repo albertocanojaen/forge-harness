@@ -1,0 +1,6 @@
+kind: tool
+id: check-sprint
+description: Checks that the stories of a sprint are in order, and that Forge can read them
+file: check-sprint.mjs
+runs_with: node
+uses: [check-schema]

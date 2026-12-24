@@ -1,6 +1,523 @@
 format: 1
-version: 0.2.0
+version: 0.3.0
 bundles:
+  - id: product
+    step: Product
+    description: Agree on what a product is for, who uses it and what the first version leaves out
+    conflicts: []
+    environments:
+      claude-code:
+        files:
+          - path: .claude/commands/brief.md
+            source: product/claude-code/files/_claude/commands/brief.md
+            sha256: c48cb8036da41a58983f84f56f7afba9c82b81fbdcbb875ab3f7dc2adcbc62e5
+          - path: .claude/skills/write-brief/SKILL.md
+            source: product/claude-code/files/_claude/skills/write-brief/SKILL.md
+            sha256: 450c226f2e3fe33353559c32ef5959623290b1e5ba37480a82e5317486a44d9b
+          - path: .claude/skills/write-brief/output.schema.json
+            source: product/claude-code/files/_claude/skills/write-brief/output.schema.json
+            sha256: 7467cd6c354cd9032913d2c2bf5a6b5ca98ceea2dbc28faea019b63895c632d8
+          - path: .claude/skills/write-brief/scripts/check-schema.mjs
+            source: product/claude-code/files/_claude/skills/write-brief/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .claude/skills/write-brief/templates/brief.md
+            source: product/claude-code/files/_claude/skills/write-brief/templates/brief.md
+            sha256: 718722b154c1551f0ff08c1aa043ca2e2176228e6e0a145be97dfed0d21540e2
+        optional: []
+        notes: []
+      copilot:
+        files:
+          - path: .github/prompts/brief.prompt.md
+            source: product/copilot/files/_github/prompts/brief.prompt.md
+            sha256: 1e2cbf2076618a8dbe40c4ea162e183d8a3137874e709c1abb23314c6642287c
+          - path: .github/skills/write-brief/SKILL.md
+            source: product/copilot/files/_github/skills/write-brief/SKILL.md
+            sha256: 450c226f2e3fe33353559c32ef5959623290b1e5ba37480a82e5317486a44d9b
+          - path: .github/skills/write-brief/output.schema.json
+            source: product/copilot/files/_github/skills/write-brief/output.schema.json
+            sha256: 7467cd6c354cd9032913d2c2bf5a6b5ca98ceea2dbc28faea019b63895c632d8
+          - path: .github/skills/write-brief/scripts/check-schema.mjs
+            source: product/copilot/files/_github/skills/write-brief/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .github/skills/write-brief/templates/brief.md
+            source: product/copilot/files/_github/skills/write-brief/templates/brief.md
+            sha256: 718722b154c1551f0ff08c1aa043ca2e2176228e6e0a145be97dfed0d21540e2
+        optional: []
+        notes: []
+      copilot-cli:
+        files:
+          - path: .github/skills/write-brief/SKILL.md
+            source: product/copilot-cli/files/_github/skills/write-brief/SKILL.md
+            sha256: 450c226f2e3fe33353559c32ef5959623290b1e5ba37480a82e5317486a44d9b
+          - path: .github/skills/write-brief/output.schema.json
+            source: product/copilot-cli/files/_github/skills/write-brief/output.schema.json
+            sha256: 7467cd6c354cd9032913d2c2bf5a6b5ca98ceea2dbc28faea019b63895c632d8
+          - path: .github/skills/write-brief/scripts/check-schema.mjs
+            source: product/copilot-cli/files/_github/skills/write-brief/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .github/skills/write-brief/templates/brief.md
+            source: product/copilot-cli/files/_github/skills/write-brief/templates/brief.md
+            sha256: 718722b154c1551f0ff08c1aa043ca2e2176228e6e0a145be97dfed0d21540e2
+        optional: []
+        notes:
+          - It has no prompt files. Ask for a skill by its name instead.
+      opencode:
+        files:
+          - path: .opencode/commands/brief.md
+            source: product/opencode/files/_opencode/commands/brief.md
+            sha256: 5c1b7bb4c9718acb6baf051a23fd9f2a901d546386da07057da379b8ad2b4e7f
+          - path: .opencode/skills/write-brief/SKILL.md
+            source: product/opencode/files/_opencode/skills/write-brief/SKILL.md
+            sha256: 450c226f2e3fe33353559c32ef5959623290b1e5ba37480a82e5317486a44d9b
+          - path: .opencode/skills/write-brief/output.schema.json
+            source: product/opencode/files/_opencode/skills/write-brief/output.schema.json
+            sha256: 7467cd6c354cd9032913d2c2bf5a6b5ca98ceea2dbc28faea019b63895c632d8
+          - path: .opencode/skills/write-brief/scripts/check-schema.mjs
+            source: product/opencode/files/_opencode/skills/write-brief/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .opencode/skills/write-brief/templates/brief.md
+            source: product/opencode/files/_opencode/skills/write-brief/templates/brief.md
+            sha256: 718722b154c1551f0ff08c1aa043ca2e2176228e6e0a145be97dfed0d21540e2
+        optional: []
+        notes: []
+    mcps: []
+  - id: architecture
+    step: Architecture
+    description: Decide the shape, data, services and delivery, and what must always hold
+    conflicts: []
+    environments:
+      claude-code:
+        files:
+          - path: .claude/commands/architecture.md
+            source: architecture/claude-code/files/_claude/commands/architecture.md
+            sha256: dbc80792518c0d68a416df7c545c55c2343f3875838b88dfc744784fee15dfe3
+          - path: .claude/skills/decide-architecture/SKILL.md
+            source: architecture/claude-code/files/_claude/skills/decide-architecture/SKILL.md
+            sha256: 81ce94f30777f9936110cea0cbf269b9c64a8f24e6cd88ef59c74354f18393d7
+          - path: .claude/skills/decide-architecture/assets/architecture-topics.yml
+            source: architecture/claude-code/files/_claude/skills/decide-architecture/assets/architecture-topics.yml
+            sha256: f67f6d2afec494f03d7da97e141278debfad8b1be40939a10d483fc1aed91d9d
+          - path: .claude/skills/decide-architecture/output.schema.json
+            source: architecture/claude-code/files/_claude/skills/decide-architecture/output.schema.json
+            sha256: 7557ab45610657d94727e007e354f39b450b8b9f7ef47b38d8c8ffc0daf3cf59
+          - path: .claude/skills/decide-architecture/scripts/check-architecture.mjs
+            source: architecture/claude-code/files/_claude/skills/decide-architecture/scripts/check-architecture.mjs
+            sha256: 15e73d79cc4efc302995a664b33cafebd609d8f4299b5825a85c19a3276ade8a
+          - path: .claude/skills/decide-architecture/scripts/check-schema.mjs
+            source: architecture/claude-code/files/_claude/skills/decide-architecture/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .claude/skills/decide-architecture/templates/architecture.md
+            source: architecture/claude-code/files/_claude/skills/decide-architecture/templates/architecture.md
+            sha256: 35d882cc8c5a3fe6682ae01e1c155eadeaf6b98c49dc2948a1e219e05d20d1c1
+        optional:
+          - id: context7
+            files:
+              - path: .mcp.json
+                source: architecture/claude-code/optional/context7/_mcp.json
+                sha256: fce4dbd6f3476e6ba72f643e541aa12c70b4a13f129021b9cbcca3fd3bece200
+                merge: true
+        notes: []
+      copilot:
+        files:
+          - path: .github/prompts/architecture.prompt.md
+            source: architecture/copilot/files/_github/prompts/architecture.prompt.md
+            sha256: 32d4f8ff74230b7b19382fa3aa00b97004d9d580ad06410a54ca8388228b524e
+          - path: .github/skills/decide-architecture/SKILL.md
+            source: architecture/copilot/files/_github/skills/decide-architecture/SKILL.md
+            sha256: 81ce94f30777f9936110cea0cbf269b9c64a8f24e6cd88ef59c74354f18393d7
+          - path: .github/skills/decide-architecture/assets/architecture-topics.yml
+            source: architecture/copilot/files/_github/skills/decide-architecture/assets/architecture-topics.yml
+            sha256: f67f6d2afec494f03d7da97e141278debfad8b1be40939a10d483fc1aed91d9d
+          - path: .github/skills/decide-architecture/output.schema.json
+            source: architecture/copilot/files/_github/skills/decide-architecture/output.schema.json
+            sha256: 7557ab45610657d94727e007e354f39b450b8b9f7ef47b38d8c8ffc0daf3cf59
+          - path: .github/skills/decide-architecture/scripts/check-architecture.mjs
+            source: architecture/copilot/files/_github/skills/decide-architecture/scripts/check-architecture.mjs
+            sha256: 15e73d79cc4efc302995a664b33cafebd609d8f4299b5825a85c19a3276ade8a
+          - path: .github/skills/decide-architecture/scripts/check-schema.mjs
+            source: architecture/copilot/files/_github/skills/decide-architecture/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .github/skills/decide-architecture/templates/architecture.md
+            source: architecture/copilot/files/_github/skills/decide-architecture/templates/architecture.md
+            sha256: 35d882cc8c5a3fe6682ae01e1c155eadeaf6b98c49dc2948a1e219e05d20d1c1
+        optional:
+          - id: context7
+            files:
+              - path: .vscode/mcp.json
+                source: architecture/copilot/optional/context7/_vscode/mcp.json
+                sha256: f626718fae909e9ce74a62f67ae130dc3ad6e39fe3caeb698bd0e29cbdd4a506
+                merge: true
+        notes: []
+      copilot-cli:
+        files:
+          - path: .github/skills/decide-architecture/SKILL.md
+            source: architecture/copilot-cli/files/_github/skills/decide-architecture/SKILL.md
+            sha256: 81ce94f30777f9936110cea0cbf269b9c64a8f24e6cd88ef59c74354f18393d7
+          - path: .github/skills/decide-architecture/assets/architecture-topics.yml
+            source: architecture/copilot-cli/files/_github/skills/decide-architecture/assets/architecture-topics.yml
+            sha256: f67f6d2afec494f03d7da97e141278debfad8b1be40939a10d483fc1aed91d9d
+          - path: .github/skills/decide-architecture/output.schema.json
+            source: architecture/copilot-cli/files/_github/skills/decide-architecture/output.schema.json
+            sha256: 7557ab45610657d94727e007e354f39b450b8b9f7ef47b38d8c8ffc0daf3cf59
+          - path: .github/skills/decide-architecture/scripts/check-architecture.mjs
+            source: architecture/copilot-cli/files/_github/skills/decide-architecture/scripts/check-architecture.mjs
+            sha256: 15e73d79cc4efc302995a664b33cafebd609d8f4299b5825a85c19a3276ade8a
+          - path: .github/skills/decide-architecture/scripts/check-schema.mjs
+            source: architecture/copilot-cli/files/_github/skills/decide-architecture/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .github/skills/decide-architecture/templates/architecture.md
+            source: architecture/copilot-cli/files/_github/skills/decide-architecture/templates/architecture.md
+            sha256: 35d882cc8c5a3fe6682ae01e1c155eadeaf6b98c49dc2948a1e219e05d20d1c1
+        optional:
+          - id: context7
+            files:
+              - path: .github/mcp.json
+                source: architecture/copilot-cli/optional/context7/_github/mcp.json
+                sha256: 135101b6f692af206b810ca9becc44f9d4bdd71e4d92e5dc8a471215faa4e7fa
+                merge: true
+        notes:
+          - It has no prompt files. Ask for a skill by its name instead.
+      opencode:
+        files:
+          - path: .opencode/commands/architecture.md
+            source: architecture/opencode/files/_opencode/commands/architecture.md
+            sha256: 36520d3d6cc09a815c66a530643d7b594eda911a7c7d508ab0a0d3db7a5a5df9
+          - path: .opencode/skills/decide-architecture/SKILL.md
+            source: architecture/opencode/files/_opencode/skills/decide-architecture/SKILL.md
+            sha256: 81ce94f30777f9936110cea0cbf269b9c64a8f24e6cd88ef59c74354f18393d7
+          - path: .opencode/skills/decide-architecture/assets/architecture-topics.yml
+            source: architecture/opencode/files/_opencode/skills/decide-architecture/assets/architecture-topics.yml
+            sha256: f67f6d2afec494f03d7da97e141278debfad8b1be40939a10d483fc1aed91d9d
+          - path: .opencode/skills/decide-architecture/output.schema.json
+            source: architecture/opencode/files/_opencode/skills/decide-architecture/output.schema.json
+            sha256: 7557ab45610657d94727e007e354f39b450b8b9f7ef47b38d8c8ffc0daf3cf59
+          - path: .opencode/skills/decide-architecture/scripts/check-architecture.mjs
+            source: architecture/opencode/files/_opencode/skills/decide-architecture/scripts/check-architecture.mjs
+            sha256: 15e73d79cc4efc302995a664b33cafebd609d8f4299b5825a85c19a3276ade8a
+          - path: .opencode/skills/decide-architecture/scripts/check-schema.mjs
+            source: architecture/opencode/files/_opencode/skills/decide-architecture/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .opencode/skills/decide-architecture/templates/architecture.md
+            source: architecture/opencode/files/_opencode/skills/decide-architecture/templates/architecture.md
+            sha256: 35d882cc8c5a3fe6682ae01e1c155eadeaf6b98c49dc2948a1e219e05d20d1c1
+        optional:
+          - id: context7
+            files:
+              - path: opencode.json
+                source: architecture/opencode/optional/context7/opencode.json
+                sha256: 2c54fe2fed57b957324a794381eae7cd0f910e155bb2e4cad857a311f659d625
+                merge: true
+        notes: []
+    mcps:
+      - id: context7
+        description: Current documentation of libraries. It receives your questions, so do not put private code in them
+        variables: []
+  - id: sprint
+    step: Sprint
+    description: Turn a goal into small stories that Forge can read and a test can prove
+    conflicts: []
+    environments:
+      claude-code:
+        files:
+          - path: .claude/commands/sprint.md
+            source: sprint/claude-code/files/_claude/commands/sprint.md
+            sha256: e43257645e841fbe27a4d7b381ae396615d8b8b298272111c12af98e92624f01
+          - path: .claude/skills/plan-sprint/SKILL.md
+            source: sprint/claude-code/files/_claude/skills/plan-sprint/SKILL.md
+            sha256: 25304ef5f7fa03b1e3dde007325e92692cf651013ccf0b9060f083a4b23e73cd
+          - path: .claude/skills/plan-sprint/output.schema.json
+            source: sprint/claude-code/files/_claude/skills/plan-sprint/output.schema.json
+            sha256: 8db7f301a64a6119995fe3d677c7be58750f31309a357e77762aa64189a62610
+          - path: .claude/skills/plan-sprint/scripts/check-schema.mjs
+            source: sprint/claude-code/files/_claude/skills/plan-sprint/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .claude/skills/plan-sprint/scripts/check-sprint.mjs
+            source: sprint/claude-code/files/_claude/skills/plan-sprint/scripts/check-sprint.mjs
+            sha256: 084d17f236bc8df909adb00c7e13e6f54a30c6c46ba8a82d4cc4c4d4e976bfd1
+        optional:
+          - id: github
+            files:
+              - path: .mcp.json
+                source: sprint/claude-code/optional/github/_mcp.json
+                sha256: 304265add8ab19dd63e2bb2e7544593f19917069e3d8603f1104a1d6db58c65c
+                merge: true
+        notes: []
+      copilot:
+        files:
+          - path: .github/prompts/sprint.prompt.md
+            source: sprint/copilot/files/_github/prompts/sprint.prompt.md
+            sha256: b2220b07d43be9317c0294a9592a57ca330f384b270af15583ff14b63fcde54a
+          - path: .github/skills/plan-sprint/SKILL.md
+            source: sprint/copilot/files/_github/skills/plan-sprint/SKILL.md
+            sha256: 25304ef5f7fa03b1e3dde007325e92692cf651013ccf0b9060f083a4b23e73cd
+          - path: .github/skills/plan-sprint/output.schema.json
+            source: sprint/copilot/files/_github/skills/plan-sprint/output.schema.json
+            sha256: 8db7f301a64a6119995fe3d677c7be58750f31309a357e77762aa64189a62610
+          - path: .github/skills/plan-sprint/scripts/check-schema.mjs
+            source: sprint/copilot/files/_github/skills/plan-sprint/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .github/skills/plan-sprint/scripts/check-sprint.mjs
+            source: sprint/copilot/files/_github/skills/plan-sprint/scripts/check-sprint.mjs
+            sha256: 084d17f236bc8df909adb00c7e13e6f54a30c6c46ba8a82d4cc4c4d4e976bfd1
+        optional:
+          - id: github
+            files:
+              - path: .vscode/mcp.json
+                source: sprint/copilot/optional/github/_vscode/mcp.json
+                sha256: 173e7d6f5a0a1751d8705c4f96d770b775b0295eaeb9646d6a74946d154c0c5f
+                merge: true
+        notes: []
+      copilot-cli:
+        files:
+          - path: .github/skills/plan-sprint/SKILL.md
+            source: sprint/copilot-cli/files/_github/skills/plan-sprint/SKILL.md
+            sha256: 25304ef5f7fa03b1e3dde007325e92692cf651013ccf0b9060f083a4b23e73cd
+          - path: .github/skills/plan-sprint/output.schema.json
+            source: sprint/copilot-cli/files/_github/skills/plan-sprint/output.schema.json
+            sha256: 8db7f301a64a6119995fe3d677c7be58750f31309a357e77762aa64189a62610
+          - path: .github/skills/plan-sprint/scripts/check-schema.mjs
+            source: sprint/copilot-cli/files/_github/skills/plan-sprint/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .github/skills/plan-sprint/scripts/check-sprint.mjs
+            source: sprint/copilot-cli/files/_github/skills/plan-sprint/scripts/check-sprint.mjs
+            sha256: 084d17f236bc8df909adb00c7e13e6f54a30c6c46ba8a82d4cc4c4d4e976bfd1
+        optional:
+          - id: github
+            files:
+              - path: .github/mcp.json
+                source: sprint/copilot-cli/optional/github/_github/mcp.json
+                sha256: fb21ae67b9a28bed895ed372a5f4eaaf6c227c65f3124355143fdc65c7cd66b2
+                merge: true
+        notes:
+          - It has no prompt files. Ask for a skill by its name instead.
+      opencode:
+        files:
+          - path: .opencode/commands/sprint.md
+            source: sprint/opencode/files/_opencode/commands/sprint.md
+            sha256: e434faa01e8b7ae13bb2eb9cd118d26a2d8432d61d530e8b879e529856346f09
+          - path: .opencode/skills/plan-sprint/SKILL.md
+            source: sprint/opencode/files/_opencode/skills/plan-sprint/SKILL.md
+            sha256: 25304ef5f7fa03b1e3dde007325e92692cf651013ccf0b9060f083a4b23e73cd
+          - path: .opencode/skills/plan-sprint/output.schema.json
+            source: sprint/opencode/files/_opencode/skills/plan-sprint/output.schema.json
+            sha256: 8db7f301a64a6119995fe3d677c7be58750f31309a357e77762aa64189a62610
+          - path: .opencode/skills/plan-sprint/scripts/check-schema.mjs
+            source: sprint/opencode/files/_opencode/skills/plan-sprint/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .opencode/skills/plan-sprint/scripts/check-sprint.mjs
+            source: sprint/opencode/files/_opencode/skills/plan-sprint/scripts/check-sprint.mjs
+            sha256: 084d17f236bc8df909adb00c7e13e6f54a30c6c46ba8a82d4cc4c4d4e976bfd1
+        optional:
+          - id: github
+            files:
+              - path: opencode.json
+                source: sprint/opencode/optional/github/opencode.json
+                sha256: 28c361d2ac7141cfd1f7c4e99cd406784b9c8eb0c7eb1b0bbe7c91e469bd506d
+                merge: true
+        notes: []
+    mcps:
+      - id: github
+        description: Issues and pull requests on GitHub. It can also write there, so give the token only the access that you need
+        variables:
+          - GITHUB_MCP_TOKEN
+  - id: build
+    step: Build
+    description: Build a story with a test for each criterion, by the standards for code and security
+    conflicts: []
+    environments:
+      claude-code:
+        files:
+          - path: .claude/agents/builder.md
+            source: build/claude-code/files/_claude/agents/builder.md
+            sha256: 226bdb5e7b10d3dd96901978025cb680e106ae9e6b4544921d8060ff97520334
+          - path: .claude/commands/build.md
+            source: build/claude-code/files/_claude/commands/build.md
+            sha256: df05eab14fb0ff874ee610b8d01eb068f4264eb7038f143686e7904de90d57ad
+          - path: .claude/rules/code.md
+            source: build/claude-code/files/_claude/rules/code.md
+            sha256: 8788cd3a705d3df1aa5074e4d3e429658d341a2eecbf6b7a9bb77e06031de4f0
+          - path: .claude/rules/security.md
+            source: build/claude-code/files/_claude/rules/security.md
+            sha256: 5034ce6185449480cb33c4a61cb11d244e91b775eba560e1fdf6e3151cfdbce2
+          - path: .claude/rules/tests.md
+            source: build/claude-code/files/_claude/rules/tests.md
+            sha256: 3e205f89bdc54165dc494cab7eeaea5550fffe23d5a89de72f045c9f0105aca5
+          - path: .claude/skills/build-story/SKILL.md
+            source: build/claude-code/files/_claude/skills/build-story/SKILL.md
+            sha256: 0470f66f00b477ac14090d5cf436048ca6f114672628115c0bb945b10e6a111f
+          - path: .claude/skills/build-story/output.schema.json
+            source: build/claude-code/files/_claude/skills/build-story/output.schema.json
+            sha256: db7479df73053472324569a6b01c678dcfaf1397382c4ccbe4682e2bf56ebb0f
+          - path: .claude/skills/build-story/scripts/check-build.mjs
+            source: build/claude-code/files/_claude/skills/build-story/scripts/check-build.mjs
+            sha256: bcdb6ff540a2e2caa9d3c921852548e10bbac45b97fe71949c7e9008d851b968
+          - path: .claude/skills/build-story/scripts/check-schema.mjs
+            source: build/claude-code/files/_claude/skills/build-story/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .claude/skills/build-story/scripts/repo-files.mjs
+            source: build/claude-code/files/_claude/skills/build-story/scripts/repo-files.mjs
+            sha256: f783eb5bb281f1ebe2779e0fce72d23837f3774a7d9ab05caa4715af7fa8788f
+        optional:
+          - id: context7
+            files:
+              - path: .mcp.json
+                source: build/claude-code/optional/context7/_mcp.json
+                sha256: fce4dbd6f3476e6ba72f643e541aa12c70b4a13f129021b9cbcca3fd3bece200
+                merge: true
+          - id: playwright
+            files:
+              - path: .mcp.json
+                source: build/claude-code/optional/playwright/_mcp.json
+                sha256: 25b59e572a0bb29b9d376ef4855bade6f7dc2ca8c86dc1f134ff45dedea79558
+                merge: true
+        notes: []
+      copilot:
+        files:
+          - path: .github/agents/builder.agent.md
+            source: build/copilot/files/_github/agents/builder.agent.md
+            sha256: 93d02a1d44e9ebd6b2f3faa24b57a3cfd19adcea5fa2628cd3f8c7c88dfa826d
+          - path: .github/instructions/code.instructions.md
+            source: build/copilot/files/_github/instructions/code.instructions.md
+            sha256: 454df8c1a9242ae157807b018a9aef67dd67fb7325263b0b46b0b8ddf578012f
+          - path: .github/instructions/security.instructions.md
+            source: build/copilot/files/_github/instructions/security.instructions.md
+            sha256: 9448bda9c77ee4a243afba8af7192593e527e7f6c16e075fe163523f108f7e7e
+          - path: .github/instructions/tests.instructions.md
+            source: build/copilot/files/_github/instructions/tests.instructions.md
+            sha256: ccd46d6b7bef2262db654506b612855dc60d1ed62f1d13aff919f33989702502
+          - path: .github/prompts/build.prompt.md
+            source: build/copilot/files/_github/prompts/build.prompt.md
+            sha256: 1f5fa24488b81ebd61391837ac977702a833c2512d778eaf9113d8bc97c57fc1
+          - path: .github/skills/build-story/SKILL.md
+            source: build/copilot/files/_github/skills/build-story/SKILL.md
+            sha256: 0470f66f00b477ac14090d5cf436048ca6f114672628115c0bb945b10e6a111f
+          - path: .github/skills/build-story/output.schema.json
+            source: build/copilot/files/_github/skills/build-story/output.schema.json
+            sha256: db7479df73053472324569a6b01c678dcfaf1397382c4ccbe4682e2bf56ebb0f
+          - path: .github/skills/build-story/scripts/check-build.mjs
+            source: build/copilot/files/_github/skills/build-story/scripts/check-build.mjs
+            sha256: bcdb6ff540a2e2caa9d3c921852548e10bbac45b97fe71949c7e9008d851b968
+          - path: .github/skills/build-story/scripts/check-schema.mjs
+            source: build/copilot/files/_github/skills/build-story/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .github/skills/build-story/scripts/repo-files.mjs
+            source: build/copilot/files/_github/skills/build-story/scripts/repo-files.mjs
+            sha256: f783eb5bb281f1ebe2779e0fce72d23837f3774a7d9ab05caa4715af7fa8788f
+        optional:
+          - id: context7
+            files:
+              - path: .vscode/mcp.json
+                source: build/copilot/optional/context7/_vscode/mcp.json
+                sha256: f626718fae909e9ce74a62f67ae130dc3ad6e39fe3caeb698bd0e29cbdd4a506
+                merge: true
+          - id: playwright
+            files:
+              - path: .vscode/mcp.json
+                source: build/copilot/optional/playwright/_vscode/mcp.json
+                sha256: da629a683ea7a4a9178af16d8e019f03726a7b6702ea07ea7019889f26073011
+                merge: true
+        notes: []
+      copilot-cli:
+        files:
+          - path: .github/agents/builder.agent.md
+            source: build/copilot-cli/files/_github/agents/builder.agent.md
+            sha256: 93d02a1d44e9ebd6b2f3faa24b57a3cfd19adcea5fa2628cd3f8c7c88dfa826d
+          - path: .github/instructions/code.instructions.md
+            source: build/copilot-cli/files/_github/instructions/code.instructions.md
+            sha256: 454df8c1a9242ae157807b018a9aef67dd67fb7325263b0b46b0b8ddf578012f
+          - path: .github/instructions/security.instructions.md
+            source: build/copilot-cli/files/_github/instructions/security.instructions.md
+            sha256: 9448bda9c77ee4a243afba8af7192593e527e7f6c16e075fe163523f108f7e7e
+          - path: .github/instructions/tests.instructions.md
+            source: build/copilot-cli/files/_github/instructions/tests.instructions.md
+            sha256: ccd46d6b7bef2262db654506b612855dc60d1ed62f1d13aff919f33989702502
+          - path: .github/skills/build-story/SKILL.md
+            source: build/copilot-cli/files/_github/skills/build-story/SKILL.md
+            sha256: 0470f66f00b477ac14090d5cf436048ca6f114672628115c0bb945b10e6a111f
+          - path: .github/skills/build-story/output.schema.json
+            source: build/copilot-cli/files/_github/skills/build-story/output.schema.json
+            sha256: db7479df73053472324569a6b01c678dcfaf1397382c4ccbe4682e2bf56ebb0f
+          - path: .github/skills/build-story/scripts/check-build.mjs
+            source: build/copilot-cli/files/_github/skills/build-story/scripts/check-build.mjs
+            sha256: bcdb6ff540a2e2caa9d3c921852548e10bbac45b97fe71949c7e9008d851b968
+          - path: .github/skills/build-story/scripts/check-schema.mjs
+            source: build/copilot-cli/files/_github/skills/build-story/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .github/skills/build-story/scripts/repo-files.mjs
+            source: build/copilot-cli/files/_github/skills/build-story/scripts/repo-files.mjs
+            sha256: f783eb5bb281f1ebe2779e0fce72d23837f3774a7d9ab05caa4715af7fa8788f
+        optional:
+          - id: context7
+            files:
+              - path: .github/mcp.json
+                source: build/copilot-cli/optional/context7/_github/mcp.json
+                sha256: 135101b6f692af206b810ca9becc44f9d4bdd71e4d92e5dc8a471215faa4e7fa
+                merge: true
+          - id: playwright
+            files:
+              - path: .github/mcp.json
+                source: build/copilot-cli/optional/playwright/_github/mcp.json
+                sha256: 6e95bdbf60cf51a68915d4f81ee1b16f3c6a67c32eba5d8e5d17c653b40ae235
+                merge: true
+        notes:
+          - It has no prompt files. Ask for a skill by its name instead.
+      opencode:
+        files:
+          - path: .opencode/agents/builder.md
+            source: build/opencode/files/_opencode/agents/builder.md
+            sha256: 858e0dbe502564cf4bc4f64b299093c380dc05d4795eae98072faa7fea04900c
+          - path: .opencode/commands/build.md
+            source: build/opencode/files/_opencode/commands/build.md
+            sha256: 12ef2d22320c290ed67ae41197869f8ffc4cb53bbb98b290be401fef022e4257
+          - path: .opencode/rules/code.md
+            source: build/opencode/files/_opencode/rules/code.md
+            sha256: 8788cd3a705d3df1aa5074e4d3e429658d341a2eecbf6b7a9bb77e06031de4f0
+          - path: .opencode/rules/security.md
+            source: build/opencode/files/_opencode/rules/security.md
+            sha256: 5034ce6185449480cb33c4a61cb11d244e91b775eba560e1fdf6e3151cfdbce2
+          - path: .opencode/rules/tests.md
+            source: build/opencode/files/_opencode/rules/tests.md
+            sha256: 29557fc89df20f429136dfb2ded29b4e59d43d85db00c494bd1ddc60960e050b
+          - path: .opencode/skills/build-story/SKILL.md
+            source: build/opencode/files/_opencode/skills/build-story/SKILL.md
+            sha256: 0470f66f00b477ac14090d5cf436048ca6f114672628115c0bb945b10e6a111f
+          - path: .opencode/skills/build-story/output.schema.json
+            source: build/opencode/files/_opencode/skills/build-story/output.schema.json
+            sha256: db7479df73053472324569a6b01c678dcfaf1397382c4ccbe4682e2bf56ebb0f
+          - path: .opencode/skills/build-story/scripts/check-build.mjs
+            source: build/opencode/files/_opencode/skills/build-story/scripts/check-build.mjs
+            sha256: bcdb6ff540a2e2caa9d3c921852548e10bbac45b97fe71949c7e9008d851b968
+          - path: .opencode/skills/build-story/scripts/check-schema.mjs
+            source: build/opencode/files/_opencode/skills/build-story/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .opencode/skills/build-story/scripts/repo-files.mjs
+            source: build/opencode/files/_opencode/skills/build-story/scripts/repo-files.mjs
+            sha256: f783eb5bb281f1ebe2779e0fce72d23837f3774a7d9ab05caa4715af7fa8788f
+          - path: opencode.json
+            source: build/opencode/files/opencode.json
+            sha256: 3907fb44ad7732d80d2a7142d89902ee76902eb9ee11b354548eed73e51d84bf
+            merge: true
+        optional:
+          - id: context7
+            files:
+              - path: opencode.json
+                source: build/opencode/optional/context7/opencode.json
+                sha256: 2c54fe2fed57b957324a794381eae7cd0f910e155bb2e4cad857a311f659d625
+                merge: true
+          - id: playwright
+            files:
+              - path: opencode.json
+                source: build/opencode/optional/playwright/opencode.json
+                sha256: 6876acd8b8d707fd37fb729f3c50d2c1880c25785a473301652eea3d2b0490d2
+                merge: true
+        notes: []
+    mcps:
+      - id: context7
+        description: Current documentation of libraries. It receives your questions, so do not put private code in them
+        variables: []
+      - id: playwright
+        description: A browser that the agent can use to try a page. It opens any address that the agent names
+        variables: []
   - id: review
     step: Review
     description: Review a change against its requirement, with evidence for each problem
@@ -14,6 +531,9 @@ bundles:
           - path: .claude/commands/review.md
             source: review/claude-code/files/_claude/commands/review.md
             sha256: 1305d467399e11a51919208f63b26e4e9572e39aef771f843d3ffac3e7a0ed11
+          - path: .claude/rules/security.md
+            source: review/claude-code/files/_claude/rules/security.md
+            sha256: 5034ce6185449480cb33c4a61cb11d244e91b775eba560e1fdf6e3151cfdbce2
           - path: .claude/rules/tests.md
             source: review/claude-code/files/_claude/rules/tests.md
             sha256: 3e205f89bdc54165dc494cab7eeaea5550fffe23d5a89de72f045c9f0105aca5
@@ -28,7 +548,13 @@ bundles:
             sha256: 447331bba90b8bf9d900d9009b7dc831e54026111c6f02a28bdc64b123ab87dc
           - path: .claude/skills/review-changes/scripts/check-review.mjs
             source: review/claude-code/files/_claude/skills/review-changes/scripts/check-review.mjs
-            sha256: 88e5464f419c17de0cd863af22eb10c70d9ff6979a7952e8cf14acf52313cefc
+            sha256: 7a93672f821f05efe5834e08b6a3ac0f1d6a0fc40c50c9d16bd6a6b1dddf125f
+          - path: .claude/skills/review-changes/scripts/check-schema.mjs
+            source: review/claude-code/files/_claude/skills/review-changes/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .claude/skills/review-changes/scripts/repo-files.mjs
+            source: review/claude-code/files/_claude/skills/review-changes/scripts/repo-files.mjs
+            sha256: f783eb5bb281f1ebe2779e0fce72d23837f3774a7d9ab05caa4715af7fa8788f
           - path: .claude/skills/review-changes/templates/review-report.md
             source: review/claude-code/files/_claude/skills/review-changes/templates/review-report.md
             sha256: 85af3064774fba10cbc6ec8bbbff96d2481e7141beafe473172206d06ab235df
@@ -39,12 +565,21 @@ bundles:
                 source: review/claude-code/optional/context7/_mcp.json
                 sha256: fce4dbd6f3476e6ba72f643e541aa12c70b4a13f129021b9cbcca3fd3bece200
                 merge: true
+          - id: github
+            files:
+              - path: .mcp.json
+                source: review/claude-code/optional/github/_mcp.json
+                sha256: 304265add8ab19dd63e2bb2e7544593f19917069e3d8603f1104a1d6db58c65c
+                merge: true
         notes: []
       copilot:
         files:
           - path: .github/agents/reviewer.agent.md
             source: review/copilot/files/_github/agents/reviewer.agent.md
             sha256: f994126e7a24f701bb7664040193a502ca37d36f553c3a0320f5a6112d5ea69d
+          - path: .github/instructions/security.instructions.md
+            source: review/copilot/files/_github/instructions/security.instructions.md
+            sha256: 9448bda9c77ee4a243afba8af7192593e527e7f6c16e075fe163523f108f7e7e
           - path: .github/instructions/tests.instructions.md
             source: review/copilot/files/_github/instructions/tests.instructions.md
             sha256: ccd46d6b7bef2262db654506b612855dc60d1ed62f1d13aff919f33989702502
@@ -62,7 +597,13 @@ bundles:
             sha256: 447331bba90b8bf9d900d9009b7dc831e54026111c6f02a28bdc64b123ab87dc
           - path: .github/skills/review-changes/scripts/check-review.mjs
             source: review/copilot/files/_github/skills/review-changes/scripts/check-review.mjs
-            sha256: 88e5464f419c17de0cd863af22eb10c70d9ff6979a7952e8cf14acf52313cefc
+            sha256: 7a93672f821f05efe5834e08b6a3ac0f1d6a0fc40c50c9d16bd6a6b1dddf125f
+          - path: .github/skills/review-changes/scripts/check-schema.mjs
+            source: review/copilot/files/_github/skills/review-changes/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .github/skills/review-changes/scripts/repo-files.mjs
+            source: review/copilot/files/_github/skills/review-changes/scripts/repo-files.mjs
+            sha256: f783eb5bb281f1ebe2779e0fce72d23837f3774a7d9ab05caa4715af7fa8788f
           - path: .github/skills/review-changes/templates/review-report.md
             source: review/copilot/files/_github/skills/review-changes/templates/review-report.md
             sha256: 85af3064774fba10cbc6ec8bbbff96d2481e7141beafe473172206d06ab235df
@@ -73,12 +614,21 @@ bundles:
                 source: review/copilot/optional/context7/_vscode/mcp.json
                 sha256: f626718fae909e9ce74a62f67ae130dc3ad6e39fe3caeb698bd0e29cbdd4a506
                 merge: true
+          - id: github
+            files:
+              - path: .vscode/mcp.json
+                source: review/copilot/optional/github/_vscode/mcp.json
+                sha256: 173e7d6f5a0a1751d8705c4f96d770b775b0295eaeb9646d6a74946d154c0c5f
+                merge: true
         notes: []
       copilot-cli:
         files:
           - path: .github/agents/reviewer.agent.md
             source: review/copilot-cli/files/_github/agents/reviewer.agent.md
             sha256: f994126e7a24f701bb7664040193a502ca37d36f553c3a0320f5a6112d5ea69d
+          - path: .github/instructions/security.instructions.md
+            source: review/copilot-cli/files/_github/instructions/security.instructions.md
+            sha256: 9448bda9c77ee4a243afba8af7192593e527e7f6c16e075fe163523f108f7e7e
           - path: .github/instructions/tests.instructions.md
             source: review/copilot-cli/files/_github/instructions/tests.instructions.md
             sha256: ccd46d6b7bef2262db654506b612855dc60d1ed62f1d13aff919f33989702502
@@ -93,7 +643,13 @@ bundles:
             sha256: 447331bba90b8bf9d900d9009b7dc831e54026111c6f02a28bdc64b123ab87dc
           - path: .github/skills/review-changes/scripts/check-review.mjs
             source: review/copilot-cli/files/_github/skills/review-changes/scripts/check-review.mjs
-            sha256: 88e5464f419c17de0cd863af22eb10c70d9ff6979a7952e8cf14acf52313cefc
+            sha256: 7a93672f821f05efe5834e08b6a3ac0f1d6a0fc40c50c9d16bd6a6b1dddf125f
+          - path: .github/skills/review-changes/scripts/check-schema.mjs
+            source: review/copilot-cli/files/_github/skills/review-changes/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .github/skills/review-changes/scripts/repo-files.mjs
+            source: review/copilot-cli/files/_github/skills/review-changes/scripts/repo-files.mjs
+            sha256: f783eb5bb281f1ebe2779e0fce72d23837f3774a7d9ab05caa4715af7fa8788f
           - path: .github/skills/review-changes/templates/review-report.md
             source: review/copilot-cli/files/_github/skills/review-changes/templates/review-report.md
             sha256: 85af3064774fba10cbc6ec8bbbff96d2481e7141beafe473172206d06ab235df
@@ -104,8 +660,14 @@ bundles:
                 source: review/copilot-cli/optional/context7/_github/mcp.json
                 sha256: 135101b6f692af206b810ca9becc44f9d4bdd71e4d92e5dc8a471215faa4e7fa
                 merge: true
+          - id: github
+            files:
+              - path: .github/mcp.json
+                source: review/copilot-cli/optional/github/_github/mcp.json
+                sha256: fb21ae67b9a28bed895ed372a5f4eaaf6c227c65f3124355143fdc65c7cd66b2
+                merge: true
         notes:
-          - "No prompt files, so these are left out: review. Use the skill by its name."
+          - It has no prompt files. Ask for a skill by its name instead.
       opencode:
         files:
           - path: .opencode/agents/reviewer.md
@@ -114,6 +676,9 @@ bundles:
           - path: .opencode/commands/review.md
             source: review/opencode/files/_opencode/commands/review.md
             sha256: 475b0cb2012b38ecddc12256ff045628f2299fd73d8f36f2d1486e75b20a68e9
+          - path: .opencode/rules/security.md
+            source: review/opencode/files/_opencode/rules/security.md
+            sha256: 5034ce6185449480cb33c4a61cb11d244e91b775eba560e1fdf6e3151cfdbce2
           - path: .opencode/rules/tests.md
             source: review/opencode/files/_opencode/rules/tests.md
             sha256: 29557fc89df20f429136dfb2ded29b4e59d43d85db00c494bd1ddc60960e050b
@@ -128,13 +693,19 @@ bundles:
             sha256: 447331bba90b8bf9d900d9009b7dc831e54026111c6f02a28bdc64b123ab87dc
           - path: .opencode/skills/review-changes/scripts/check-review.mjs
             source: review/opencode/files/_opencode/skills/review-changes/scripts/check-review.mjs
-            sha256: 88e5464f419c17de0cd863af22eb10c70d9ff6979a7952e8cf14acf52313cefc
+            sha256: 7a93672f821f05efe5834e08b6a3ac0f1d6a0fc40c50c9d16bd6a6b1dddf125f
+          - path: .opencode/skills/review-changes/scripts/check-schema.mjs
+            source: review/opencode/files/_opencode/skills/review-changes/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .opencode/skills/review-changes/scripts/repo-files.mjs
+            source: review/opencode/files/_opencode/skills/review-changes/scripts/repo-files.mjs
+            sha256: f783eb5bb281f1ebe2779e0fce72d23837f3774a7d9ab05caa4715af7fa8788f
           - path: .opencode/skills/review-changes/templates/review-report.md
             source: review/opencode/files/_opencode/skills/review-changes/templates/review-report.md
             sha256: 85af3064774fba10cbc6ec8bbbff96d2481e7141beafe473172206d06ab235df
           - path: opencode.json
             source: review/opencode/files/opencode.json
-            sha256: d1657e4d50f2eeaedd881e7120143fe4471dea84cb2d53f391e5097b645f1851
+            sha256: e0c68ed536a902312b3854e3d63c2323ca1e0ca730149b21b0898ccafd342336
             merge: true
         optional:
           - id: context7
@@ -143,8 +714,114 @@ bundles:
                 source: review/opencode/optional/context7/opencode.json
                 sha256: 2c54fe2fed57b957324a794381eae7cd0f910e155bb2e4cad857a311f659d625
                 merge: true
+          - id: github
+            files:
+              - path: opencode.json
+                source: review/opencode/optional/github/opencode.json
+                sha256: 28c361d2ac7141cfd1f7c4e99cd406784b9c8eb0c7eb1b0bbe7c91e469bd506d
+                merge: true
         notes: []
     mcps:
       - id: context7
         description: Current documentation of libraries. It receives your questions, so do not put private code in them
         variables: []
+      - id: github
+        description: Issues and pull requests on GitHub. It can also write there, so give the token only the access that you need
+        variables:
+          - GITHUB_MCP_TOKEN
+  - id: retro
+    step: End of the sprint
+    description: Look back at a sprint, and change what did not work
+    conflicts: []
+    environments:
+      claude-code:
+        files:
+          - path: .claude/commands/retro.md
+            source: retro/claude-code/files/_claude/commands/retro.md
+            sha256: d36cb26091c2b58228044bb97872eb5a28c0c19bfc6e362f0ef9618a7c97b827
+          - path: .claude/skills/close-sprint/SKILL.md
+            source: retro/claude-code/files/_claude/skills/close-sprint/SKILL.md
+            sha256: c25fc0a12856931a53fa8dc4dda8c02bae14a2220051239bb6d767020da7a365
+          - path: .claude/skills/close-sprint/output.schema.json
+            source: retro/claude-code/files/_claude/skills/close-sprint/output.schema.json
+            sha256: 3c3dfe5a404e580ad97604afc44d63720c3597dca83e5588c658bfb9d4e717bb
+          - path: .claude/skills/close-sprint/scripts/check-schema.mjs
+            source: retro/claude-code/files/_claude/skills/close-sprint/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+        optional:
+          - id: github
+            files:
+              - path: .mcp.json
+                source: retro/claude-code/optional/github/_mcp.json
+                sha256: 304265add8ab19dd63e2bb2e7544593f19917069e3d8603f1104a1d6db58c65c
+                merge: true
+        notes: []
+      copilot:
+        files:
+          - path: .github/prompts/retro.prompt.md
+            source: retro/copilot/files/_github/prompts/retro.prompt.md
+            sha256: a2dbfa844e5b4605fda85ca4e3a1078e9df195b6d80003a1dd758548a626b930
+          - path: .github/skills/close-sprint/SKILL.md
+            source: retro/copilot/files/_github/skills/close-sprint/SKILL.md
+            sha256: c25fc0a12856931a53fa8dc4dda8c02bae14a2220051239bb6d767020da7a365
+          - path: .github/skills/close-sprint/output.schema.json
+            source: retro/copilot/files/_github/skills/close-sprint/output.schema.json
+            sha256: 3c3dfe5a404e580ad97604afc44d63720c3597dca83e5588c658bfb9d4e717bb
+          - path: .github/skills/close-sprint/scripts/check-schema.mjs
+            source: retro/copilot/files/_github/skills/close-sprint/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+        optional:
+          - id: github
+            files:
+              - path: .vscode/mcp.json
+                source: retro/copilot/optional/github/_vscode/mcp.json
+                sha256: 173e7d6f5a0a1751d8705c4f96d770b775b0295eaeb9646d6a74946d154c0c5f
+                merge: true
+        notes: []
+      copilot-cli:
+        files:
+          - path: .github/skills/close-sprint/SKILL.md
+            source: retro/copilot-cli/files/_github/skills/close-sprint/SKILL.md
+            sha256: c25fc0a12856931a53fa8dc4dda8c02bae14a2220051239bb6d767020da7a365
+          - path: .github/skills/close-sprint/output.schema.json
+            source: retro/copilot-cli/files/_github/skills/close-sprint/output.schema.json
+            sha256: 3c3dfe5a404e580ad97604afc44d63720c3597dca83e5588c658bfb9d4e717bb
+          - path: .github/skills/close-sprint/scripts/check-schema.mjs
+            source: retro/copilot-cli/files/_github/skills/close-sprint/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+        optional:
+          - id: github
+            files:
+              - path: .github/mcp.json
+                source: retro/copilot-cli/optional/github/_github/mcp.json
+                sha256: fb21ae67b9a28bed895ed372a5f4eaaf6c227c65f3124355143fdc65c7cd66b2
+                merge: true
+        notes:
+          - It has no prompt files. Ask for a skill by its name instead.
+      opencode:
+        files:
+          - path: .opencode/commands/retro.md
+            source: retro/opencode/files/_opencode/commands/retro.md
+            sha256: 004da40c390d61056b1a48b9993e40b665fe79cfe80611fdd51e666e94715f08
+          - path: .opencode/skills/close-sprint/SKILL.md
+            source: retro/opencode/files/_opencode/skills/close-sprint/SKILL.md
+            sha256: c25fc0a12856931a53fa8dc4dda8c02bae14a2220051239bb6d767020da7a365
+          - path: .opencode/skills/close-sprint/output.schema.json
+            source: retro/opencode/files/_opencode/skills/close-sprint/output.schema.json
+            sha256: 3c3dfe5a404e580ad97604afc44d63720c3597dca83e5588c658bfb9d4e717bb
+          - path: .opencode/skills/close-sprint/scripts/check-schema.mjs
+            source: retro/opencode/files/_opencode/skills/close-sprint/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+        optional:
+          - id: github
+            files:
+              - path: opencode.json
+                source: retro/opencode/optional/github/opencode.json
+                sha256: 28c361d2ac7141cfd1f7c4e99cd406784b9c8eb0c7eb1b0bbe7c91e469bd506d
+                merge: true
+        notes: []
+    mcps:
+      - id: github
+        description: Issues and pull requests on GitHub. It can also write there, so give the token only the access that you need
+        variables:
+          - GITHUB_MCP_TOKEN

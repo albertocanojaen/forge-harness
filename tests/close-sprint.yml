@@ -1,0 +1,23 @@
+kind: test
+skill: close-sprint
+cases:
+  - name: a sprint with something open
+    valid: true
+    output: &closed
+      goal: A person can fill a cart.
+      reached: false
+      done: [{ what: Say when the cart is empty, proof: "#12" }]
+      not_done: [&open { what: Save the cart, why: Two goals., next: Split it. }]
+      learned: [&lesson { lesson: A package was missing., where: instructions, change: Add it first. }]
+  - name: open work without what comes next
+    valid: false
+    says: '"next" is missing'
+    output: { <<: *closed, not_done: [{ what: Save the cart, why: Two goals. }] }
+  - name: a lesson for no place
+    valid: false
+    says: "where: write one of restriction"
+    output: { <<: *closed, learned: [{ <<: *lesson, where: a meeting }] }
+  - name: reached is not yes or no
+    valid: false
+    says: "reached: this must be of the type boolean"
+    output: { <<: *closed, reached: almost }

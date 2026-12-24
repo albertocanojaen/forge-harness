@@ -62,6 +62,8 @@ export const tool = z.strictObject({
   /** The script next to the definition. */
   file: fileName,
   runs_with: z.enum(["node", "bash"]),
+  /** Other tools whose files this one needs next to it. */
+  uses: ids,
 });
 
 /** Only the name of a secret. A person has its value on their own computer. */
@@ -94,7 +96,13 @@ export const test = z.strictObject({
     )
     .default({}),
   cases: z
-    .array(z.strictObject({ name: line, valid: z.boolean(), output: z.unknown() }))
+    .array(
+      z.discriminatedUnion("valid", [
+        z.strictObject({ name: line, valid: z.literal(true), output: z.unknown() }),
+        /** `says` is a part of what the check must answer, so that it fails for the right reason. */
+        z.strictObject({ name: line, valid: z.literal(false), says: line, output: z.unknown() }),
+      ]),
+    )
     .refine((all) => all.some(({ valid }) => valid) && all.some(({ valid }) => !valid), {
       error: "write at least one valid and one invalid case",
     }),

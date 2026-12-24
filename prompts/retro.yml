@@ -1,0 +1,6 @@
+kind: prompt
+id: retro
+description: Look back at a sprint and change what did not work
+argument_hint: "[name of the sprint]"
+text: |
+  Help me close this sprint with the skill `close-sprint`: $ARGUMENTS

@@ -1,0 +1,98 @@
+{
+  "title": "Result of plan-sprint",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "brief",
+    "sprint",
+    "stories"
+  ],
+  "properties": {
+    "brief": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sprint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "goal"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^.{1,60}$"
+        },
+        "goal": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^.{1,800}$"
+        }
+      }
+    },
+    "stories": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "title",
+          "story",
+          "criteria"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^(?=.{1,60}$)[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^.{1,200}$"
+          },
+          "story": {
+            "type": "string",
+            "minLength": 1
+          },
+          "criteria": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "pattern": "^Given .{1,700}, when .{1,700}, then .{1,700}$"
+            }
+          },
+          "read_first": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^.{1,800}$"
+            }
+          },
+          "out_of_scope": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^.{1,800}$"
+            }
+          },
+          "needs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

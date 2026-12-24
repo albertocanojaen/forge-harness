@@ -1,0 +1,5 @@
+kind: mcp
+id: github
+description: Issues and pull requests on GitHub. It can also write there, so give the token only the access that you need
+url: https://api.githubcopilot.com/mcp/
+token: GITHUB_MCP_TOKEN

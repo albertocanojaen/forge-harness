@@ -1,0 +1,23 @@
+# In this order, because each one limits the next.
+shape:
+  question: One repo for all, or several?
+  start_with: One repo, until other teams, other access or another language need several.
+apps:
+  question: Which pages, APIs, workers and mobile apps are there?
+  start_with: One API that owns the rules and the data. A worker only for what is slow or must happen later.
+data:
+  question: What is kept, who may see it, and what happens when it is lost?
+  start_with: Postgres for what belongs together or must be right. Files in a storage service, with only their name in Postgres.
+  ask:
+    - Which data is private, and when is it deleted?
+    - How much may be lost, and how long may it be down?
+    - Has somebody put a backup back once?
+services:
+  question: Which services from outside, such as login, email, payments or AI?
+  start_with: None. Each one sits behind one small interface, so that tests use a fake.
+delivery:
+  question: Where does it run, and how does a change get there?
+  start_with: One server for staging and production, and a person who approves production.
+  ask:
+    - What does it cost each month?
+    - Does a migration work with the old version of the apps too?

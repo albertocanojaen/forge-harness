@@ -161,6 +161,14 @@ function wrongReferences(catalog: Catalog): string[] {
     if (!catalog.tests.has(id))
       problems.push(`skills/${id}.yml: write its cases in tests/${id}.yml`);
   }
+  for (const { id, uses } of catalog.tools.values()) {
+    for (const name of uses) {
+      use(`tools/${id}.yml`, "tools", name);
+      if (catalog.tools.get(name)?.uses.length) {
+        problems.push(`tools/${id}.yml: "${name}" uses other tools itself. Name them here instead`);
+      }
+    }
+  }
   for (const { id, skills } of catalog.agents.values()) {
     for (const name of skills) {
       if (!catalog.skills.has(name)) problems.push(`agents/${id}.yml: there is no skill "${name}"`);

@@ -1,5 +1,6 @@
 kind: tool
 id: check-review
-description: Checks the format of a review, and that each finding is at a real line of a real file
+description: Checks a review, and that each finding is at a real line of a real file
 file: check-review.mjs
 runs_with: node
+uses: [check-schema, repo-files]

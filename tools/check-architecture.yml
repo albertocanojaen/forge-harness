@@ -1,0 +1,6 @@
+kind: tool
+id: check-architecture
+description: Checks that every topic has a decision, and that no restriction is there twice
+file: check-architecture.mjs
+runs_with: node
+uses: [check-schema]

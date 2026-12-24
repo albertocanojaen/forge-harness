@@ -1,19 +1,51 @@
 kind: harness
 name: forge-harness
-version: 0.2.0
+version: 0.3.0
 
-# What a workspace can choose. Each bundle is for one step of the work.
+# What a workspace can choose. Each bundle is for one step of the work, in the order of the work.
 bundles:
+  - id: product
+    step: Product
+    description: Agree on what a product is for, who uses it and what the first version leaves out
+    skills: [write-brief]
+    prompts: [brief]
+  - id: architecture
+    step: Architecture
+    description: Decide the shape, data, services and delivery, and what must always hold
+    skills: [decide-architecture]
+    prompts: [architecture]
+    optional:
+      mcps: [context7]
+  - id: sprint
+    step: Sprint
+    description: Turn a goal into small stories that Forge can read and a test can prove
+    skills: [plan-sprint]
+    prompts: [sprint]
+    optional:
+      mcps: [github]
+  - id: build
+    step: Build
+    description: Build a story with a test for each criterion, by the standards for code and security
+    skills: [build-story]
+    agents: [builder]
+    rules: [code, security, tests]
+    prompts: [build]
+    # A person chooses these when they install the bundle.
+    optional:
+      mcps: [context7, playwright]
   - id: review
     step: Review
     description: Review a change against its requirement, with evidence for each problem
     skills: [review-changes]
     agents: [reviewer]
-    rules: [tests]
+    rules: [security, tests]
     prompts: [review]
-    mcps: []
-    # A person chooses these when they install the bundle.
     optional:
-      mcps: [context7]
-    # Bundles that cannot be in the same workspace.
-    conflicts: []
+      mcps: [context7, github]
+  - id: retro
+    step: End of the sprint
+    description: Look back at a sprint, and change what did not work
+    skills: [close-sprint]
+    prompts: [retro]
+    optional:
+      mcps: [github]

@@ -1,0 +1,48 @@
+kind: test
+skill: build-story
+files:
+  src/cart.test.ts: |
+    it("AC1 says when the cart is empty", () => {});
+    it("AC10 has a link", () => {});
+    it("shows the total", () => {});
+cases:
+  - name: one proven and one not
+    valid: true
+    output: &built
+      summary: The cart says when it is empty.
+      criteria:
+        - &one
+          id: AC1
+          status: proven
+          tests: [{ file: src/cart.test.ts, name: AC1 says when the cart is empty }]
+        - { id: AC2, status: not_proven, tests: [], reason: It needs a phone. }
+      checks: [{ command: pnpm test, passed: true }]
+      left_out: []
+  - name: proven without a test
+    valid: false
+    says: "AC1: name the test that proves it"
+    output: { <<: *built, criteria: [{ <<: *one, tests: [] }] }
+  - name: a test that does not exist
+    valid: false
+    says: has no test "AC1 is fast"
+    output: { <<: *built, criteria: [{ <<: *one, tests: [{ file: src/cart.test.ts, name: AC1 is fast }] }] }
+  - name: a file that does not exist
+    valid: false
+    says: there is no file src/x.test.ts
+    output: { <<: *built, criteria: [{ <<: *one, tests: [{ file: src/x.test.ts, name: AC1 x }] }] }
+  - name: a test of another criterion
+    valid: false
+    says: put the id in the name
+    output: { <<: *built, criteria: [{ <<: *one, tests: [{ file: src/cart.test.ts, name: AC10 has a link }] }] }
+  - name: not proven without a reason
+    valid: false
+    says: why it is not proven
+    output: { <<: *built, criteria: [{ id: AC1, status: not_proven, tests: [] }] }
+  - name: all proven while a check fails
+    valid: false
+    says: '"pnpm test" failed'
+    output: { <<: *built, criteria: [*one], checks: [{ command: pnpm test, passed: false }] }
+  - name: a criterion that is there twice
+    valid: false
+    says: it is there twice
+    output: { <<: *built, criteria: [*one, *one] }

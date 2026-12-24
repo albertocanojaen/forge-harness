@@ -1,0 +1,5 @@
+kind: tool
+id: repo-files
+description: Reads a file of the repo for another check, and says when it is not there
+file: repo-files.mjs
+runs_with: node

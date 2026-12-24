@@ -1,0 +1,5 @@
+kind: tool
+id: check-schema
+description: Checks a result against the output.schema.json of its skill. Other checks use it and add their own rules
+file: check-schema.mjs
+runs_with: node

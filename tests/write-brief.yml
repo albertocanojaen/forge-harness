@@ -1,0 +1,24 @@
+kind: test
+skill: write-brief
+cases:
+  - name: a short brief
+    valid: true
+    output: &brief
+      goal: People buy tea in one minute.
+      people: [{ who: A customer, today: They write an email., better: They pay at once. }]
+      first_version: [Pay with a card]
+      left_out: [Accounts]
+      risks: [{ risk: Nobody trusts the shop., sign: Few payments. }]
+      questions: []
+  - name: nothing is left out
+    valid: false
+    says: "left_out: write at least 1"
+    output: { <<: *brief, left_out: [] }
+  - name: more than a first version
+    valid: false
+    says: "first_version: write at most 7"
+    output: { <<: *brief, first_version: [a, b, c, d, e, f, g, h] }
+  - name: people without what is better
+    valid: false
+    says: '"better" is missing'
+    output: { <<: *brief, people: [{ who: A customer, today: They write an email. }] }

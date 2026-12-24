@@ -1,0 +1,46 @@
+kind: test
+skill: plan-sprint
+cases:
+  - name: two stories in order
+    valid: true
+    output: &plan
+      brief: A small shop.
+      sprint: { name: Sprint 1, goal: A person can fill a cart. }
+      stories:
+        - &first
+          key: empty-cart
+          title: Say when the cart is empty
+          story: As a customer, I want to see that my cart is empty.
+          criteria: ["Given an empty cart, when I open it, then the page says so."]
+          read_first: [src/cart.ts]
+          out_of_scope: [Saving the cart]
+        - &second
+          key: cart-total
+          title: Show the total
+          story: As a customer, I want to see the total.
+          criteria: ["Given two products, when I open the cart, then it has the total."]
+          needs: [empty-cart]
+  - name: a story before the one that it needs
+    valid: false
+    says: no earlier story has the key "empty-cart"
+    output: { <<: *plan, stories: [*second, *first] }
+  - name: two stories with one key
+    valid: false
+    says: another story has this key too
+    output: { <<: *plan, stories: [*first, *first] }
+  - name: a criterion that nobody can test
+    valid: false
+    says: criteria 1
+    output: { <<: *plan, stories: [{ <<: *first, criteria: [The cart is nice.] }] }
+  - name: a numbered criterion
+    valid: false
+    says: criteria 1
+    output: { <<: *plan, stories: [{ <<: *first, criteria: ["AC1: Given a, when b, then c."] }] }
+  - name: a hidden text
+    valid: false
+    says: remove headings
+    output: { <<: *plan, stories: [{ <<: *first, story: "A cart. <!-- and more -->" }] }
+  - name: a wrong key
+    valid: false
+    says: "stories 1, key"
+    output: { <<: *plan, stories: [{ <<: *first, key: Empty cart }] }

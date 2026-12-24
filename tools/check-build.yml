@@ -1,0 +1,6 @@
+kind: tool
+id: check-build
+description: Checks that each proven criterion has a test with its id, in a real file
+file: check-build.mjs
+runs_with: node
+uses: [check-schema, repo-files]
