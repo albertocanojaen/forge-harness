@@ -1,6 +1,6 @@
 # forge-harness
 
-A curated catalog of reusable instructions and tools for software development with AI. A workspace chooses a **bundle** for one step of the work, and gets what it needs in the format of its own environment: Claude Code, GitHub Copilot, Copilot CLI or OpenCode.
+A curated catalog of reusable instructions and tools for software development with AI. A workspace chooses a **bundle** for one step of the work or one part of its stack, and gets what it needs in the format of its own environment: Claude Code, GitHub Copilot, Copilot CLI or OpenCode.
 
 Everything is defined once, in YAML with fixed fields. `pnpm build` makes the files of each environment.
 
@@ -13,7 +13,17 @@ Everything is defined once, in YAML with fixed fields. `pnpm build` makes the fi
 | `sprint` | Sprint | `/sprint`: small stories, in the format that Forge reads |
 | `build` | Build | `/build`: a story with a test for each criterion, the agent `builder`, and rules for code, security and tests |
 | `review` | Review | `/review`: problems with evidence, the agent `reviewer`, and rules for security and tests |
+| `release` | Release | `/release`: if a version can go to production, with its proof and a way back, and rules for delivery |
 | `retro` | End of the sprint | `/retro`: what is done, what is not, and what to change |
+
+These have only rules, and only for the files that they are about:
+
+| Bundle | Standards for |
+| --- | --- |
+| `typescript` | Types, input from outside, errors and promises |
+| `nextjs` | Server and client components, access, caching and accessibility |
+| `nestjs` | Controllers, services, access, answers and a clean stop |
+| `prisma` | Safe migrations, constraints, transactions and fast queries |
 
 Some have optional MCP servers: `context7`, `github` and `playwright`.
 
@@ -23,7 +33,7 @@ With [Forge](https://github.com/albertocanojaen/forge), in the root folder of th
 
 ```sh
 forge harness                                     # choose step by step
-forge harness add build review --for claude-code  # or say it in one line
+forge harness add build review typescript --for claude-code  # or say it in one line
 forge harness update                              # take the newest version
 ```
 
@@ -33,7 +43,7 @@ Or open the tab Harness of the repo in `forge ui`. The choice is in `.forge/harn
 
 | Place | What it has |
 | --- | --- |
-| `harness.yml` | The version, and the bundles: which resources go together for one step |
+| `harness.yml` | The version, and the bundles: which resources go together |
 | `agents/` | Who does the work, and what they can do |
 | `assets/` | Files that a skill reads, such as lists of questions |
 | `mcps/` | Connections to services from outside |
@@ -53,7 +63,7 @@ Or open the tab Harness of the repo in `forge ui`. The choice is in `.forge/harn
 
 Needs Node 24 and pnpm. Run `pnpm install` once.
 
-1. Change the definition, not `built/`. A new version also needs a new `version` in `harness.yml`.
+1. Change the definition, not `built/`. When `built/` changes, raise `version` in `harness.yml`: the last number for a correction, the middle one for something new. CI checks it. A merge into `main` is the release, because Forge takes the newest commit.
 2. Run `pnpm build`, and then `pnpm check`: types, lint, tests, and that `built/` is up to date.
 3. Try it in another repo before you push: `forge harness update --from ../forge-harness`.
 4. Commit the definition and `built/` together.
