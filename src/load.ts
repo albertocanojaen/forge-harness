@@ -92,6 +92,7 @@ export function loadCatalog(root: string): { catalog?: Catalog; problems: string
     templates: all("templates"),
     tests: all("tests"),
     tools: all("tools"),
+    trials: all("trials"),
   };
   const textOf = (path: string) => {
     const content = read(path);
@@ -176,6 +177,10 @@ function wrongReferences(catalog: Catalog): string[] {
   }
   for (const name of catalog.tests.keys()) {
     if (!catalog.skills.has(name)) problems.push(`tests/${name}.yml: there is no skill "${name}"`);
+  }
+  for (const { id, bundle } of catalog.trials.values()) {
+    if (!catalog.harness.bundles.some((one) => one.id === bundle))
+      problems.push(`trials/${id}.yml: there is no bundle "${bundle}"`);
   }
   for (const folder of ["snippets", "assets", "templates", "tools"] as const) {
     for (const name of catalog[folder].keys()) {

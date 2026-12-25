@@ -108,6 +108,34 @@ export const test = z.strictObject({
     }),
 });
 
+const path = z.string().regex(/^(?!\/)(?!.*\.\.)[\w./-]+$/, "write a path inside the repo");
+const filesOf = z.record(path, z.string());
+const pattern = z.string().refine((source) => {
+  try {
+    return new RegExp(source, "i") instanceof RegExp;
+  } catch {
+    return false;
+  }
+}, "write a regular expression");
+/** A task for a real agent. `pnpm try` runs it, and it costs money, so CI only reads it. */
+export const trial = z.strictObject({
+  ...head("trial"),
+  bundle: id,
+  prompt: text,
+  /** The repo in which the agent works, and what a branch changed there. */
+  files: filesOf,
+  change: filesOf.optional(),
+  /** Fields that the result must have. */
+  is: z.record(z.string(), z.unknown()).default({}),
+  /** What the answer must say, and what not. */
+  finds: z.array(pattern).default([]),
+  avoids: z.array(pattern).default([]),
+  /** What files must have when the agent is done. */
+  leaves: z.record(path, z.array(pattern).min(1)).default({}),
+  /** Tests that the agent never sees. They run with "node --test" when it is done. */
+  proof: filesOf.default({}),
+});
+
 const bundle = z.strictObject({
   id,
   /** The step of the work that it is for. */
@@ -131,7 +159,7 @@ export const harness = z.strictObject({
 /** The folders with definitions. `assets/` has any files, so it has no schema. */
 export const KINDS = {
   ...{ agents: agent, mcps: mcp, prompts: prompt, rules: rule, skills: skill },
-  ...{ snippets: snippet, templates: template, tests: test, tools: tool },
+  ...{ snippets: snippet, templates: template, tests: test, tools: tool, trials: trial },
 };
 export type Kind = keyof typeof KINDS;
 export type Of<K extends Kind> = z.infer<(typeof KINDS)[K]>;

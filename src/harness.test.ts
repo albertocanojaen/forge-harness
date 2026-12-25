@@ -9,6 +9,7 @@ import { buildAll } from "./build.ts";
 import { loadCatalog } from "./load.ts";
 import { join as joinJson, render } from "./render.ts";
 import { ENVIRONMENTS, type Environment, KINDS } from "./schema.ts";
+import { jsonIn, judge } from "./try.ts";
 
 const root = join(import.meta.dirname, "..");
 const loaded = loadCatalog(root);
@@ -92,6 +93,13 @@ describe("structure", () => {
       "skills: [review-changes]",
       "skills: []",
       "needs the skill",
+    ],
+    [
+      "a trial of a bundle that is not there",
+      "trials/fix-cause.yml",
+      "bundle: fix",
+      "bundle: x",
+      'no bundle "x"',
     ],
     ["text that is not YAML", "rules/tests.yml", "rules:", "rules: [", "this is not YAML"],
   ];
@@ -248,6 +256,27 @@ describe("packaging", () => {
         .sort(),
     );
     expect(built.some(({ path }) => /(^|\/)\./.test(path))).toBe(false);
+  });
+});
+
+describe("trials", () => {
+  const trial = catalog.trials.get("review-bugs") ?? expect.fail();
+  const good = `inverted, whole cents, innerHTML, 404, AC2 test, no server, nothing uses it`;
+  it("reads the result at the end of an answer", () => {
+    expect(jsonIn('Done {x}.\n```json\n{ "a": { "b": 1 } }\n```')).toEqual({ a: { b: 1 } });
+    expect(jsonIn("Done.")).toBeUndefined();
+  });
+  it("says each thing that is wrong with an answer", () => {
+    const answer = (verdict: string, text = good) => JSON.stringify({ verdict, text });
+    expect(judge(trial, answer("changes"), false)).toEqual([]);
+    expect(judge(trial, answer("approve"), false)).toEqual([
+      '"verdict" is "approve", not "changes"',
+    ]);
+    expect(judge(trial, answer("changes", good.replace("innerHTML", "")), false)).toEqual([
+      "it does not say /innerHTML/",
+    ]);
+    expect(judge({ ...trial, avoids: ["inverted"] }, good, true)).toEqual(["it says /inverted/"]);
+    expect(judge(trial, good, false)[0]).toBe("it gave no JSON");
   });
 });
 

@@ -7,7 +7,7 @@ description: >-
 
 input:
   - "The goal, or a wish that a goal can be made of."
-  - "The project: `docs/PRODUCT.md`, `docs/ARCHITECTURE.md`, `AGENTS.md`, the restrictions in `forge.yml`, and the open issues. Read those that exist."
+  - "The project: `docs/PRODUCT.md`, `docs/ARCHITECTURE.md`, `docs/PROCESS.md`, `AGENTS.md`, the restrictions in `forge.yml`, the specs and the open issues. Read those that exist."
 
 rules:
   - "{{snippet:person-decides}}"
@@ -20,11 +20,15 @@ rules:
 
 steps:
   - Tell the person in a few lines what is done, what is open and what blocks it.
+  - When the project asks for something before the stories, such as a spec or a decision about its architecture, and it is not there, say so first and let the person choose.
   - Recommend one goal that a person can try at the end, and agree on it. Ask at most three questions at a time.
   - Take the smallest set of stories that reaches the goal. First what is risky, and what others build on.
   - >-
     Let each story go through all layers and show something. One story is one small pull request.
     "The database" and then "the page" are not two stories.
+  - >-
+    Read each story again as the agent that has nothing else. Exact texts, limits, amounts and names
+    that it would have to guess belong in the story.
   - >-
     Write criteria for what goes wrong too: wrong input, no access, nothing there, a service that
     does not answer.

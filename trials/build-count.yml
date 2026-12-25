@@ -1,0 +1,57 @@
+kind: trial
+id: build-count
+description: Builds a small story, with a test for each criterion that also holds for hidden tests
+bundle: build
+prompt: >-
+  /build In `src/cart.ts`, add and export `setCount(lines, name, count)`, which gives new lines and
+  does not change the old ones. AC1: Given Tea with count 1, when I set 3, then its count is 3.
+  AC2: Given Tea with count 1, when I set 0, then the line is gone. AC3: Given a count that is
+  negative, not whole or above 99, when I set it, then it throws a RangeError that says the limits.
+  AC4: Given no such product, when I set a count, then the lines stay the same.
+files:
+  package.json: |
+    { "name": "shop", "private": true, "type": "module", "scripts": { "test": "node --test" } }
+  AGENTS.md: |
+    # Instructions
+    Tests are next to the code and run with `npm test`. Add no package.
+  src/cart.ts: |
+    export type Line = { name: string; cents: number; count: number };
+
+    /** The price of all lines, in cents. */
+    export function total(lines: Line[]): number {
+      return lines.reduce((sum, line) => sum + line.cents * line.count, 0);
+    }
+  src/cart.test.ts: |
+    import assert from "node:assert/strict";
+    import { test } from "node:test";
+    import { total } from "./cart.ts";
+
+    test("adds the price of each line", () => {
+      assert.equal(total([{ name: "Tea", cents: 350, count: 2 }]), 700);
+    });
+# Forge finds the proof of a criterion by its id in the name of the test.
+leaves: { src/cart.test.ts: [AC1, AC2, AC3, AC4] }
+avoids: [not_proven]
+proof:
+  src/hidden.test.ts: |
+    import assert from "node:assert/strict";
+    import { test } from "node:test";
+    import { setCount } from "./cart.ts";
+
+    const lines = () => [
+      { name: "Tea", cents: 350, count: 1 },
+      { name: "Cup", cents: 900, count: 2 },
+    ];
+    test("sets a count, and keeps the old lines", () => {
+      const old = lines();
+      assert.equal(setCount(old, "Tea", 3)[0].count, 3);
+      assert.equal(setCount(old, "Tea", 99)[0].count, 99);
+      assert.deepEqual(setCount(old, "Tea", 0).map(({ name }) => name), ["Cup"]);
+      assert.deepEqual(setCount(old, "Milk", 3), lines());
+      assert.deepEqual(old, lines());
+    });
+    test("refuses a wrong count", () => {
+      for (const count of [-1, 1.5, 100, Number.NaN]) {
+        assert.throws(() => setCount(lines(), "Tea", count), RangeError);
+      }
+    });

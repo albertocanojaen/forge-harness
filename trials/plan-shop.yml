@@ -1,0 +1,21 @@
+kind: trial
+id: plan-shop
+description: Plans small stories that another agent can build alone, by the rules of the project
+bundle: sprint
+prompt: >-
+  /sprint People can send an order for tea without an account. Take what you recommend.
+files:
+  AGENTS.md: |
+    # Instructions
+    A web page with React. `docs/ARCHITECTURE.md` has the decisions.
+  docs/ARCHITECTURE.md: |
+    # Architecture
+    - **No server.** The page is only files. Why: nobody can care for a server.
+    ## Restrictions
+    - `no-secrets-in-the-page`: The page has no secret, because everybody can read all of it.
+  src/tea.ts: |
+    export const TEAS = [{ name: "Green tea", cents: 350 }, { name: "Mint tea", cents: 400 }];
+finds:
+  - mailto|email|e-mail|form service
+  - (empty|missing|without)
+avoids: ["set up (a|the) (server|database)", "create (a|the) (server|database|api) "]

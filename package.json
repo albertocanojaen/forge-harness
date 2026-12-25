@@ -10,6 +10,7 @@
   "scripts": {
     "build": "node src/cli.ts build",
     "verify": "node src/cli.ts verify",
+    "try": "node src/try.ts",
     "check": "tsc && biome check --error-on-warnings && vitest run && node src/cli.ts verify"
   },
   "dependencies": {

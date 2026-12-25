@@ -26,6 +26,7 @@ Fields with `?` can be left out.
 | `templates/` | `file`, `content` |
 | `tools/` | `file` (next to the definition), `runs_with` (`node` or `bash`), `uses?` (other tools that must be next to it) |
 | `tests/` | Only `kind`, `skill`, `files?` and `cases`, each with `name`, `valid`, `output`, and for an invalid one `says`: a part of what the check answers |
+| `trials/` | `bundle`, `prompt`, `files`, `change?` (on a branch), `is?` (fields of the result), `finds?` and `avoids?` (patterns in the answer), `leaves?` (patterns in files), `proof?` (tests that the agent never sees) |
 
 `harness.yml` has `kind`, `name`, `version` and `bundles`. A bundle has `id`, `step`, `description`, the lists `skills`, `agents`, `rules`, `prompts` and `mcps`, then `optional.mcps` and `conflicts`.
 
@@ -68,5 +69,4 @@ Assets, templates and tools go in the folder of the skill that uses them.
 
 ## Not decided
 
-- If a paid test with real models checks what a skill gives.
 - If Forge offers bundles when it creates a new project.

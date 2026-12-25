@@ -8,7 +8,7 @@ description: Turn one goal into small stories with criteria that a test can prov
 ## Input
 
 - The goal, or a wish that a goal can be made of.
-- The project: `docs/PRODUCT.md`, `docs/ARCHITECTURE.md`, `AGENTS.md`, the restrictions in `forge.yml`, and the open issues. Read those that exist.
+- The project: `docs/PRODUCT.md`, `docs/ARCHITECTURE.md`, `docs/PROCESS.md`, `AGENTS.md`, the restrictions in `forge.yml`, the specs and the open issues. Read those that exist.
 
 ## Rules
 
@@ -21,13 +21,15 @@ description: Turn one goal into small stories with criteria that a test can prov
 ## Steps
 
 1. Tell the person in a few lines what is done, what is open and what blocks it.
-2. Recommend one goal that a person can try at the end, and agree on it. Ask at most three questions at a time.
-3. Take the smallest set of stories that reaches the goal. First what is risky, and what others build on.
-4. Let each story go through all layers and show something. One story is one small pull request. "The database" and then "the page" are not two stories.
-5. Write criteria for what goes wrong too: wrong input, no access, nothing there, a service that does not answer.
-6. Name apart what a person must do first, such as a new package, a secret or an account.
-7. Write the result in the format below, and check it.
-8. When the person agrees, save it as `forge-plan.yaml` in the root of the repo. JSON is YAML too, so Forge reads it. Tell them to open the tab Plan of the repo in `forge ui` and to put the text there. It is not for a commit.
+2. When the project asks for something before the stories, such as a spec or a decision about its architecture, and it is not there, say so first and let the person choose.
+3. Recommend one goal that a person can try at the end, and agree on it. Ask at most three questions at a time.
+4. Take the smallest set of stories that reaches the goal. First what is risky, and what others build on.
+5. Let each story go through all layers and show something. One story is one small pull request. "The database" and then "the page" are not two stories.
+6. Read each story again as the agent that has nothing else. Exact texts, limits, amounts and names that it would have to guess belong in the story.
+7. Write criteria for what goes wrong too: wrong input, no access, nothing there, a service that does not answer.
+8. Name apart what a person must do first, such as a new package, a secret or an account.
+9. Write the result in the format below, and check it.
+10. When the person agrees, save it as `forge-plan.yaml` in the root of the repo. JSON is YAML too, so Forge reads it. Tell them to open the tab Plan of the repo in `forge ui` and to put the text there. It is not for a commit.
 
 ## Output
 
@@ -74,8 +76,8 @@ One JSON object, as in [output.schema.json](output.schema.json):
 - Each criterion is one line that says "Given ..., when ..., then ...". Do not number them, because Forge does.
 - `read_first` has the files that the other agent needs, and `out_of_scope` what it could do by mistake.
 
-Write it to a file in a temporary folder, not in the repo. Then check it from the root of the repo. The script is in the folder of this skill:
+Write it to a file in the temporary folder of the computer, with a name that no other run has, such as `/tmp/plan-sprint-7f3a.json`, and not in the repo. Then check it from the root of the repo. The check says what is wrong, so do not read the script or the schema first. It is in the folder of this skill:
 
 ```sh
-node <folder of this skill>/scripts/check-sprint.mjs result.json
+node <folder of this skill>/scripts/check-sprint.mjs RESULT.json
 ```

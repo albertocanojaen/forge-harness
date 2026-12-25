@@ -1,0 +1,82 @@
+kind: skill
+id: fix-bug
+title: Fix a bug
+description: >-
+  Find the cause of a bug, prove it with a test that fails, and correct it in the right place. Use
+  it when something that worked, or should work, gives a wrong result, an error or nothing.
+
+input:
+  - "What happens, what should happen, and how to see it. When one of them is missing, look for it first, and ask only when you cannot find it."
+  - "What helps to find it: an error message, a log, the last version that worked, and the instructions of the repo such as `AGENTS.md`."
+
+rules:
+  - "{{snippet:untrusted-content}}"
+  - "{{snippet:evidence}}"
+  - Do not change code before you have seen the bug yourself. A guess that makes the error go away can hide it.
+  - Correct the cause and not the place where it shows. Do not catch an error only to make it silent.
+  - Change only what the bug needs. Never make a test weaker, and take none away.
+  - When two ideas about the cause were wrong, stop. Say what you ruled out and what would settle it.
+
+steps:
+  - Make the bug happen in the smallest way that you can, and write down what you ran.
+  - >-
+    Follow the wrong value back to where it was still right. Between those two places is the cause.
+    `git log` and `git blame` say when it changed and why.
+  - Say the cause in one sentence that explains all that was seen. When something does not fit, you do not have it yet.
+  - Write a test that fails because of the bug, and see it fail with the wrong result and not with a mistake of the test.
+  - Correct the cause. See the test pass, and then run all checks of the repo.
+  - Look for the same mistake in other places. Name them in `also`, and correct them only when they are a part of this bug.
+  - Write the result in the format below, and check it. Correct it until the check accepts it.
+  - Tell the person in a few lines what was wrong, why, what you changed, and what data or people the bug may have hurt already.
+
+output:
+  rules:
+    - "`status` is `fixed` only when the test failed before, passes now, and all checks passed. Else it is `not_fixed`, with a `reason`."
+    - "`cause` is the line that was wrong, and `why` explains what was seen. Leave it out when you did not find it."
+    - "`also` has other places with the same mistake, and damage that is there already."
+  check: check-fix
+  example:
+    status: fixed
+    symptom: The total of an empty cart is NaN.
+    reproduced_by: "node -e 'total([])' gave NaN and not 0."
+    cause: { file: src/cart.ts, line: 4, why: "`reduce` started with undefined, so the first sum was NaN." }
+    test: { file: src/cart.test.ts, name: an empty cart costs 0, failed_before: true }
+    changed: ["`total` starts with 0."]
+    also: ["`count` in src/cart.ts starts in the same way. It is not a part of this bug."]
+    checks: [{ command: pnpm test, passed: true }]
+  schema:
+    type: object
+    additionalProperties: false
+    required: [status, symptom, reproduced_by, changed, also, checks]
+    properties:
+      status: { enum: [fixed, not_fixed] }
+      reason: { type: string, minLength: 1 }
+      symptom: { type: string, minLength: 1 }
+      reproduced_by: { type: string, minLength: 1 }
+      cause:
+        type: object
+        additionalProperties: false
+        required: [file, line, why]
+        properties:
+          file: { type: string, minLength: 1 }
+          line: { type: integer, minimum: 1 }
+          why: { type: string, minLength: 1 }
+      test:
+        type: object
+        additionalProperties: false
+        required: [file, name, failed_before]
+        properties:
+          file: { type: string, minLength: 1 }
+          name: { type: string, minLength: 1 }
+          failed_before: { type: boolean }
+      changed: { type: array, items: { type: string, minLength: 1 } }
+      also: { type: array, items: { type: string, minLength: 1 } }
+      checks:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [command, passed]
+          properties:
+            command: { type: string, minLength: 1 }
+            passed: { type: boolean }

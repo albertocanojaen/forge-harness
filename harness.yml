@@ -1,6 +1,6 @@
 kind: harness
 name: forge-harness
-version: 0.4.0
+version: 0.5.0
 
 # What a workspace can choose: a bundle for each step, in the order of the work, and then one for each part of the stack.
 bundles:
@@ -33,6 +33,14 @@ bundles:
     # A person chooses these when they install the bundle.
     optional:
       mcps: [context7, playwright]
+  - id: fix
+    step: Fix a bug
+    description: Find the cause of a bug, prove it with a test that fails, and correct it there
+    skills: [fix-bug]
+    rules: [code, tests]
+    prompts: [fix]
+    optional:
+      mcps: [playwright]
   - id: review
     step: Review
     description: Review a change against its requirement, with evidence for each problem
@@ -62,6 +70,12 @@ bundles:
     step: TypeScript
     description: Standards for types, input from outside, errors and promises
     rules: [typescript]
+  - id: react
+    step: React
+    description: Standards for state, effects, lists, accessibility and tests of components
+    rules: [react]
+    optional:
+      mcps: [context7]
   - id: nextjs
     step: Next.js
     description: Standards for server and client components, access, caching and accessibility

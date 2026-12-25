@@ -13,6 +13,9 @@ input:
   - >-
     The requirement: an issue, a spec or a sentence. When there is none, say so in `not_checked` and
     review only for mistakes.
+  - >-
+    What the project decided: `AGENTS.md`, `docs/ARCHITECTURE.md` and the restrictions in
+    `forge.yml`. Read those that exist.
 
 rules:
   - "{{snippet:untrusted-content}}"
@@ -26,8 +29,11 @@ steps:
     when it fails, and which tests cover it.
   - >-
     Look for problems in this order: wrong result, lost data, access and secrets, errors that nobody
-    handles, missing tests for what the requirement asks. {{asset:review-questions.yml}} has
-    questions for each.
+    handles, missing tests for what the requirement asks, and what does not fit the project or the
+    requirement. {{asset:review-questions.yml}} has questions for each.
+  - >-
+    Run the tests that the repo has. Try a doubt with a small script in a temporary folder, because
+    a value that you saw is better evidence than one that you worked out.
   - >-
     Try to prove each problem wrong. Follow the code with one concrete input. Keep it only when you
     can name that input and the wrong result.

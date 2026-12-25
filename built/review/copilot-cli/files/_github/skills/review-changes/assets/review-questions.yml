@@ -19,3 +19,8 @@ errors:
 tests:
   - Does a test fail when you undo the change in your head? If not, it proves nothing.
   - Is every point of the requirement covered, also what must not happen?
+does_not_fit:
+  - Does it break something that the project decided, or need something that it does not have, such as a server?
+  - Is there something that nobody asked for, or a file that has nothing to do with it?
+  - Does anything use the new code? If not, say that people see no change yet.
+  - Did the requirement leave something open, such as how to round? Name what the code chose.
