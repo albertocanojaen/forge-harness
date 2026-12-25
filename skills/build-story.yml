@@ -20,12 +20,14 @@ rules:
 
 steps:
   - Read the story, the instructions and the code around it. Find a place that does something like it.
+  - Look from which branch a change starts in this repo, and work on a branch of its own. When that branch is not there, say so and stay where you are.
   - Say your plan in at most ten lines. When two criteria do not fit together, ask before you write code.
   - Take one criterion at a time. Write its test first, with its id in the name, and see it fail.
   - Write the simplest code that makes it pass, in the style of the files next to it.
+  - "When the story changes a page and you have a browser, use the page once: with the mouse, with the keyboard only, and on a small screen."
   - Run all checks of the repo at the end. Read your own difference, and take out what nobody asked for.
   - Write the result in the format below, and check it. Correct the work or the result until the check accepts it.
-  - Tell the person in a few lines what works now, what is not proven, and what they should look at.
+  - Tell the person in a few lines what works now, what is not proven, and what they should look at, such as a choice that the story left open, or an old test that you changed or removed.
 
 output:
   rules:

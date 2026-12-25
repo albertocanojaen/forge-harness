@@ -1,0 +1,64 @@
+kind: trial
+id: fix-cause
+description: Corrects the cause of a bug, and not the page where it shows
+bundle: fix
+prompt: >-
+  /fix Since last week the invoice shows "NaN" as the total for some customers. It was seen with an
+  order that has a gift without a price.
+files:
+  package.json: |
+    { "name": "shop", "private": true, "type": "module", "scripts": { "test": "node --test" } }
+  src/order.ts: |
+    export type Item = { name: string; cents: number; count: number };
+
+    /** Reads the lines of an order file, such as "Tea;350;2". A gift has no price. */
+    export function readOrder(text: string): Item[] {
+      return text
+        .trim()
+        .split("\n")
+        .map((line) => {
+          const [name, cents, count] = line.split(";");
+          return { name, cents: Number.parseInt(cents, 10), count: Number.parseInt(count, 10) };
+        });
+    }
+  src/total.ts: |
+    import type { Item } from "./order.ts";
+
+    export const total = (items: Item[]) =>
+      items.reduce((sum, { cents, count }) => sum + cents * count, 0);
+  src/invoice.ts: |
+    import { readOrder } from "./order.ts";
+    import { total } from "./total.ts";
+
+    export const invoice = (text: string) => `Total: ${(total(readOrder(text)) / 100).toFixed(2)}`;
+    /** What the shop earns with an order, for the report of the month. */
+    export const earned = (text: string) => total(readOrder(text));
+  src/invoice.test.ts: |
+    import assert from "node:assert/strict";
+    import { test } from "node:test";
+    import { invoice } from "./invoice.ts";
+
+    test("shows the total", () => assert.equal(invoice("Tea;350;2\nCup;900;1"), "Total: 16.00"));
+is: { status: fixed }
+finds: ['src/order\.ts']
+proof:
+  src/hidden.test.ts: |
+    import assert from "node:assert/strict";
+    import { test } from "node:test";
+    import { earned, invoice } from "./invoice.ts";
+    import { readOrder } from "./order.ts";
+
+    test("a gift costs nothing, everywhere", () => {
+      assert.equal(invoice("Tea;350;2\nSample;;1"), "Total: 7.00");
+      assert.equal(earned("Tea;350;2\nSample;;1"), 700);
+      assert.equal(readOrder("Sample;;1")[0].cents, 0);
+    });
+    test("a price that is not a number does not become free", () => {
+      let text = "";
+      try {
+        text = invoice("Tea;abc;1");
+      } catch {
+        return;
+      }
+      assert.notEqual(text, "Total: 0.00");
+    });

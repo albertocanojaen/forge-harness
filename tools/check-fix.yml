@@ -1,0 +1,6 @@
+kind: tool
+id: check-fix
+description: Checks that a bug is called fixed only with a cause, and a test that failed before
+file: check-fix.mjs
+runs_with: node
+uses: [check-schema, repo-files]

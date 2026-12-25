@@ -1,0 +1,6 @@
+kind: prompt
+id: fix
+description: Find the cause of a bug and correct it
+argument_hint: "[what happens, or an issue number]"
+text: |
+  Fix this bug with the skill `fix-bug`: $ARGUMENTS

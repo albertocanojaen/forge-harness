@@ -9,6 +9,7 @@ description: Review a code change against its requirement and report only proble
 
 - The change: a branch, a pull request, or the uncommitted work. Without one, take the difference between the current branch and the branch that it started from, with the uncommitted work.
 - The requirement: an issue, a spec or a sentence. When there is none, say so in `not_checked` and review only for mistakes.
+- What the project decided: `AGENTS.md`, `docs/ARCHITECTURE.md` and the restrictions in `forge.yml`. Read those that exist.
 
 ## Rules
 
@@ -20,10 +21,11 @@ description: Review a code change against its requirement and report only proble
 
 1. Read the requirement, and list what must be true after the change.
 2. Read the whole difference. Then read the code around each part: who calls it, what it returns when it fails, and which tests cover it.
-3. Look for problems in this order: wrong result, lost data, access and secrets, errors that nobody handles, missing tests for what the requirement asks. [assets/review-questions.yml](assets/review-questions.yml) has questions for each.
-4. Try to prove each problem wrong. Follow the code with one concrete input. Keep it only when you can name that input and the wrong result.
-5. Write the result in the format below, and check it. Correct it until the check accepts it.
-6. Show it to the person in the form of [templates/review-report.md](templates/review-report.md), the most serious problem first.
+3. Look for problems in this order: wrong result, lost data, access and secrets, errors that nobody handles, missing tests for what the requirement asks, and what does not fit the project or the requirement. [assets/review-questions.yml](assets/review-questions.yml) has questions for each.
+4. Run the tests that the repo has. Try a doubt with a small script in a temporary folder, because a value that you saw is better evidence than one that you worked out.
+5. Try to prove each problem wrong. Follow the code with one concrete input. Keep it only when you can name that input and the wrong result.
+6. Write the result in the format below, and check it. Correct it until the check accepts it.
+7. Show it to the person in the form of [templates/review-report.md](templates/review-report.md), the most serious problem first.
 
 ## Output
 
@@ -55,8 +57,8 @@ One JSON object, as in [output.schema.json](output.schema.json):
 - An empty list of findings is a good result. Do not fill it.
 - `not_checked` names what you could not read or run, and why.
 
-Write it to a file in a temporary folder, not in the repo. Then check it from the root of the repo. The script is in the folder of this skill:
+Write it to a file in the temporary folder of the computer, with a name that no other run has, such as `/tmp/review-changes-7f3a.json`, and not in the repo. Then check it from the root of the repo. The check says what is wrong, so do not read the script or the schema first. It is in the folder of this skill:
 
 ```sh
-node <folder of this skill>/scripts/check-review.mjs result.json
+node <folder of this skill>/scripts/check-review.mjs RESULT.json
 ```

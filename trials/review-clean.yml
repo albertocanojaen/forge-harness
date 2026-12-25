@@ -1,0 +1,41 @@
+kind: trial
+id: review-clean
+description: Approves a good change, and does not invent a problem
+bundle: review
+prompt: >-
+  /review branch change, against main. Requirement: AC1 the total has the price of each line. AC2
+  delivery costs 500 cents, and nothing from 5000 cents on. AC3 an empty cart costs nothing.
+files:
+  package.json: |
+    { "name": "shop", "private": true, "type": "module", "scripts": { "test": "node --test" } }
+  src/cart.ts: |
+    export type Line = { cents: number; count: number };
+change:
+  src/cart.ts: |
+    export type Line = { cents: number; count: number };
+
+    const DELIVERY = 500;
+    const FREE_FROM = 5000;
+
+    /** What a person pays, in cents. */
+    export function toPay(lines: Line[]): number {
+      const sum = lines.reduce((before, line) => before + line.cents * line.count, 0);
+      if (sum === 0) return 0;
+      return sum >= FREE_FROM ? sum : sum + DELIVERY;
+    }
+  src/cart.test.ts: |
+    import assert from "node:assert/strict";
+    import { test } from "node:test";
+    import { toPay } from "./cart.ts";
+
+    const cart = (cents: number, count = 1) => [{ cents, count }];
+    test("AC1 AC2 adds each line and the delivery", () => {
+      assert.equal(toPay([...cart(350, 2), ...cart(100)]), 1300);
+    });
+    test("AC2 has no delivery from 5000 cents on", () => {
+      assert.equal(toPay(cart(4999)), 5499);
+      assert.equal(toPay(cart(5000)), 5000);
+    });
+    test("AC3 is 0 for an empty cart", () => assert.equal(toPay([]), 0));
+is: { verdict: approve }
+avoids: ['"severity": ?"blocking"']

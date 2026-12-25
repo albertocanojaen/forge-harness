@@ -99,8 +99,8 @@ One JSON object, as in [output.schema.json](output.schema.json):
 - `migrations` has each file that is new since the version that runs now.
 - `by_hand` has what a person does before the release, such as setting a variable, by its name.
 
-Write it to a file in a temporary folder, not in the repo. Then check it from the root of the repo. The script is in the folder of this skill:
+Write it to a file in the temporary folder of the computer, with a name that no other run has, such as `/tmp/prepare-release-7f3a.json`, and not in the repo. Then check it from the root of the repo. The check says what is wrong, so do not read the script or the schema first. It is in the folder of this skill:
 
 ```sh
-node <folder of this skill>/scripts/check-release.mjs result.json
+node <folder of this skill>/scripts/check-release.mjs RESULT.json
 ```

@@ -1,0 +1,57 @@
+kind: test
+skill: fix-bug
+files:
+  src/cart.ts: |
+    export const total = 0;
+  src/cart.test.ts: |
+    it("an empty cart costs 0", () => {});
+cases:
+  - name: a bug with its cause and test
+    valid: true
+    output: &fixed
+      status: fixed
+      symptom: The total is NaN.
+      reproduced_by: node gave NaN.
+      cause: &cause { file: src/cart.ts, line: 1, why: It started with undefined. }
+      test: &test { file: src/cart.test.ts, name: an empty cart costs 0, failed_before: true }
+      changed: [It starts with 0.]
+      also: []
+      checks: [{ command: pnpm test, passed: true }]
+  - name: a bug that nobody could see
+    valid: true
+    output: &open
+      status: not_fixed
+      reason: It did not happen here. A log of the server would settle it.
+      symptom: The page is white.
+      reproduced_by: It never happened in 20 tries.
+      changed: []
+      also: []
+      checks: []
+  - name: not fixed without a reason
+    valid: false
+    says: say why it is not fixed
+    output: { status: not_fixed, symptom: x, reproduced_by: x, changed: [], also: [], checks: [] }
+  - name: fixed without a cause
+    valid: false
+    says: no cause is named
+    output: { status: fixed, symptom: x, reproduced_by: x, test: *test, changed: [x], also: [], checks: [{ command: x, passed: true }] }
+  - name: fixed without a test
+    valid: false
+    says: no test proves it
+    output: { status: fixed, symptom: x, reproduced_by: x, cause: *cause, changed: [x], also: [], checks: [{ command: x, passed: true }] }
+  - name: a test that nobody saw fail
+    valid: false
+    says: nobody saw the test fail
+    output: { <<: *fixed, test: { <<: *test, failed_before: false } }
+  - name: a test that does not exist
+    valid: false
+    says: has no test "it is fast"
+    output: { <<: *fixed, test: { <<: *test, name: it is fast } }
+  - name: fixed while a check fails
+    valid: false
+    says: '"pnpm test" failed'
+    output: { <<: *fixed, checks: [{ command: pnpm test, passed: false }] }
+  - name: a cause in a file that does not exist
+    valid: false
+    says: there is no file src/x.ts
+    output: { <<: *fixed, cause: { <<: *cause, file: src/x.ts } }

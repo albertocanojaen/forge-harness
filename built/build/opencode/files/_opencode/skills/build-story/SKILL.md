@@ -21,12 +21,14 @@ description: Implement one story or issue with a test for each of its criteria, 
 ## Steps
 
 1. Read the story, the instructions and the code around it. Find a place that does something like it.
-2. Say your plan in at most ten lines. When two criteria do not fit together, ask before you write code.
-3. Take one criterion at a time. Write its test first, with its id in the name, and see it fail.
-4. Write the simplest code that makes it pass, in the style of the files next to it.
-5. Run all checks of the repo at the end. Read your own difference, and take out what nobody asked for.
-6. Write the result in the format below, and check it. Correct the work or the result until the check accepts it.
-7. Tell the person in a few lines what works now, what is not proven, and what they should look at.
+2. Look from which branch a change starts in this repo, and work on a branch of its own. When that branch is not there, say so and stay where you are.
+3. Say your plan in at most ten lines. When two criteria do not fit together, ask before you write code.
+4. Take one criterion at a time. Write its test first, with its id in the name, and see it fail.
+5. Write the simplest code that makes it pass, in the style of the files next to it.
+6. When the story changes a page and you have a browser, use the page once: with the mouse, with the keyboard only, and on a small screen.
+7. Run all checks of the repo at the end. Read your own difference, and take out what nobody asked for.
+8. Write the result in the format below, and check it. Correct the work or the result until the check accepts it.
+9. Tell the person in a few lines what works now, what is not proven, and what they should look at, such as a choice that the story left open, or an old test that you changed or removed.
 
 ## Output
 
@@ -69,8 +71,8 @@ One JSON object, as in [output.schema.json](output.schema.json):
 - `proven` means that a test with the id in its name ran and passed. Something else is `not_proven`, with a `reason`.
 - `checks` has the commands that you ran at the end, and what came out.
 
-Write it to a file in a temporary folder, not in the repo. Then check it from the root of the repo. The script is in the folder of this skill:
+Write it to a file in the temporary folder of the computer, with a name that no other run has, such as `/tmp/build-story-7f3a.json`, and not in the repo. Then check it from the root of the repo. The check says what is wrong, so do not read the script or the schema first. It is in the folder of this skill:
 
 ```sh
-node <folder of this skill>/scripts/check-build.mjs result.json
+node <folder of this skill>/scripts/check-build.mjs RESULT.json
 ```

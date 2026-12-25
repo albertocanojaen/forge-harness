@@ -12,6 +12,7 @@ Everything is defined once, in YAML with fixed fields. `pnpm build` makes the fi
 | `architecture` | Architecture | `/architecture`: decide each topic, and what must always hold |
 | `sprint` | Sprint | `/sprint`: small stories, in the format that Forge reads |
 | `build` | Build | `/build`: a story with a test for each criterion, the agent `builder`, and rules for code, security and tests |
+| `fix` | Fix a bug | `/fix`: the cause, a test that failed because of it, and the correction in that place |
 | `review` | Review | `/review`: problems with evidence, the agent `reviewer`, and rules for security and tests |
 | `release` | Release | `/release`: if a version can go to production, with its proof and a way back, and rules for delivery |
 | `retro` | End of the sprint | `/retro`: what is done, what is not, and what to change |
@@ -21,6 +22,7 @@ These have only rules, and only for the files that they are about:
 | Bundle | Standards for |
 | --- | --- |
 | `typescript` | Types, input from outside, errors and promises |
+| `react` | State, effects, lists, accessibility and tests of components |
 | `nextjs` | Server and client components, access, caching and accessibility |
 | `nestjs` | Controllers, services, access, answers and a clean stop |
 | `prisma` | Safe migrations, constraints, transactions and fast queries |
@@ -54,6 +56,7 @@ Or open the tab Harness of the repo in `forge ui`. The choice is in `.forge/harn
 | `templates/` | Forms that an agent fills in |
 | `tests/` | Valid and invalid results of each skill |
 | `tools/` | Scripts, each with a definition |
+| `trials/` | Tasks for a real agent, with planted mistakes or hidden tests |
 | `built/` | What Forge copies. Made by `pnpm build`, never by hand |
 | `src/` | The program that checks and builds the catalog |
 
@@ -65,5 +68,6 @@ Needs Node 24 and pnpm. Run `pnpm install` once.
 
 1. Change the definition, not `built/`. When `built/` changes, raise `version` in `harness.yml`: the last number for a correction, the middle one for something new. CI checks it. A merge into `main` is the release, because Forge takes the newest commit.
 2. Run `pnpm build`, and then `pnpm check`: types, lint, tests, and that `built/` is up to date.
-3. Try it in another repo before you push: `forge harness update --from ../forge-harness`.
-4. Commit the definition and `built/` together.
+3. When you changed what a skill says, run `pnpm try`, or `pnpm try review-bugs` for one task. It starts Claude Code on your computer with each task of `trials/` in a new repo, and costs about $0.20 for each. `--bare` does the same without the harness, so you see if the skill helps at all.
+4. Try it in another repo before you push: `forge harness update --from ../forge-harness`.
+5. Commit the definition and `built/` together.

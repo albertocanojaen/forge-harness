@@ -1,5 +1,5 @@
 format: 1
-version: 0.4.0
+version: 0.5.0
 bundles:
   - id: product
     step: Product
@@ -13,7 +13,7 @@ bundles:
             sha256: c48cb8036da41a58983f84f56f7afba9c82b81fbdcbb875ab3f7dc2adcbc62e5
           - path: .claude/skills/write-brief/SKILL.md
             source: product/claude-code/files/_claude/skills/write-brief/SKILL.md
-            sha256: 450c226f2e3fe33353559c32ef5959623290b1e5ba37480a82e5317486a44d9b
+            sha256: 14cae2d6bab0b8ad6aa97e2c1718673490d794d32fda07525d4d37392253e624
           - path: .claude/skills/write-brief/output.schema.json
             source: product/claude-code/files/_claude/skills/write-brief/output.schema.json
             sha256: 7467cd6c354cd9032913d2c2bf5a6b5ca98ceea2dbc28faea019b63895c632d8
@@ -32,7 +32,7 @@ bundles:
             sha256: 1e2cbf2076618a8dbe40c4ea162e183d8a3137874e709c1abb23314c6642287c
           - path: .github/skills/write-brief/SKILL.md
             source: product/copilot/files/_github/skills/write-brief/SKILL.md
-            sha256: 450c226f2e3fe33353559c32ef5959623290b1e5ba37480a82e5317486a44d9b
+            sha256: 14cae2d6bab0b8ad6aa97e2c1718673490d794d32fda07525d4d37392253e624
           - path: .github/skills/write-brief/output.schema.json
             source: product/copilot/files/_github/skills/write-brief/output.schema.json
             sha256: 7467cd6c354cd9032913d2c2bf5a6b5ca98ceea2dbc28faea019b63895c632d8
@@ -48,7 +48,7 @@ bundles:
         files:
           - path: .github/skills/write-brief/SKILL.md
             source: product/copilot-cli/files/_github/skills/write-brief/SKILL.md
-            sha256: 450c226f2e3fe33353559c32ef5959623290b1e5ba37480a82e5317486a44d9b
+            sha256: 14cae2d6bab0b8ad6aa97e2c1718673490d794d32fda07525d4d37392253e624
           - path: .github/skills/write-brief/output.schema.json
             source: product/copilot-cli/files/_github/skills/write-brief/output.schema.json
             sha256: 7467cd6c354cd9032913d2c2bf5a6b5ca98ceea2dbc28faea019b63895c632d8
@@ -68,7 +68,7 @@ bundles:
             sha256: 5c1b7bb4c9718acb6baf051a23fd9f2a901d546386da07057da379b8ad2b4e7f
           - path: .opencode/skills/write-brief/SKILL.md
             source: product/opencode/files/_opencode/skills/write-brief/SKILL.md
-            sha256: 450c226f2e3fe33353559c32ef5959623290b1e5ba37480a82e5317486a44d9b
+            sha256: 14cae2d6bab0b8ad6aa97e2c1718673490d794d32fda07525d4d37392253e624
           - path: .opencode/skills/write-brief/output.schema.json
             source: product/opencode/files/_opencode/skills/write-brief/output.schema.json
             sha256: 7467cd6c354cd9032913d2c2bf5a6b5ca98ceea2dbc28faea019b63895c632d8
@@ -93,7 +93,7 @@ bundles:
             sha256: dbc80792518c0d68a416df7c545c55c2343f3875838b88dfc744784fee15dfe3
           - path: .claude/skills/decide-architecture/SKILL.md
             source: architecture/claude-code/files/_claude/skills/decide-architecture/SKILL.md
-            sha256: 81ce94f30777f9936110cea0cbf269b9c64a8f24e6cd88ef59c74354f18393d7
+            sha256: e4e61f5d1b05974d69e1697b11dc2d828d3b9260fe7cb98a177da81d93e5d1cd
           - path: .claude/skills/decide-architecture/assets/architecture-topics.yml
             source: architecture/claude-code/files/_claude/skills/decide-architecture/assets/architecture-topics.yml
             sha256: f67f6d2afec494f03d7da97e141278debfad8b1be40939a10d483fc1aed91d9d
@@ -124,7 +124,7 @@ bundles:
             sha256: 32d4f8ff74230b7b19382fa3aa00b97004d9d580ad06410a54ca8388228b524e
           - path: .github/skills/decide-architecture/SKILL.md
             source: architecture/copilot/files/_github/skills/decide-architecture/SKILL.md
-            sha256: 81ce94f30777f9936110cea0cbf269b9c64a8f24e6cd88ef59c74354f18393d7
+            sha256: e4e61f5d1b05974d69e1697b11dc2d828d3b9260fe7cb98a177da81d93e5d1cd
           - path: .github/skills/decide-architecture/assets/architecture-topics.yml
             source: architecture/copilot/files/_github/skills/decide-architecture/assets/architecture-topics.yml
             sha256: f67f6d2afec494f03d7da97e141278debfad8b1be40939a10d483fc1aed91d9d
@@ -152,7 +152,7 @@ bundles:
         files:
           - path: .github/skills/decide-architecture/SKILL.md
             source: architecture/copilot-cli/files/_github/skills/decide-architecture/SKILL.md
-            sha256: 81ce94f30777f9936110cea0cbf269b9c64a8f24e6cd88ef59c74354f18393d7
+            sha256: e4e61f5d1b05974d69e1697b11dc2d828d3b9260fe7cb98a177da81d93e5d1cd
           - path: .github/skills/decide-architecture/assets/architecture-topics.yml
             source: architecture/copilot-cli/files/_github/skills/decide-architecture/assets/architecture-topics.yml
             sha256: f67f6d2afec494f03d7da97e141278debfad8b1be40939a10d483fc1aed91d9d
@@ -184,7 +184,7 @@ bundles:
             sha256: 36520d3d6cc09a815c66a530643d7b594eda911a7c7d508ab0a0d3db7a5a5df9
           - path: .opencode/skills/decide-architecture/SKILL.md
             source: architecture/opencode/files/_opencode/skills/decide-architecture/SKILL.md
-            sha256: 81ce94f30777f9936110cea0cbf269b9c64a8f24e6cd88ef59c74354f18393d7
+            sha256: e4e61f5d1b05974d69e1697b11dc2d828d3b9260fe7cb98a177da81d93e5d1cd
           - path: .opencode/skills/decide-architecture/assets/architecture-topics.yml
             source: architecture/opencode/files/_opencode/skills/decide-architecture/assets/architecture-topics.yml
             sha256: f67f6d2afec494f03d7da97e141278debfad8b1be40939a10d483fc1aed91d9d
@@ -224,7 +224,7 @@ bundles:
             sha256: e43257645e841fbe27a4d7b381ae396615d8b8b298272111c12af98e92624f01
           - path: .claude/skills/plan-sprint/SKILL.md
             source: sprint/claude-code/files/_claude/skills/plan-sprint/SKILL.md
-            sha256: 25304ef5f7fa03b1e3dde007325e92692cf651013ccf0b9060f083a4b23e73cd
+            sha256: a7095b80fd68c31141119c48f973000c76f3c0f3863c19558b21cc48aee864fa
           - path: .claude/skills/plan-sprint/output.schema.json
             source: sprint/claude-code/files/_claude/skills/plan-sprint/output.schema.json
             sha256: 8db7f301a64a6119995fe3d677c7be58750f31309a357e77762aa64189a62610
@@ -249,7 +249,7 @@ bundles:
             sha256: b2220b07d43be9317c0294a9592a57ca330f384b270af15583ff14b63fcde54a
           - path: .github/skills/plan-sprint/SKILL.md
             source: sprint/copilot/files/_github/skills/plan-sprint/SKILL.md
-            sha256: 25304ef5f7fa03b1e3dde007325e92692cf651013ccf0b9060f083a4b23e73cd
+            sha256: a7095b80fd68c31141119c48f973000c76f3c0f3863c19558b21cc48aee864fa
           - path: .github/skills/plan-sprint/output.schema.json
             source: sprint/copilot/files/_github/skills/plan-sprint/output.schema.json
             sha256: 8db7f301a64a6119995fe3d677c7be58750f31309a357e77762aa64189a62610
@@ -271,7 +271,7 @@ bundles:
         files:
           - path: .github/skills/plan-sprint/SKILL.md
             source: sprint/copilot-cli/files/_github/skills/plan-sprint/SKILL.md
-            sha256: 25304ef5f7fa03b1e3dde007325e92692cf651013ccf0b9060f083a4b23e73cd
+            sha256: a7095b80fd68c31141119c48f973000c76f3c0f3863c19558b21cc48aee864fa
           - path: .github/skills/plan-sprint/output.schema.json
             source: sprint/copilot-cli/files/_github/skills/plan-sprint/output.schema.json
             sha256: 8db7f301a64a6119995fe3d677c7be58750f31309a357e77762aa64189a62610
@@ -297,7 +297,7 @@ bundles:
             sha256: e434faa01e8b7ae13bb2eb9cd118d26a2d8432d61d530e8b879e529856346f09
           - path: .opencode/skills/plan-sprint/SKILL.md
             source: sprint/opencode/files/_opencode/skills/plan-sprint/SKILL.md
-            sha256: 25304ef5f7fa03b1e3dde007325e92692cf651013ccf0b9060f083a4b23e73cd
+            sha256: a7095b80fd68c31141119c48f973000c76f3c0f3863c19558b21cc48aee864fa
           - path: .opencode/skills/plan-sprint/output.schema.json
             source: sprint/opencode/files/_opencode/skills/plan-sprint/output.schema.json
             sha256: 8db7f301a64a6119995fe3d677c7be58750f31309a357e77762aa64189a62610
@@ -344,7 +344,7 @@ bundles:
             sha256: 3e205f89bdc54165dc494cab7eeaea5550fffe23d5a89de72f045c9f0105aca5
           - path: .claude/skills/build-story/SKILL.md
             source: build/claude-code/files/_claude/skills/build-story/SKILL.md
-            sha256: 0470f66f00b477ac14090d5cf436048ca6f114672628115c0bb945b10e6a111f
+            sha256: 2ded5606f02aa3c8452b0a62d58e4c2733fbb2f72cea1c39b7187d4b0c2360a8
           - path: .claude/skills/build-story/output.schema.json
             source: build/claude-code/files/_claude/skills/build-story/output.schema.json
             sha256: db7479df73053472324569a6b01c678dcfaf1397382c4ccbe4682e2bf56ebb0f
@@ -390,7 +390,7 @@ bundles:
             sha256: 1f5fa24488b81ebd61391837ac977702a833c2512d778eaf9113d8bc97c57fc1
           - path: .github/skills/build-story/SKILL.md
             source: build/copilot/files/_github/skills/build-story/SKILL.md
-            sha256: 0470f66f00b477ac14090d5cf436048ca6f114672628115c0bb945b10e6a111f
+            sha256: 2ded5606f02aa3c8452b0a62d58e4c2733fbb2f72cea1c39b7187d4b0c2360a8
           - path: .github/skills/build-story/output.schema.json
             source: build/copilot/files/_github/skills/build-story/output.schema.json
             sha256: db7479df73053472324569a6b01c678dcfaf1397382c4ccbe4682e2bf56ebb0f
@@ -433,7 +433,7 @@ bundles:
             sha256: ccd46d6b7bef2262db654506b612855dc60d1ed62f1d13aff919f33989702502
           - path: .github/skills/build-story/SKILL.md
             source: build/copilot-cli/files/_github/skills/build-story/SKILL.md
-            sha256: 0470f66f00b477ac14090d5cf436048ca6f114672628115c0bb945b10e6a111f
+            sha256: 2ded5606f02aa3c8452b0a62d58e4c2733fbb2f72cea1c39b7187d4b0c2360a8
           - path: .github/skills/build-story/output.schema.json
             source: build/copilot-cli/files/_github/skills/build-story/output.schema.json
             sha256: db7479df73053472324569a6b01c678dcfaf1397382c4ccbe4682e2bf56ebb0f
@@ -480,7 +480,7 @@ bundles:
             sha256: 29557fc89df20f429136dfb2ded29b4e59d43d85db00c494bd1ddc60960e050b
           - path: .opencode/skills/build-story/SKILL.md
             source: build/opencode/files/_opencode/skills/build-story/SKILL.md
-            sha256: 0470f66f00b477ac14090d5cf436048ca6f114672628115c0bb945b10e6a111f
+            sha256: 2ded5606f02aa3c8452b0a62d58e4c2733fbb2f72cea1c39b7187d4b0c2360a8
           - path: .opencode/skills/build-story/output.schema.json
             source: build/opencode/files/_opencode/skills/build-story/output.schema.json
             sha256: db7479df73053472324569a6b01c678dcfaf1397382c4ccbe4682e2bf56ebb0f
@@ -518,6 +518,153 @@ bundles:
       - id: playwright
         description: A browser that the agent can use to try a page. It opens any address that the agent names
         variables: []
+  - id: fix
+    step: Fix a bug
+    description: Find the cause of a bug, prove it with a test that fails, and correct it there
+    conflicts: []
+    environments:
+      claude-code:
+        files:
+          - path: .claude/commands/fix.md
+            source: fix/claude-code/files/_claude/commands/fix.md
+            sha256: 6e117c22477a5e596183d56b57a61fa73c388ed743e5fd1421bbf86ebfc57960
+          - path: .claude/rules/code.md
+            source: fix/claude-code/files/_claude/rules/code.md
+            sha256: 8788cd3a705d3df1aa5074e4d3e429658d341a2eecbf6b7a9bb77e06031de4f0
+          - path: .claude/rules/tests.md
+            source: fix/claude-code/files/_claude/rules/tests.md
+            sha256: 3e205f89bdc54165dc494cab7eeaea5550fffe23d5a89de72f045c9f0105aca5
+          - path: .claude/skills/fix-bug/SKILL.md
+            source: fix/claude-code/files/_claude/skills/fix-bug/SKILL.md
+            sha256: eb950f9fc4647b82b3a21e1f42d864fb04f3227df81341bedaed8dd1f3e568ce
+          - path: .claude/skills/fix-bug/output.schema.json
+            source: fix/claude-code/files/_claude/skills/fix-bug/output.schema.json
+            sha256: cbb364c21ec7e0ea54bc7ffad177e0b89e9336a27c8f90e69a392bc034970b16
+          - path: .claude/skills/fix-bug/scripts/check-fix.mjs
+            source: fix/claude-code/files/_claude/skills/fix-bug/scripts/check-fix.mjs
+            sha256: a40b8fba8325a5554aee09efd38fe93cc9087ecafd12f8144f915bc8724be0e2
+          - path: .claude/skills/fix-bug/scripts/check-schema.mjs
+            source: fix/claude-code/files/_claude/skills/fix-bug/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .claude/skills/fix-bug/scripts/repo-files.mjs
+            source: fix/claude-code/files/_claude/skills/fix-bug/scripts/repo-files.mjs
+            sha256: f783eb5bb281f1ebe2779e0fce72d23837f3774a7d9ab05caa4715af7fa8788f
+        optional:
+          - id: playwright
+            files:
+              - path: .mcp.json
+                source: fix/claude-code/optional/playwright/_mcp.json
+                sha256: 25b59e572a0bb29b9d376ef4855bade6f7dc2ca8c86dc1f134ff45dedea79558
+                merge: true
+        notes: []
+      copilot:
+        files:
+          - path: .github/instructions/code.instructions.md
+            source: fix/copilot/files/_github/instructions/code.instructions.md
+            sha256: 454df8c1a9242ae157807b018a9aef67dd67fb7325263b0b46b0b8ddf578012f
+          - path: .github/instructions/tests.instructions.md
+            source: fix/copilot/files/_github/instructions/tests.instructions.md
+            sha256: ccd46d6b7bef2262db654506b612855dc60d1ed62f1d13aff919f33989702502
+          - path: .github/prompts/fix.prompt.md
+            source: fix/copilot/files/_github/prompts/fix.prompt.md
+            sha256: 26c9d45025a2c1d1aeeec48f9e956df94b201363a5b0e490de360d8a2b14fe8b
+          - path: .github/skills/fix-bug/SKILL.md
+            source: fix/copilot/files/_github/skills/fix-bug/SKILL.md
+            sha256: eb950f9fc4647b82b3a21e1f42d864fb04f3227df81341bedaed8dd1f3e568ce
+          - path: .github/skills/fix-bug/output.schema.json
+            source: fix/copilot/files/_github/skills/fix-bug/output.schema.json
+            sha256: cbb364c21ec7e0ea54bc7ffad177e0b89e9336a27c8f90e69a392bc034970b16
+          - path: .github/skills/fix-bug/scripts/check-fix.mjs
+            source: fix/copilot/files/_github/skills/fix-bug/scripts/check-fix.mjs
+            sha256: a40b8fba8325a5554aee09efd38fe93cc9087ecafd12f8144f915bc8724be0e2
+          - path: .github/skills/fix-bug/scripts/check-schema.mjs
+            source: fix/copilot/files/_github/skills/fix-bug/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .github/skills/fix-bug/scripts/repo-files.mjs
+            source: fix/copilot/files/_github/skills/fix-bug/scripts/repo-files.mjs
+            sha256: f783eb5bb281f1ebe2779e0fce72d23837f3774a7d9ab05caa4715af7fa8788f
+        optional:
+          - id: playwright
+            files:
+              - path: .vscode/mcp.json
+                source: fix/copilot/optional/playwright/_vscode/mcp.json
+                sha256: da629a683ea7a4a9178af16d8e019f03726a7b6702ea07ea7019889f26073011
+                merge: true
+        notes: []
+      copilot-cli:
+        files:
+          - path: .github/instructions/code.instructions.md
+            source: fix/copilot-cli/files/_github/instructions/code.instructions.md
+            sha256: 454df8c1a9242ae157807b018a9aef67dd67fb7325263b0b46b0b8ddf578012f
+          - path: .github/instructions/tests.instructions.md
+            source: fix/copilot-cli/files/_github/instructions/tests.instructions.md
+            sha256: ccd46d6b7bef2262db654506b612855dc60d1ed62f1d13aff919f33989702502
+          - path: .github/skills/fix-bug/SKILL.md
+            source: fix/copilot-cli/files/_github/skills/fix-bug/SKILL.md
+            sha256: eb950f9fc4647b82b3a21e1f42d864fb04f3227df81341bedaed8dd1f3e568ce
+          - path: .github/skills/fix-bug/output.schema.json
+            source: fix/copilot-cli/files/_github/skills/fix-bug/output.schema.json
+            sha256: cbb364c21ec7e0ea54bc7ffad177e0b89e9336a27c8f90e69a392bc034970b16
+          - path: .github/skills/fix-bug/scripts/check-fix.mjs
+            source: fix/copilot-cli/files/_github/skills/fix-bug/scripts/check-fix.mjs
+            sha256: a40b8fba8325a5554aee09efd38fe93cc9087ecafd12f8144f915bc8724be0e2
+          - path: .github/skills/fix-bug/scripts/check-schema.mjs
+            source: fix/copilot-cli/files/_github/skills/fix-bug/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .github/skills/fix-bug/scripts/repo-files.mjs
+            source: fix/copilot-cli/files/_github/skills/fix-bug/scripts/repo-files.mjs
+            sha256: f783eb5bb281f1ebe2779e0fce72d23837f3774a7d9ab05caa4715af7fa8788f
+        optional:
+          - id: playwright
+            files:
+              - path: .github/mcp.json
+                source: fix/copilot-cli/optional/playwright/_github/mcp.json
+                sha256: 6e95bdbf60cf51a68915d4f81ee1b16f3c6a67c32eba5d8e5d17c653b40ae235
+                merge: true
+        notes:
+          - It has no prompt files. Ask for a skill by its name instead.
+      opencode:
+        files:
+          - path: .opencode/commands/fix.md
+            source: fix/opencode/files/_opencode/commands/fix.md
+            sha256: 86029076609b1d7672616497cb97081b79c3ad4682b17d4a1c7186379cc6d8d8
+          - path: .opencode/rules/code.md
+            source: fix/opencode/files/_opencode/rules/code.md
+            sha256: 8788cd3a705d3df1aa5074e4d3e429658d341a2eecbf6b7a9bb77e06031de4f0
+          - path: .opencode/rules/tests.md
+            source: fix/opencode/files/_opencode/rules/tests.md
+            sha256: 29557fc89df20f429136dfb2ded29b4e59d43d85db00c494bd1ddc60960e050b
+          - path: .opencode/skills/fix-bug/SKILL.md
+            source: fix/opencode/files/_opencode/skills/fix-bug/SKILL.md
+            sha256: eb950f9fc4647b82b3a21e1f42d864fb04f3227df81341bedaed8dd1f3e568ce
+          - path: .opencode/skills/fix-bug/output.schema.json
+            source: fix/opencode/files/_opencode/skills/fix-bug/output.schema.json
+            sha256: cbb364c21ec7e0ea54bc7ffad177e0b89e9336a27c8f90e69a392bc034970b16
+          - path: .opencode/skills/fix-bug/scripts/check-fix.mjs
+            source: fix/opencode/files/_opencode/skills/fix-bug/scripts/check-fix.mjs
+            sha256: a40b8fba8325a5554aee09efd38fe93cc9087ecafd12f8144f915bc8724be0e2
+          - path: .opencode/skills/fix-bug/scripts/check-schema.mjs
+            source: fix/opencode/files/_opencode/skills/fix-bug/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .opencode/skills/fix-bug/scripts/repo-files.mjs
+            source: fix/opencode/files/_opencode/skills/fix-bug/scripts/repo-files.mjs
+            sha256: f783eb5bb281f1ebe2779e0fce72d23837f3774a7d9ab05caa4715af7fa8788f
+          - path: opencode.json
+            source: fix/opencode/files/opencode.json
+            sha256: 58ab872bdc6786dbd99e0ffb410e0f0a6025fbd6b8f4088793231c0b13b6049c
+            merge: true
+        optional:
+          - id: playwright
+            files:
+              - path: opencode.json
+                source: fix/opencode/optional/playwright/opencode.json
+                sha256: 6876acd8b8d707fd37fb729f3c50d2c1880c25785a473301652eea3d2b0490d2
+                merge: true
+        notes: []
+    mcps:
+      - id: playwright
+        description: A browser that the agent can use to try a page. It opens any address that the agent names
+        variables: []
   - id: review
     step: Review
     description: Review a change against its requirement, with evidence for each problem
@@ -539,10 +686,10 @@ bundles:
             sha256: 3e205f89bdc54165dc494cab7eeaea5550fffe23d5a89de72f045c9f0105aca5
           - path: .claude/skills/review-changes/SKILL.md
             source: review/claude-code/files/_claude/skills/review-changes/SKILL.md
-            sha256: 975e264163b16c54c08874fbc1f21d5af28bb96c86f15c591a42ce196050451f
+            sha256: cd42afd09cbf2b3541b30d6cd483de266448882c91803c918a27e1990ba96cd0
           - path: .claude/skills/review-changes/assets/review-questions.yml
             source: review/claude-code/files/_claude/skills/review-changes/assets/review-questions.yml
-            sha256: b5edf64c7918bc2450356533dba5188eabebaca6b26c233afbe6cb6f8fdbbfa1
+            sha256: d37be9365d15672a2d2e5929b0c05e3c580e83dd95a41efb4d68c430475e0a22
           - path: .claude/skills/review-changes/output.schema.json
             source: review/claude-code/files/_claude/skills/review-changes/output.schema.json
             sha256: 447331bba90b8bf9d900d9009b7dc831e54026111c6f02a28bdc64b123ab87dc
@@ -588,10 +735,10 @@ bundles:
             sha256: 909194362079611db7c94088240facb012acb9c0f74fb4875d383e369a3af0f7
           - path: .github/skills/review-changes/SKILL.md
             source: review/copilot/files/_github/skills/review-changes/SKILL.md
-            sha256: 975e264163b16c54c08874fbc1f21d5af28bb96c86f15c591a42ce196050451f
+            sha256: cd42afd09cbf2b3541b30d6cd483de266448882c91803c918a27e1990ba96cd0
           - path: .github/skills/review-changes/assets/review-questions.yml
             source: review/copilot/files/_github/skills/review-changes/assets/review-questions.yml
-            sha256: b5edf64c7918bc2450356533dba5188eabebaca6b26c233afbe6cb6f8fdbbfa1
+            sha256: d37be9365d15672a2d2e5929b0c05e3c580e83dd95a41efb4d68c430475e0a22
           - path: .github/skills/review-changes/output.schema.json
             source: review/copilot/files/_github/skills/review-changes/output.schema.json
             sha256: 447331bba90b8bf9d900d9009b7dc831e54026111c6f02a28bdc64b123ab87dc
@@ -634,10 +781,10 @@ bundles:
             sha256: ccd46d6b7bef2262db654506b612855dc60d1ed62f1d13aff919f33989702502
           - path: .github/skills/review-changes/SKILL.md
             source: review/copilot-cli/files/_github/skills/review-changes/SKILL.md
-            sha256: 975e264163b16c54c08874fbc1f21d5af28bb96c86f15c591a42ce196050451f
+            sha256: cd42afd09cbf2b3541b30d6cd483de266448882c91803c918a27e1990ba96cd0
           - path: .github/skills/review-changes/assets/review-questions.yml
             source: review/copilot-cli/files/_github/skills/review-changes/assets/review-questions.yml
-            sha256: b5edf64c7918bc2450356533dba5188eabebaca6b26c233afbe6cb6f8fdbbfa1
+            sha256: d37be9365d15672a2d2e5929b0c05e3c580e83dd95a41efb4d68c430475e0a22
           - path: .github/skills/review-changes/output.schema.json
             source: review/copilot-cli/files/_github/skills/review-changes/output.schema.json
             sha256: 447331bba90b8bf9d900d9009b7dc831e54026111c6f02a28bdc64b123ab87dc
@@ -684,10 +831,10 @@ bundles:
             sha256: 29557fc89df20f429136dfb2ded29b4e59d43d85db00c494bd1ddc60960e050b
           - path: .opencode/skills/review-changes/SKILL.md
             source: review/opencode/files/_opencode/skills/review-changes/SKILL.md
-            sha256: 975e264163b16c54c08874fbc1f21d5af28bb96c86f15c591a42ce196050451f
+            sha256: cd42afd09cbf2b3541b30d6cd483de266448882c91803c918a27e1990ba96cd0
           - path: .opencode/skills/review-changes/assets/review-questions.yml
             source: review/opencode/files/_opencode/skills/review-changes/assets/review-questions.yml
-            sha256: b5edf64c7918bc2450356533dba5188eabebaca6b26c233afbe6cb6f8fdbbfa1
+            sha256: d37be9365d15672a2d2e5929b0c05e3c580e83dd95a41efb4d68c430475e0a22
           - path: .opencode/skills/review-changes/output.schema.json
             source: review/opencode/files/_opencode/skills/review-changes/output.schema.json
             sha256: 447331bba90b8bf9d900d9009b7dc831e54026111c6f02a28bdc64b123ab87dc
@@ -744,7 +891,7 @@ bundles:
             sha256: 3999ea57fab0d53cbe0f37c347e2447618e294b6df26a2c818531c2a9d6fe64f
           - path: .claude/skills/prepare-release/SKILL.md
             source: release/claude-code/files/_claude/skills/prepare-release/SKILL.md
-            sha256: 8f14643ff9f0905703d7cb9ad02058bfdfb6f504a81773824f884170fd0b4815
+            sha256: a68dccc18d140399d88da0243d0ec1e6592bdef824bda686e8b33c53422fde0f
           - path: .claude/skills/prepare-release/output.schema.json
             source: release/claude-code/files/_claude/skills/prepare-release/output.schema.json
             sha256: f6beab130aed1d5ad0e3c4279e271b50281c270decbe7cbdca193d88c987e116
@@ -778,7 +925,7 @@ bundles:
             sha256: 81eb8cb05d00a3221df360cafdd58f9bdc451cd9044b92ad19b72dc44634944f
           - path: .github/skills/prepare-release/SKILL.md
             source: release/copilot/files/_github/skills/prepare-release/SKILL.md
-            sha256: 8f14643ff9f0905703d7cb9ad02058bfdfb6f504a81773824f884170fd0b4815
+            sha256: a68dccc18d140399d88da0243d0ec1e6592bdef824bda686e8b33c53422fde0f
           - path: .github/skills/prepare-release/output.schema.json
             source: release/copilot/files/_github/skills/prepare-release/output.schema.json
             sha256: f6beab130aed1d5ad0e3c4279e271b50281c270decbe7cbdca193d88c987e116
@@ -809,7 +956,7 @@ bundles:
             sha256: ea967ffd7df92dff7020f4d41e65e1834d527b034d65b268d01f5be7e7522b65
           - path: .github/skills/prepare-release/SKILL.md
             source: release/copilot-cli/files/_github/skills/prepare-release/SKILL.md
-            sha256: 8f14643ff9f0905703d7cb9ad02058bfdfb6f504a81773824f884170fd0b4815
+            sha256: a68dccc18d140399d88da0243d0ec1e6592bdef824bda686e8b33c53422fde0f
           - path: .github/skills/prepare-release/output.schema.json
             source: release/copilot-cli/files/_github/skills/prepare-release/output.schema.json
             sha256: f6beab130aed1d5ad0e3c4279e271b50281c270decbe7cbdca193d88c987e116
@@ -844,7 +991,7 @@ bundles:
             sha256: 73720baf82bc62a13f0caacc00a73799be35244868b4ce7ddae312a712277ab5
           - path: .opencode/skills/prepare-release/SKILL.md
             source: release/opencode/files/_opencode/skills/prepare-release/SKILL.md
-            sha256: 8f14643ff9f0905703d7cb9ad02058bfdfb6f504a81773824f884170fd0b4815
+            sha256: a68dccc18d140399d88da0243d0ec1e6592bdef824bda686e8b33c53422fde0f
           - path: .opencode/skills/prepare-release/output.schema.json
             source: release/opencode/files/_opencode/skills/prepare-release/output.schema.json
             sha256: f6beab130aed1d5ad0e3c4279e271b50281c270decbe7cbdca193d88c987e116
@@ -889,7 +1036,7 @@ bundles:
             sha256: d36cb26091c2b58228044bb97872eb5a28c0c19bfc6e362f0ef9618a7c97b827
           - path: .claude/skills/close-sprint/SKILL.md
             source: retro/claude-code/files/_claude/skills/close-sprint/SKILL.md
-            sha256: c25fc0a12856931a53fa8dc4dda8c02bae14a2220051239bb6d767020da7a365
+            sha256: 193b09e9adbede5c694fcbe762cd8d64997e0baf75e14fba9d7545142a0d7f33
           - path: .claude/skills/close-sprint/output.schema.json
             source: retro/claude-code/files/_claude/skills/close-sprint/output.schema.json
             sha256: 3c3dfe5a404e580ad97604afc44d63720c3597dca83e5588c658bfb9d4e717bb
@@ -911,7 +1058,7 @@ bundles:
             sha256: a2dbfa844e5b4605fda85ca4e3a1078e9df195b6d80003a1dd758548a626b930
           - path: .github/skills/close-sprint/SKILL.md
             source: retro/copilot/files/_github/skills/close-sprint/SKILL.md
-            sha256: c25fc0a12856931a53fa8dc4dda8c02bae14a2220051239bb6d767020da7a365
+            sha256: 193b09e9adbede5c694fcbe762cd8d64997e0baf75e14fba9d7545142a0d7f33
           - path: .github/skills/close-sprint/output.schema.json
             source: retro/copilot/files/_github/skills/close-sprint/output.schema.json
             sha256: 3c3dfe5a404e580ad97604afc44d63720c3597dca83e5588c658bfb9d4e717bb
@@ -930,7 +1077,7 @@ bundles:
         files:
           - path: .github/skills/close-sprint/SKILL.md
             source: retro/copilot-cli/files/_github/skills/close-sprint/SKILL.md
-            sha256: c25fc0a12856931a53fa8dc4dda8c02bae14a2220051239bb6d767020da7a365
+            sha256: 193b09e9adbede5c694fcbe762cd8d64997e0baf75e14fba9d7545142a0d7f33
           - path: .github/skills/close-sprint/output.schema.json
             source: retro/copilot-cli/files/_github/skills/close-sprint/output.schema.json
             sha256: 3c3dfe5a404e580ad97604afc44d63720c3597dca83e5588c658bfb9d4e717bb
@@ -953,7 +1100,7 @@ bundles:
             sha256: 004da40c390d61056b1a48b9993e40b665fe79cfe80611fdd51e666e94715f08
           - path: .opencode/skills/close-sprint/SKILL.md
             source: retro/opencode/files/_opencode/skills/close-sprint/SKILL.md
-            sha256: c25fc0a12856931a53fa8dc4dda8c02bae14a2220051239bb6d767020da7a365
+            sha256: 193b09e9adbede5c694fcbe762cd8d64997e0baf75e14fba9d7545142a0d7f33
           - path: .opencode/skills/close-sprint/output.schema.json
             source: retro/opencode/files/_opencode/skills/close-sprint/output.schema.json
             sha256: 3c3dfe5a404e580ad97604afc44d63720c3597dca83e5588c658bfb9d4e717bb
@@ -1011,6 +1158,71 @@ bundles:
         optional: []
         notes: []
     mcps: []
+  - id: react
+    step: React
+    description: Standards for state, effects, lists, accessibility and tests of components
+    conflicts: []
+    environments:
+      claude-code:
+        files:
+          - path: .claude/rules/react.md
+            source: react/claude-code/files/_claude/rules/react.md
+            sha256: 39352a43b7d9a74231f1cf5c219bc9fa024c5655cad03486774bf2e3162d4d6a
+        optional:
+          - id: context7
+            files:
+              - path: .mcp.json
+                source: react/claude-code/optional/context7/_mcp.json
+                sha256: fce4dbd6f3476e6ba72f643e541aa12c70b4a13f129021b9cbcca3fd3bece200
+                merge: true
+        notes: []
+      copilot:
+        files:
+          - path: .github/instructions/react.instructions.md
+            source: react/copilot/files/_github/instructions/react.instructions.md
+            sha256: 42fd7e4fdd1aa68370abdc24157c4c47136fbb508a0c3b7a2b4877e36dd19a47
+        optional:
+          - id: context7
+            files:
+              - path: .vscode/mcp.json
+                source: react/copilot/optional/context7/_vscode/mcp.json
+                sha256: f626718fae909e9ce74a62f67ae130dc3ad6e39fe3caeb698bd0e29cbdd4a506
+                merge: true
+        notes: []
+      copilot-cli:
+        files:
+          - path: .github/instructions/react.instructions.md
+            source: react/copilot-cli/files/_github/instructions/react.instructions.md
+            sha256: 42fd7e4fdd1aa68370abdc24157c4c47136fbb508a0c3b7a2b4877e36dd19a47
+        optional:
+          - id: context7
+            files:
+              - path: .github/mcp.json
+                source: react/copilot-cli/optional/context7/_github/mcp.json
+                sha256: 135101b6f692af206b810ca9becc44f9d4bdd71e4d92e5dc8a471215faa4e7fa
+                merge: true
+        notes: []
+      opencode:
+        files:
+          - path: .opencode/rules/react.md
+            source: react/opencode/files/_opencode/rules/react.md
+            sha256: 288bcb1909af8d4f465c9ea4216d187c0ea512eb5744adc9b2d662cb40e9d61c
+          - path: opencode.json
+            source: react/opencode/files/opencode.json
+            sha256: 1f5140c6958005cc75afb65631748fda8ab92e3b46b2fef63523ebb68af71d93
+            merge: true
+        optional:
+          - id: context7
+            files:
+              - path: opencode.json
+                source: react/opencode/optional/context7/opencode.json
+                sha256: 2c54fe2fed57b957324a794381eae7cd0f910e155bb2e4cad857a311f659d625
+                merge: true
+        notes: []
+    mcps:
+      - id: context7
+        description: Current documentation of libraries. It receives your questions, so do not put private code in them
+        variables: []
   - id: nextjs
     step: Next.js
     description: Standards for server and client components, access, caching and accessibility
