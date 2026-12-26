@@ -71,3 +71,7 @@ Needs Node 24 and pnpm. Run `pnpm install` once.
 3. When you changed what a skill says, run `pnpm try`, or `pnpm try review-bugs` for one task. It starts Claude Code on your computer with each task of `trials/` in a new repo, and costs about $0.20 for each. `--bare` does the same without the harness, so you see if the skill helps at all.
 4. Try it in another repo before you push: `forge harness update --from ../forge-harness`.
 5. Commit the definition and `built/` together.
+
+## License
+
+[Apache-2.0](LICENSE), the same as Forge. It counts for the whole catalog, also for the files that Forge copies into your repo.
