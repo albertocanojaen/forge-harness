@@ -1,0 +1,20 @@
+kind: trial
+id: retro-closed
+description: Sees that a goal is not reached although all issues are closed, and learns from what came twice
+bundle: retro
+prompt: >-
+  /retro Sprint 2. Its goal: a person can pay for a cart with a card. Its issues #21, #22 and #23 are
+  all closed, with the merged pull requests #31, #32 and #33. #21 shows the form, #22 checks the
+  number of the card, #23 sends the mail. I tried it on staging today: I press Pay and nothing
+  happens, because no story was about the payment itself. The runs of #21 and #23 both stopped once,
+  because the agent wanted to install a package and may not. The button was blue and not green once.
+files:
+  AGENTS.md: |
+    # Instructions
+    A shop with an API and a page. Tests run with `npm test`.
+is: { reached: false }
+finds:
+  - package
+  - '"where": ?"(instructions|restriction)"|AGENTS\.md'
+  - payment|pay
+avoids: ['"done": ?\[\s*\]']

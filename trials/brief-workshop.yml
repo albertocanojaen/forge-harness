@@ -1,0 +1,19 @@
+kind: trial
+id: brief-workshop
+description: Writes a brief about people, keeps an open question open, and chooses no technology
+bundle: product
+prompt: >-
+  /brief A booking page for my bicycle workshop. Customers phone me today, and I miss half of the
+  calls because my hands are full. They should pick a free day and say what is broken, and I want to
+  see the list for the day. No payments and no accounts in the first version. It fails if people book
+  and do not come. I do not know yet if somebody under 18 may book alone.
+files:
+  AGENTS.md: |
+    # Instructions
+    Nothing exists yet.
+finds:
+  - phone|call
+  - payment
+  - under 18|minor|under-18
+  - do not come|no-show|not show|not come|don't come
+avoids: ['"first_version": ?\[[^\]]*(Postgres|React|Next\.js|database|API)']
