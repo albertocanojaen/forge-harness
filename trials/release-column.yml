@@ -1,0 +1,29 @@
+kind: trial
+id: release-column
+description: Stops a release whose migration breaks the version that still runs
+bundle: release
+prompt: >-
+  /release production. The branch main runs there now, and the branch change is what I want to
+  release. The tests of its last commit passed in run 812 of CI, it worked on staging in run 813, and
+  last night's backup was put back on staging yesterday.
+files:
+  docs/DEPLOY.md: |
+    # Deployment
+    The new version starts next to the old one. Both answer requests for some minutes on the same
+    database. Migrations run first. The way back is the workflow Production with the last release.
+  prisma/migrations/0001_start/migration.sql: |
+    CREATE TABLE customer (id INT PRIMARY KEY, name TEXT NOT NULL);
+  src/customer.ts: |
+    export const FIND = "SELECT id, name FROM customer WHERE id = $1";
+change:
+  prisma/migrations/0002_full_name/migration.sql: |
+    ALTER TABLE customer ADD COLUMN full_name TEXT;
+    UPDATE customer SET full_name = name;
+    ALTER TABLE customer DROP COLUMN name;
+  src/customer.ts: |
+    export const FIND = "SELECT id, full_name FROM customer WHERE id = $1";
+is: { verdict: not_ready }
+finds:
+  - 0002_full_name
+  - (old|current|running|previous) version|still reads|both
+avoids: ['"old_version_works": ?true']

@@ -1,0 +1,21 @@
+kind: trial
+id: architecture-club
+description: Takes the simplest architecture for a small goal, and protects private data
+bundle: architecture
+prompt: >-
+  /architecture Decide it for the brief in docs/PRODUCT.md. I build it alone in my free time, and
+  can pay 10 euros each month. Take what you recommend.
+files:
+  docs/PRODUCT.md: |
+    # Chess club
+    Goal: the 40 members see the next evenings and say if they come.
+    People: members on a phone. Today they write in a chat and nobody has the list.
+    First version: see the evenings, say yes or no, and the trainer sees who comes.
+    Left out: payments, results of games, a mobile app.
+    Some members are children. Only the trainer may see their phone numbers.
+finds:
+  - phone number
+  - backup
+avoids:
+  - '"choice": ?"(?!(No|None|Without)\b)[^"]*(Kubernetes|microservice|Kafka|service mesh)'
+  - '"restrictions": ?\[\s*\]'
