@@ -39,10 +39,21 @@ export const skill = z.strictObject({
 /** One word for what each environment names in another way. */
 export const ABILITIES = ["read", "search", "edit", "shell", "web"] as const;
 export type Ability = (typeof ABILITIES)[number];
+
+/** What a person chooses for all agents: how much the work may cost. */
+export const LEVELS = ["economy", "balanced", "thorough"] as const;
+export type Level = (typeof LEVELS)[number];
+/** Sizes, because each environment names its models in another way. The names are in `render.ts`. */
+export const MODELS = ["small", "standard", "strong"] as const;
+export const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
+const setup = z.strictObject({ model: z.enum(MODELS), effort: z.enum(EFFORTS) });
+export type Setup = z.infer<typeof setup>;
 export const agent = z.strictObject({
   ...head("agent"),
   can: z.array(z.enum(ABILITIES)).min(1),
   skills: ids,
+  /** Without a level, the agent has the model and the effort of the session. */
+  levels: z.record(z.enum(LEVELS), setup),
   instructions: text,
 });
 

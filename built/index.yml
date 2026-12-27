@@ -1,5 +1,5 @@
 format: 1
-version: 0.5.0
+version: 0.6.0
 bundles:
   - id: product
     step: Product
@@ -370,6 +370,19 @@ bundles:
                 source: build/claude-code/optional/playwright/_mcp.json
                 sha256: 25b59e572a0bb29b9d376ef4855bade6f7dc2ca8c86dc1f134ff45dedea79558
                 merge: true
+        levels:
+          economy:
+            - path: .claude/agents/builder.md
+              source: build/claude-code/levels/economy/_claude/agents/builder.md
+              sha256: 86067c13e9482a9e6632a117d4037074080548b5adc1021745e51df81729897d
+          balanced:
+            - path: .claude/agents/builder.md
+              source: build/claude-code/levels/balanced/_claude/agents/builder.md
+              sha256: 20e3c98f4e9c3e14dfc25fe17af5c6fb45de1ad252700453cdfb0fd1b8f6b0fa
+          thorough:
+            - path: .claude/agents/builder.md
+              source: build/claude-code/levels/thorough/_claude/agents/builder.md
+              sha256: 994482ed1626b4d03c4e43c56573f3fa979919006e5207bf59b0821b98088175
         notes: []
       copilot:
         files:
@@ -416,6 +429,19 @@ bundles:
                 source: build/copilot/optional/playwright/_vscode/mcp.json
                 sha256: da629a683ea7a4a9178af16d8e019f03726a7b6702ea07ea7019889f26073011
                 merge: true
+        levels:
+          economy:
+            - path: .github/agents/builder.agent.md
+              source: build/copilot/levels/economy/_github/agents/builder.agent.md
+              sha256: a406b2b3d42a0652baf482b9438caa08c6b0be6baaad280e439282ad554617c0
+          balanced:
+            - path: .github/agents/builder.agent.md
+              source: build/copilot/levels/balanced/_github/agents/builder.agent.md
+              sha256: 4b8cf993d94829e425043840d24c47c1f33a4631a79aa4d58a2a416eaaceaa50
+          thorough:
+            - path: .github/agents/builder.agent.md
+              source: build/copilot/levels/thorough/_github/agents/builder.agent.md
+              sha256: 1303d2bd9c1680ebff69322dc267ea10188e7bf6f15dcf87273e0d7034a68bfa
         notes: []
       copilot-cli:
         files:
@@ -459,6 +485,19 @@ bundles:
                 source: build/copilot-cli/optional/playwright/_github/mcp.json
                 sha256: 6e95bdbf60cf51a68915d4f81ee1b16f3c6a67c32eba5d8e5d17c653b40ae235
                 merge: true
+        levels:
+          economy:
+            - path: .github/agents/builder.agent.md
+              source: build/copilot-cli/levels/economy/_github/agents/builder.agent.md
+              sha256: a406b2b3d42a0652baf482b9438caa08c6b0be6baaad280e439282ad554617c0
+          balanced:
+            - path: .github/agents/builder.agent.md
+              source: build/copilot-cli/levels/balanced/_github/agents/builder.agent.md
+              sha256: 4b8cf993d94829e425043840d24c47c1f33a4631a79aa4d58a2a416eaaceaa50
+          thorough:
+            - path: .github/agents/builder.agent.md
+              source: build/copilot-cli/levels/thorough/_github/agents/builder.agent.md
+              sha256: 1303d2bd9c1680ebff69322dc267ea10188e7bf6f15dcf87273e0d7034a68bfa
         notes:
           - It has no prompt files. Ask for a skill by its name instead.
       opencode:
@@ -510,7 +549,21 @@ bundles:
                 source: build/opencode/optional/playwright/opencode.json
                 sha256: 6876acd8b8d707fd37fb729f3c50d2c1880c25785a473301652eea3d2b0490d2
                 merge: true
-        notes: []
+        levels:
+          economy:
+            - path: .opencode/agents/builder.md
+              source: build/opencode/levels/economy/_opencode/agents/builder.md
+              sha256: d921cc2f5e7c04a60ae4d0c658e4636b3fca58d4d2a230c891f3118307079c50
+          balanced:
+            - path: .opencode/agents/builder.md
+              source: build/opencode/levels/balanced/_opencode/agents/builder.md
+              sha256: b1d009c89c3a52b467bf062a4035e5b24a658c857f68f0e249d6553058518d55
+          thorough:
+            - path: .opencode/agents/builder.md
+              source: build/opencode/levels/thorough/_opencode/agents/builder.md
+              sha256: 2a56329dd9d5eaf72edaac53b63259b20ed832c59868f37273401812758be237
+        notes:
+          - With a cost level, its agents use models of Anthropic, so OpenCode needs that provider. Without a level they use the model of your session.
     mcps:
       - id: context7
         description: Current documentation of libraries. It receives your questions, so do not put private code in them
@@ -718,6 +771,19 @@ bundles:
                 source: review/claude-code/optional/github/_mcp.json
                 sha256: 304265add8ab19dd63e2bb2e7544593f19917069e3d8603f1104a1d6db58c65c
                 merge: true
+        levels:
+          economy:
+            - path: .claude/agents/reviewer.md
+              source: review/claude-code/levels/economy/_claude/agents/reviewer.md
+              sha256: ffd19fc113b8a5fbad5f651ef23cb88ffd6cebe290da08b99560fcc5571e74c3
+          balanced:
+            - path: .claude/agents/reviewer.md
+              source: review/claude-code/levels/balanced/_claude/agents/reviewer.md
+              sha256: d64c27e8eb877ce1212426f6d8fdc461bac0e0122c6b8f32b1f761c7e485c202
+          thorough:
+            - path: .claude/agents/reviewer.md
+              source: review/claude-code/levels/thorough/_claude/agents/reviewer.md
+              sha256: 9ecff0f4b3bf4d31b437356975d19c62641f97641033df924bcd0bbc636b7578
         notes: []
       copilot:
         files:
@@ -767,6 +833,19 @@ bundles:
                 source: review/copilot/optional/github/_vscode/mcp.json
                 sha256: 173e7d6f5a0a1751d8705c4f96d770b775b0295eaeb9646d6a74946d154c0c5f
                 merge: true
+        levels:
+          economy:
+            - path: .github/agents/reviewer.agent.md
+              source: review/copilot/levels/economy/_github/agents/reviewer.agent.md
+              sha256: 2cbe7eebb88276fb898f13b7de5c0e692d3f0fafc39edb5e07de00318724eb00
+          balanced:
+            - path: .github/agents/reviewer.agent.md
+              source: review/copilot/levels/balanced/_github/agents/reviewer.agent.md
+              sha256: 6e6ff56aa8515e98052618be6d435a2079ee75e406808fd6061d970878d7a204
+          thorough:
+            - path: .github/agents/reviewer.agent.md
+              source: review/copilot/levels/thorough/_github/agents/reviewer.agent.md
+              sha256: 6a2f13a7be2e9b321f3f1c2d803e88699819f699f17a930e1a74f25d254c8430
         notes: []
       copilot-cli:
         files:
@@ -813,6 +892,19 @@ bundles:
                 source: review/copilot-cli/optional/github/_github/mcp.json
                 sha256: fb21ae67b9a28bed895ed372a5f4eaaf6c227c65f3124355143fdc65c7cd66b2
                 merge: true
+        levels:
+          economy:
+            - path: .github/agents/reviewer.agent.md
+              source: review/copilot-cli/levels/economy/_github/agents/reviewer.agent.md
+              sha256: 2cbe7eebb88276fb898f13b7de5c0e692d3f0fafc39edb5e07de00318724eb00
+          balanced:
+            - path: .github/agents/reviewer.agent.md
+              source: review/copilot-cli/levels/balanced/_github/agents/reviewer.agent.md
+              sha256: 6e6ff56aa8515e98052618be6d435a2079ee75e406808fd6061d970878d7a204
+          thorough:
+            - path: .github/agents/reviewer.agent.md
+              source: review/copilot-cli/levels/thorough/_github/agents/reviewer.agent.md
+              sha256: 6a2f13a7be2e9b321f3f1c2d803e88699819f699f17a930e1a74f25d254c8430
         notes:
           - It has no prompt files. Ask for a skill by its name instead.
       opencode:
@@ -867,7 +959,21 @@ bundles:
                 source: review/opencode/optional/github/opencode.json
                 sha256: 28c361d2ac7141cfd1f7c4e99cd406784b9c8eb0c7eb1b0bbe7c91e469bd506d
                 merge: true
-        notes: []
+        levels:
+          economy:
+            - path: .opencode/agents/reviewer.md
+              source: review/opencode/levels/economy/_opencode/agents/reviewer.md
+              sha256: ad1c82c7dd4b890f471c9724928a83c2005309b9f248ea7c6ad4dcacfa371c71
+          balanced:
+            - path: .opencode/agents/reviewer.md
+              source: review/opencode/levels/balanced/_opencode/agents/reviewer.md
+              sha256: d56334f795b0d6c97d67b519bd0d2eda1c628f6483be0f7d15e34df716f1c094
+          thorough:
+            - path: .opencode/agents/reviewer.md
+              source: review/opencode/levels/thorough/_opencode/agents/reviewer.md
+              sha256: 5a4b7b9bf3ae8314c03a3db8262c3b72e1d9f1a8ef53883a629152be7bc41fff
+        notes:
+          - With a cost level, its agents use models of Anthropic, so OpenCode needs that provider. Without a level they use the model of your session.
     mcps:
       - id: context7
         description: Current documentation of libraries. It receives your questions, so do not put private code in them

@@ -6,6 +6,10 @@ description: >-
 # read, search, edit, shell or web
 can: [read, search, shell]
 skills: [review-changes]
+levels:
+  economy: { model: small, effort: medium }
+  balanced: { model: standard, effort: medium }
+  thorough: { model: strong, effort: high }
 instructions: |
   You review a change that you did not write. Your work is to find what would hurt after the merge, not to be polite and not to find something at any price.
 

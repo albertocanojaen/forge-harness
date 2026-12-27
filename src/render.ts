@@ -1,10 +1,20 @@
 import { stringify } from "yaml";
 import { type Catalog, type File, fill } from "./load.ts";
-import type { Ability, Bundle, Environment, Mcp, Of } from "./schema.ts";
+import {
+  type Ability,
+  type Bundle,
+  type Environment,
+  LEVELS,
+  type Level,
+  type Mcp,
+  type Of,
+  type Setup,
+} from "./schema.ts";
 
 /** A resource with its text ready, so that a target only decides where it goes and with which fields. */
 type Ready<T> = T & { body: string };
-type Agent = Ready<Of<"agents">>;
+/** With `setup` for a level, and without it for the model and the effort of the session. */
+type Agent = Ready<Of<"agents">> & { setup?: Setup };
 type Rule = Ready<Of<"rules">>;
 type Prompt = Ready<Of<"prompts">>;
 
@@ -14,6 +24,8 @@ export type Rendered = {
   files: Output[];
   /** The files of each optional MCP server. */
   optional: Record<string, Output[]>;
+  /** The files that a level has instead of those with the same path in `files`. */
+  levels: Partial<Record<Level, File[]>>;
   /** What this environment cannot do, for a person. */
   notes: string[];
 };
@@ -21,6 +33,26 @@ export type Rendered = {
 const markdown = (fields: object, body: string) =>
   `---\n${stringify(fields, { lineWidth: 0 })}---\n\n${body}`;
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
+
+/** The only place with names of models. */
+const MODELS: Record<Setup["model"], { claude: string; copilot: string[]; opencode: string }> = {
+  // Claude Code takes the newest one of the name. Copilot takes the first one that a person can use.
+  small: {
+    claude: "haiku",
+    copilot: ["claude-haiku-5.5", "claude-haiku-4.5"],
+    opencode: "anthropic/claude-haiku-5-5",
+  },
+  standard: {
+    claude: "sonnet",
+    copilot: ["claude-sonnet-5.6", "claude-sonnet-5.5"],
+    opencode: "anthropic/claude-sonnet-5-6",
+  },
+  strong: {
+    claude: "opus",
+    copilot: ["claude-opus-5.6", "claude-opus-5.5"],
+    opencode: "anthropic/claude-opus-5-6",
+  },
+};
 
 const CLAUDE: Record<Ability, string[]> = {
   read: ["Read"],
@@ -51,14 +83,24 @@ type Target = {
   skills: string;
   agent: (agent: Agent) => File;
   rule: (rule: Rule) => Output[];
+  /** What a person must know before they choose a level. */
+  levelNote?: string;
   /** Without it, the environment has no prompts. */
   prompt?: (prompt: Prompt) => File;
   mcp: (mcp: Mcp) => Output;
 };
 
-const copilotAgent = ({ id, description, can, body }: Agent): File => ({
+const copilotAgent = ({ id, description, can, setup, body }: Agent): File => ({
   path: `.github/agents/${id}.agent.md`,
-  content: markdown({ name: id, description, tools: can.map((one) => COPILOT[one]) }, body),
+  content: markdown(
+    {
+      name: id,
+      description,
+      ...(setup && { model: MODELS[setup.model].copilot, "reasoning-effort": setup.effort }),
+      tools: can.map((one) => COPILOT[one]),
+    },
+    body,
+  ),
 });
 const copilotRule = ({ id, description, applies_to = ["**"], body }: Rule): Output[] => [
   {
@@ -80,12 +122,13 @@ const server = (one: Mcp, variable: (name: string) => string, local: object) => 
 const TARGETS: Record<Environment, Target> = {
   "claude-code": {
     skills: ".claude/skills",
-    agent: ({ id, description, can, skills, body }) => ({
+    agent: ({ id, description, can, skills, setup, body }) => ({
       path: `.claude/agents/${id}.md`,
       content: markdown(
         {
           name: id,
           description,
+          ...(setup && { model: MODELS[setup.model].claude, effort: setup.effort }),
           tools: can.flatMap((one) => CLAUDE[one]).join(", "),
           ...(skills.length > 0 && { skills }),
         },
@@ -147,12 +190,15 @@ const TARGETS: Record<Environment, Target> = {
   },
   opencode: {
     skills: ".opencode/skills",
-    agent: ({ id, description, can, body }) => ({
+    levelNote:
+      "With a cost level, its agents use models of Anthropic, so OpenCode needs that provider. Without a level they use the model of your session.",
+    agent: ({ id, description, can, setup, body }) => ({
       path: `.opencode/agents/${id}.md`,
       content: markdown(
         {
           description,
           mode: "subagent",
+          ...(setup && { model: `${MODELS[setup.model].opencode}#${setup.effort}` }),
           // The last rule that fits wins.
           permissions: [
             { action: "*", resource: "*", effect: "deny" },
@@ -281,6 +327,9 @@ export function render(catalog: Catalog, one: Bundle, environment: Environment):
     names.flatMap((name) => from.get(name) ?? []);
   const ready = (text: string) =>
     `${fill(text, ({ name }) => catalog.snippets.get(name)?.text.trim() ?? "").trim()}\n`;
+  const agents = get(catalog.agents, one.agents).map((agent) => ({
+    ...{ ...agent, body: ready(agent.instructions) },
+  }));
   return {
     files: together([
       ...get(catalog.skills, one.skills).flatMap((skill) =>
@@ -289,9 +338,7 @@ export function render(catalog: Catalog, one: Bundle, environment: Environment):
           content,
         })),
       ),
-      ...get(catalog.agents, one.agents).map((agent) =>
-        target.agent({ ...agent, body: ready(agent.instructions) }),
-      ),
+      ...agents.map((agent) => target.agent(agent)),
       ...get(catalog.rules, one.rules).flatMap((rule) =>
         target.rule({ ...rule, body: ready(`# ${rule.title}\n\n${bullets(rule.rules)}`) }),
       ),
@@ -305,9 +352,20 @@ export function render(catalog: Catalog, one: Bundle, environment: Environment):
     optional: Object.fromEntries(
       get(catalog.mcps, one.optional.mcps).map((mcp) => [mcp.id, [target.mcp(mcp)]]),
     ),
-    notes:
-      !prompt && one.prompts.length > 0
+    levels:
+      agents.length === 0
+        ? {}
+        : Object.fromEntries(
+            LEVELS.map((level) => [
+              level,
+              agents.map((agent) => target.agent({ ...agent, setup: agent.levels[level] })),
+            ]),
+          ),
+    notes: [
+      ...(!prompt && one.prompts.length > 0
         ? ["It has no prompt files. Ask for a skill by its name instead."]
-        : [],
+        : []),
+      ...(target.levelNote && agents.length > 0 ? [target.levelNote] : []),
+    ],
   };
 }

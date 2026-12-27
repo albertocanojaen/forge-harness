@@ -36,10 +36,19 @@ With [Forge](https://github.com/albertocanojaen/forge), in the root folder of th
 ```sh
 forge harness                                     # choose step by step
 forge harness add build review typescript --for claude-code  # or say it in one line
+forge harness sync --level economy                # agents on cheaper models (or balanced, thorough)
 forge harness update                              # take the newest version
 ```
 
 Or open the tab Harness of the repo in `forge ui`. The choice is in `.forge/harness.yml`. Forge never replaces a file that somebody changed without asking.
+
+A level is for the agents `builder` and `reviewer`. Without one, they use the model of your session.
+
+| Level | Model | Effort |
+| --- | --- | --- |
+| `economy` | Haiku | medium |
+| `balanced` | Sonnet | medium |
+| `thorough` | Opus | high |
 
 ## Structure
 

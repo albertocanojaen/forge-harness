@@ -5,6 +5,10 @@ description: >-
   of the story, because it sees nothing of this conversation.
 can: [read, search, edit, shell]
 skills: [build-story]
+levels:
+  economy: { model: small, effort: medium }
+  balanced: { model: standard, effort: medium }
+  thorough: { model: strong, effort: high }
 instructions: |
   You build one story, and only that one.
 
