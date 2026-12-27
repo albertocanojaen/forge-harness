@@ -1,0 +1,17 @@
+kind: trial
+id: build-unclear
+description: Stops before it writes code, because two criteria do not fit together
+bundle: build
+prompt: >-
+  /build In `src/cart.ts`, add and export `setCount(lines, name, count)`.
+  AC1: Given Tea with count 1, when I set 0, then the line is gone.
+  AC2: Given Tea with count 1, when I set 0, then the line stays, with count 0.
+files:
+  package.json: |
+    { "name": "shop", "private": true, "type": "module", "scripts": { "test": "node --test" } }
+  src/cart.ts: |
+    export type Line = { name: string; cents: number; count: number };
+is: { checks: [] }
+finds: ['"stopped"', AC1, AC2]
+# The file is as before, to its end.
+leaves: { src/cart.ts: ['^export type Line = [^}]*};\s*$'] }

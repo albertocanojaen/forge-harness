@@ -83,6 +83,8 @@ type Target = {
   skills: string;
   agent: (agent: Agent) => File;
   rule: (rule: Rule) => Output[];
+  /** It cannot start a prompt in a session of its own, so its files are the same without an agent. */
+  oneSession?: true;
   /** What a person must know before they choose a level. */
   levelNote?: string;
   /** Without it, the environment has no prompts. */
@@ -141,10 +143,15 @@ const TARGETS: Record<Environment, Target> = {
         content: applies_to ? markdown({ paths: applies_to }, body) : body,
       },
     ],
-    prompt: ({ id, description, argument_hint, body }) => ({
+    prompt: ({ id, description, argument_hint, agent, body }) => ({
       path: `.claude/commands/${id}.md`,
       content: markdown(
-        { description, ...(argument_hint && { "argument-hint": argument_hint }) },
+        {
+          description,
+          ...(argument_hint && { "argument-hint": argument_hint }),
+          // Not in the background, where it has fewer tools.
+          ...(agent && { context: "fork", agent, background: false }),
+        },
         body,
       ),
     }),
@@ -156,6 +163,7 @@ const TARGETS: Record<Environment, Target> = {
   },
   copilot: {
     skills: ".github/skills",
+    oneSession: true,
     agent: copilotAgent,
     rule: copilotRule,
     prompt: ({ id, description, argument_hint, body }) => ({
@@ -176,6 +184,7 @@ const TARGETS: Record<Environment, Target> = {
   },
   "copilot-cli": {
     skills: ".github/skills",
+    oneSession: true,
     agent: copilotAgent,
     rule: copilotRule,
     mcp: (one) => ({
@@ -224,9 +233,9 @@ const TARGETS: Record<Environment, Target> = {
         },
       ];
     },
-    prompt: ({ id, description, body }) => ({
+    prompt: ({ id, description, agent, body }) => ({
       path: `.opencode/commands/${id}.md`,
-      content: markdown({ description }, body),
+      content: markdown({ description, ...(agent && { agent, subagent: true }) }, body),
     }),
     mcp: (one) => {
       const variable = (name: string) => `{env:${name}}`;
@@ -330,6 +339,7 @@ export function render(catalog: Catalog, one: Bundle, environment: Environment):
   const agents = get(catalog.agents, one.agents).map((agent) => ({
     ...{ ...agent, body: ready(agent.instructions) },
   }));
+  const own = get(catalog.prompts, one.prompts).flatMap(({ agent }) => agent ?? []);
   return {
     files: together([
       ...get(catalog.skills, one.skills).flatMap((skill) =>
@@ -364,6 +374,11 @@ export function render(catalog: Catalog, one: Bundle, environment: Environment):
     notes: [
       ...(!prompt && one.prompts.length > 0
         ? ["It has no prompt files. Ask for a skill by its name instead."]
+        : []),
+      ...(target.oneSession && own.length > 0
+        ? [
+            `The work stays in your session. For one of its own, ask that the agent ${own.map((name) => `"${name}"`).join(" or ")} does it.`,
+          ]
         : []),
       ...(target.levelNote && agents.length > 0 ? [target.levelNote] : []),
     ],

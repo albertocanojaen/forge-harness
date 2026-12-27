@@ -2,5 +2,6 @@ kind: prompt
 id: build
 description: Build a story with a test for each criterion
 argument_hint: "[issue number or text of the story]"
+agent: builder
 text: |
   Build this story with the skill `build-story`: $ARGUMENTS

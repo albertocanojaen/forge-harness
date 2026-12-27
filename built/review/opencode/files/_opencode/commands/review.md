@@ -1,5 +1,7 @@
 ---
 description: Review a change before a person does
+agent: reviewer
+subagent: true
 ---
 
 Review this change with the skill `review-changes`: $ARGUMENTS

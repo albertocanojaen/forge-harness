@@ -19,7 +19,7 @@ Fields with `?` can be left out.
 | --- | --- |
 | `agents/` | `can` (from `read`, `search`, `edit`, `shell`, `web`), `skills?`, `levels`, `instructions` |
 | `mcps/` | `url` with `token?`, or `command` with `env?` |
-| `prompts/` | `argument_hint?`, `text` (`$ARGUMENTS` is what the person adds) |
+| `prompts/` | `argument_hint?`, `agent?` (does the work in a session of its own), `text` (`$ARGUMENTS` is what the person adds) |
 | `rules/` | `title`, `applies_to?` (patterns without `,` and `{}`), `rules` |
 | `skills/` | `title`, `input`, `rules?`, `steps`, `output` with `schema`, `example`, `check`, `rules?` |
 | `snippets/` | `text` |
@@ -58,7 +58,9 @@ Assets, templates and tools go in the folder of the skill that uses them.
 
 - OpenCode loads rules for all files. The text says for which ones they count.
 - Copilot CLI has no prompt files. The skill does the same.
+- Copilot cannot start a prompt in a session of its own, so `agent` changes nothing there.
 - An agent with `shell` can change files, also when it has no `edit`. Its text forbids it, but nothing stops it.
+- An agent in a session of its own cannot ask the person. When something is missing, it stops and says what.
 - With a cost level, the agents of OpenCode need the provider Anthropic. Claude Code and Copilot take another model when one is not available.
 - OpenCode also reads `.claude/skills`. A workspace with both gets each skill twice, with the same text.
 

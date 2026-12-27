@@ -214,6 +214,11 @@ function wrongBundles(catalog: Catalog): string[] {
           wrong(`the agent ${name} needs the skill ${skill}. Add it`);
       }
     }
+    for (const name of one.prompts) {
+      const agent = catalog.prompts.get(name)?.agent;
+      if (agent && !one.agents.includes(agent))
+        wrong(`the prompt ${name} needs the agent ${agent}. Add it`);
+    }
     // Claude Code has both under the same "/name", and then only one of them can be used.
     for (const name of one.prompts) {
       if (one.skills.includes(name)) wrong(`a skill and a prompt have the name ${name}`);
