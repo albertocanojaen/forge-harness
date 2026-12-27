@@ -1,5 +1,5 @@
 format: 1
-version: 0.7.0
+version: 0.7.1
 bundles:
   - id: product
     step: Product
@@ -383,6 +383,18 @@ bundles:
             - path: .claude/agents/builder.md
               source: build/claude-code/levels/thorough/_claude/agents/builder.md
               sha256: e907c16ca0d691ec476ac3725f4205b1f2a9913e07f32bc00e0dd20deedd41a0
+        agents:
+          - id: builder
+            levels:
+              economy:
+                model: haiku
+                effort: medium
+              balanced:
+                model: sonnet
+                effort: medium
+              thorough:
+                model: opus
+                effort: high
         notes: []
       copilot:
         files:
@@ -442,6 +454,18 @@ bundles:
             - path: .github/agents/builder.agent.md
               source: build/copilot/levels/thorough/_github/agents/builder.agent.md
               sha256: d5e5e2b31ba524731357889761a09b2e200091dcf10242ba4ac575195bc5ccd8
+        agents:
+          - id: builder
+            levels:
+              economy:
+                model: claude-haiku-5.5, or claude-haiku-4.5
+                effort: medium
+              balanced:
+                model: claude-sonnet-5.6, or claude-sonnet-5.5
+                effort: medium
+              thorough:
+                model: claude-opus-5.6, or claude-opus-5.5
+                effort: high
         notes:
           - The work stays in your session. For one of its own, ask that the agent "builder" does it.
       copilot-cli:
@@ -499,6 +523,18 @@ bundles:
             - path: .github/agents/builder.agent.md
               source: build/copilot-cli/levels/thorough/_github/agents/builder.agent.md
               sha256: d5e5e2b31ba524731357889761a09b2e200091dcf10242ba4ac575195bc5ccd8
+        agents:
+          - id: builder
+            levels:
+              economy:
+                model: claude-haiku-5.5, or claude-haiku-4.5
+                effort: medium
+              balanced:
+                model: claude-sonnet-5.6, or claude-sonnet-5.5
+                effort: medium
+              thorough:
+                model: claude-opus-5.6, or claude-opus-5.5
+                effort: high
         notes:
           - It has no prompt files. Ask for a skill by its name instead.
           - The work stays in your session. For one of its own, ask that the agent "builder" does it.
@@ -564,6 +600,18 @@ bundles:
             - path: .opencode/agents/builder.md
               source: build/opencode/levels/thorough/_opencode/agents/builder.md
               sha256: 9ac3f57ae29d5a364ac2c306a723d086d9216447f6043f312495863ebdd3ea88
+        agents:
+          - id: builder
+            levels:
+              economy:
+                model: anthropic/claude-haiku-5-5
+                effort: medium
+              balanced:
+                model: anthropic/claude-sonnet-5-6
+                effort: medium
+              thorough:
+                model: anthropic/claude-opus-5-6
+                effort: high
         notes:
           - With a cost level, its agents use models of Anthropic, so OpenCode needs that provider. Without a level they use the model of your session.
     mcps:
@@ -627,6 +675,18 @@ bundles:
             - path: .claude/agents/fixer.md
               source: fix/claude-code/levels/thorough/_claude/agents/fixer.md
               sha256: f3b28f85b4c64d30c93a4668e349472108f795ed419db3f2f7c0096924a6b7a6
+        agents:
+          - id: fixer
+            levels:
+              economy:
+                model: haiku
+                effort: medium
+              balanced:
+                model: sonnet
+                effort: medium
+              thorough:
+                model: opus
+                effort: high
         notes: []
       copilot:
         files:
@@ -677,6 +737,18 @@ bundles:
             - path: .github/agents/fixer.agent.md
               source: fix/copilot/levels/thorough/_github/agents/fixer.agent.md
               sha256: 7e2af506b76e8dfc335a91e4834b0c7f88ef6a46dd1d1502156132d3ea3ca5b2
+        agents:
+          - id: fixer
+            levels:
+              economy:
+                model: claude-haiku-5.5, or claude-haiku-4.5
+                effort: medium
+              balanced:
+                model: claude-sonnet-5.6, or claude-sonnet-5.5
+                effort: medium
+              thorough:
+                model: claude-opus-5.6, or claude-opus-5.5
+                effort: high
         notes:
           - The work stays in your session. For one of its own, ask that the agent "fixer" does it.
       copilot-cli:
@@ -725,6 +797,18 @@ bundles:
             - path: .github/agents/fixer.agent.md
               source: fix/copilot-cli/levels/thorough/_github/agents/fixer.agent.md
               sha256: 7e2af506b76e8dfc335a91e4834b0c7f88ef6a46dd1d1502156132d3ea3ca5b2
+        agents:
+          - id: fixer
+            levels:
+              economy:
+                model: claude-haiku-5.5, or claude-haiku-4.5
+                effort: medium
+              balanced:
+                model: claude-sonnet-5.6, or claude-sonnet-5.5
+                effort: medium
+              thorough:
+                model: claude-opus-5.6, or claude-opus-5.5
+                effort: high
         notes:
           - It has no prompt files. Ask for a skill by its name instead.
           - The work stays in your session. For one of its own, ask that the agent "fixer" does it.
@@ -781,6 +865,18 @@ bundles:
             - path: .opencode/agents/fixer.md
               source: fix/opencode/levels/thorough/_opencode/agents/fixer.md
               sha256: 5b5cc8ed60f6d2223f1c5e23f14fb732b8253b4d067d4a8a6d00c21a95ead603
+        agents:
+          - id: fixer
+            levels:
+              economy:
+                model: anthropic/claude-haiku-5-5
+                effort: medium
+              balanced:
+                model: anthropic/claude-sonnet-5-6
+                effort: medium
+              thorough:
+                model: anthropic/claude-opus-5-6
+                effort: high
         notes:
           - With a cost level, its agents use models of Anthropic, so OpenCode needs that provider. Without a level they use the model of your session.
     mcps:
@@ -853,6 +949,18 @@ bundles:
             - path: .claude/agents/reviewer.md
               source: review/claude-code/levels/thorough/_claude/agents/reviewer.md
               sha256: cc472a1d93d2f9730f3a7210c44fb2048d2d351fcd46913544733c12cd8c0977
+        agents:
+          - id: reviewer
+            levels:
+              economy:
+                model: haiku
+                effort: medium
+              balanced:
+                model: sonnet
+                effort: medium
+              thorough:
+                model: opus
+                effort: high
         notes: []
       copilot:
         files:
@@ -915,6 +1023,18 @@ bundles:
             - path: .github/agents/reviewer.agent.md
               source: review/copilot/levels/thorough/_github/agents/reviewer.agent.md
               sha256: 932989a2c84c3bc98eba3bd3160f2e5ff617ed29606637331cbb0f106bb39f63
+        agents:
+          - id: reviewer
+            levels:
+              economy:
+                model: claude-haiku-5.5, or claude-haiku-4.5
+                effort: medium
+              balanced:
+                model: claude-sonnet-5.6, or claude-sonnet-5.5
+                effort: medium
+              thorough:
+                model: claude-opus-5.6, or claude-opus-5.5
+                effort: high
         notes:
           - The work stays in your session. For one of its own, ask that the agent "reviewer" does it.
       copilot-cli:
@@ -975,6 +1095,18 @@ bundles:
             - path: .github/agents/reviewer.agent.md
               source: review/copilot-cli/levels/thorough/_github/agents/reviewer.agent.md
               sha256: 932989a2c84c3bc98eba3bd3160f2e5ff617ed29606637331cbb0f106bb39f63
+        agents:
+          - id: reviewer
+            levels:
+              economy:
+                model: claude-haiku-5.5, or claude-haiku-4.5
+                effort: medium
+              balanced:
+                model: claude-sonnet-5.6, or claude-sonnet-5.5
+                effort: medium
+              thorough:
+                model: claude-opus-5.6, or claude-opus-5.5
+                effort: high
         notes:
           - It has no prompt files. Ask for a skill by its name instead.
           - The work stays in your session. For one of its own, ask that the agent "reviewer" does it.
@@ -1043,6 +1175,18 @@ bundles:
             - path: .opencode/agents/reviewer.md
               source: review/opencode/levels/thorough/_opencode/agents/reviewer.md
               sha256: a118c44e68dad03b946b488602575cdc9cd7fca337559244bf19ab32196ddd06
+        agents:
+          - id: reviewer
+            levels:
+              economy:
+                model: anthropic/claude-haiku-5-5
+                effort: medium
+              balanced:
+                model: anthropic/claude-sonnet-5-6
+                effort: medium
+              thorough:
+                model: anthropic/claude-opus-5-6
+                effort: high
         notes:
           - With a cost level, its agents use models of Anthropic, so OpenCode needs that provider. Without a level they use the model of your session.
     mcps:

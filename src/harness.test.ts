@@ -344,6 +344,21 @@ describe("cost levels", () => {
     }
   });
 
+  it("says in the index the model and the effort that the files have", () => {
+    for (const environment of ENVIRONMENTS) {
+      const reviewer = review(environment).agents.find(({ id }) => id === "reviewer");
+      for (const level of LEVELS) {
+        const { model, effort } = reviewer?.levels[level] ?? expect.fail();
+        const fields = agentOf(environment, level);
+        const inFile = [fields.model].flat().join(", or ");
+        expect(inFile).toBe(environment === "opencode" ? `${model}#${effort}` : model);
+        if (environment !== "opencode") {
+          expect(fields.effort ?? fields["reasoning-effort"]).toBe(effort);
+        }
+      }
+    }
+  });
+
   it("AC4 of #7 only src/render.ts has the names of models", () => {
     const names = /haiku|sonnet|opus/i;
     for (const path of ["src/build.ts", "src/schema.ts", "src/load.ts", "harness.yml"]) {

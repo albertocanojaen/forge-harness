@@ -22,7 +22,7 @@ export function buildAll(catalog: Catalog): File[] {
     conflicts: one.conflicts,
     environments: Object.fromEntries(
       ENVIRONMENTS.map((environment) => {
-        const { files, optional, levels, notes } = render(catalog, one, environment);
+        const { files, optional, levels, agents, notes } = render(catalog, one, environment);
         const save = (folder: string, outputs: Output[]) =>
           outputs.map(({ path, content, merge }) => {
             const source = `${one.id}/${environment}/${folder}/${stored(path)}`;
@@ -42,6 +42,7 @@ export function buildAll(catalog: Catalog): File[] {
               levels: Object.fromEntries(
                 Object.entries(levels).map(([level, all]) => [level, save(`levels/${level}`, all)]),
               ),
+              agents,
             }),
             notes,
           },
