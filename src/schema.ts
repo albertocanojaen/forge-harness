@@ -65,7 +65,13 @@ export const rule = z.strictObject({
   rules: z.array(text).min(1),
 });
 
-export const prompt = z.strictObject({ ...head("prompt"), argument_hint: line.optional(), text });
+export const prompt = z.strictObject({
+  ...head("prompt"),
+  argument_hint: line.optional(),
+  /** Does the work in a session of its own, where the environment can do that. */
+  agent: id.optional(),
+  text,
+});
 export const snippet = z.strictObject({ ...head("snippet"), text });
 export const template = z.strictObject({ ...head("template"), file: fileName, content: text });
 export const tool = z.strictObject({

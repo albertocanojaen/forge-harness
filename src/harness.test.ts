@@ -95,6 +95,13 @@ describe("structure", () => {
       "needs the skill",
     ],
     [
+      "a prompt without its agent",
+      "harness.yml",
+      "agents: [reviewer]",
+      "agents: []",
+      "needs the agent reviewer",
+    ],
+    [
       "a trial of a bundle that is not there",
       "trials/fix-cause.yml",
       "bundle: fix",
@@ -180,7 +187,7 @@ describe("packaging", () => {
     const copilot = files("copilot").get(".github/prompts/review.prompt.md");
     expect(copilot).toContain("${input:arguments:");
     expect(copilot).not.toContain("$ARGUMENTS");
-    expect(review("copilot-cli").notes).toEqual([expect.stringContaining("no prompt files")]);
+    expect(review("copilot-cli").notes[0]).toContain("no prompt files");
   });
 
   it("names a secret only as a variable, in the format of each environment", () => {
@@ -260,6 +267,35 @@ describe("packaging", () => {
         .sort(),
     );
     expect(built.some(({ path }) => /(^|\/)\./.test(path))).toBe(false);
+  });
+});
+
+describe("an agent of its own", () => {
+  const OWN = { build: "builder", fix: "fixer", review: "reviewer" };
+  const command = (name: string, environment: Environment, path: string) => {
+    const { files, notes } = render(catalog, bundle(name), environment);
+    return { notes, fields: fieldsOf(files.find((one) => one.path === path)?.content) };
+  };
+
+  it("AC1 of #6 build, fix and review run in their own agent, and the session waits for it", () => {
+    for (const [name, agent] of Object.entries(OWN)) {
+      expect(bundle(name).agents).toContain(agent);
+      const claude = command(name, "claude-code", `.claude/commands/${name}.md`);
+      expect(claude.fields).toMatchObject({ context: "fork", agent, background: false });
+      const opencode = command(name, "opencode", `.opencode/commands/${name}.md`);
+      expect(opencode.fields).toMatchObject({ agent, subagent: true });
+    }
+    const { fields } = command("sprint", "claude-code", ".claude/commands/sprint.md");
+    expect(Object.keys(fields)).toEqual(["description", "argument-hint"]);
+  });
+
+  it("AC3 of #6 Copilot keeps its prompts, and a note says what to do", () => {
+    for (const [name, agent] of Object.entries(OWN)) {
+      const copilot = command(name, "copilot", `.github/prompts/${name}.prompt.md`);
+      expect(Object.keys(copilot.fields)).toEqual(["description", "argument-hint"]);
+      for (const { notes } of [copilot, command(name, "copilot-cli", "")])
+        expect(notes.join()).toContain(`ask that the agent "${agent}" does it`);
+    }
   });
 });
 

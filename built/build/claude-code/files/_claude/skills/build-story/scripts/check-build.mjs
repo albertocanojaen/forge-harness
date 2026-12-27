@@ -2,11 +2,16 @@
 import { check } from "./check-schema.mjs";
 import { readInRepo } from "./repo-files.mjs";
 
-check(({ criteria, checks }) => {
+check(({ stopped, criteria, checks }) => {
   const ids = criteria.map(({ id }) => id);
   const problems = ids
     .filter((id, i) => ids.indexOf(id) !== i)
     .map((id) => `${id}: it is there twice`);
+  if (!stopped && criteria.length === 0)
+    problems.push('criteria: write each one, or say in "stopped" why nobody can build the story');
+  if (!stopped && checks.length === 0) problems.push("checks: run the checks of the repo");
+  if (stopped && criteria.some(({ status }) => status === "proven"))
+    problems.push('stopped: a criterion is proven, so leave out "stopped" and say what is not');
   for (const { id, status, tests, reason } of criteria) {
     if (status === "proven" && tests.length === 0)
       problems.push(`${id}: name the test that proves it`);

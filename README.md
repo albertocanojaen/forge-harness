@@ -12,7 +12,7 @@ Everything is defined once, in YAML with fixed fields. `pnpm build` makes the fi
 | `architecture` | Architecture | `/architecture`: decide each topic, and what must always hold |
 | `sprint` | Sprint | `/sprint`: small stories, in the format that Forge reads |
 | `build` | Build | `/build`: a story with a test for each criterion, the agent `builder`, and rules for code, security and tests |
-| `fix` | Fix a bug | `/fix`: the cause, a test that failed because of it, and the correction in that place |
+| `fix` | Fix a bug | `/fix`: the cause, a test that failed because of it, and the correction in that place, and the agent `fixer` |
 | `review` | Review | `/review`: problems with evidence, the agent `reviewer`, and rules for security and tests |
 | `release` | Release | `/release`: if a version can go to production, with its proof and a way back, and rules for delivery |
 | `retro` | End of the sprint | `/retro`: what is done, what is not, and what to change |
@@ -42,7 +42,9 @@ forge harness update                              # take the newest version
 
 Or open the tab Harness of the repo in `forge ui`. The choice is in `.forge/harness.yml`. Forge never replaces a file that somebody changed without asking.
 
-A level is for the agents `builder` and `reviewer`. Without one, they use the model of your session.
+In Claude Code and OpenCode, `/build`, `/fix` and `/review` run in an agent of their own, and your session gets only the result. In Copilot, ask for the agent by its name.
+
+A level is for these agents: `builder`, `fixer` and `reviewer`. Without one, they use the model of your session.
 
 | Level | Model | Effort |
 | --- | --- | --- |
