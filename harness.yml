@@ -1,6 +1,6 @@
 kind: harness
 name: forge-harness
-version: 0.5.0
+version: 0.7.1
 
 # What a workspace can choose: a bundle for each step, in the order of the work, and then one for each part of the stack.
 bundles:
@@ -37,6 +37,7 @@ bundles:
     step: Fix a bug
     description: Find the cause of a bug, prove it with a test that fails, and correct it there
     skills: [fix-bug]
+    agents: [fixer]
     rules: [code, tests]
     prompts: [fix]
     optional:

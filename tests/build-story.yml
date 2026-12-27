@@ -46,3 +46,18 @@ cases:
     valid: false
     says: it is there twice
     output: { <<: *built, criteria: [*one, *one] }
+  - name: a story without criteria
+    valid: true
+    output: &stopped { summary: Nothing was built., stopped: The story has no criteria., criteria: [], checks: [], left_out: [] }
+  - name: no criteria and nothing that says why
+    valid: false
+    says: 'or say in "stopped"'
+    output: { <<: *built, criteria: [] }
+  - name: no check ran
+    valid: false
+    says: run the checks of the repo
+    output: { <<: *built, checks: [] }
+  - name: stopped with something proven
+    valid: false
+    says: 'leave out "stopped"'
+    output: { <<: *stopped, criteria: [*one] }

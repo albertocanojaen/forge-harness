@@ -1,5 +1,5 @@
 format: 1
-version: 0.5.0
+version: 0.7.1
 bundles:
   - id: product
     step: Product
@@ -329,10 +329,10 @@ bundles:
         files:
           - path: .claude/agents/builder.md
             source: build/claude-code/files/_claude/agents/builder.md
-            sha256: 226bdb5e7b10d3dd96901978025cb680e106ae9e6b4544921d8060ff97520334
+            sha256: 95f08a71f00b16c05fbc729fb541b054613f0f70c1a7699ad229df1b3e88eeeb
           - path: .claude/commands/build.md
             source: build/claude-code/files/_claude/commands/build.md
-            sha256: df05eab14fb0ff874ee610b8d01eb068f4264eb7038f143686e7904de90d57ad
+            sha256: 43721f28741d0a28361e8168986e5545c33acc7603cdea7bcb8ffdb2f20fb308
           - path: .claude/rules/code.md
             source: build/claude-code/files/_claude/rules/code.md
             sha256: 8788cd3a705d3df1aa5074e4d3e429658d341a2eecbf6b7a9bb77e06031de4f0
@@ -344,13 +344,13 @@ bundles:
             sha256: 3e205f89bdc54165dc494cab7eeaea5550fffe23d5a89de72f045c9f0105aca5
           - path: .claude/skills/build-story/SKILL.md
             source: build/claude-code/files/_claude/skills/build-story/SKILL.md
-            sha256: 2ded5606f02aa3c8452b0a62d58e4c2733fbb2f72cea1c39b7187d4b0c2360a8
+            sha256: 599690cc98a835a187ee674ef8bc61671bbd271c9cbe813e605ed38599dc5b66
           - path: .claude/skills/build-story/output.schema.json
             source: build/claude-code/files/_claude/skills/build-story/output.schema.json
-            sha256: db7479df73053472324569a6b01c678dcfaf1397382c4ccbe4682e2bf56ebb0f
+            sha256: d8f783cb547602b1df1f6d6d49c77f6a990616acdc8d37f0e112858716523668
           - path: .claude/skills/build-story/scripts/check-build.mjs
             source: build/claude-code/files/_claude/skills/build-story/scripts/check-build.mjs
-            sha256: bcdb6ff540a2e2caa9d3c921852548e10bbac45b97fe71949c7e9008d851b968
+            sha256: 95cea8952990052d8a4c82a5e94c2e6abfd78434b694f53adaff31d5a24cb45c
           - path: .claude/skills/build-story/scripts/check-schema.mjs
             source: build/claude-code/files/_claude/skills/build-story/scripts/check-schema.mjs
             sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
@@ -370,12 +370,37 @@ bundles:
                 source: build/claude-code/optional/playwright/_mcp.json
                 sha256: 25b59e572a0bb29b9d376ef4855bade6f7dc2ca8c86dc1f134ff45dedea79558
                 merge: true
+        levels:
+          economy:
+            - path: .claude/agents/builder.md
+              source: build/claude-code/levels/economy/_claude/agents/builder.md
+              sha256: 562ac542baa7911770c9c9ce711a188e39eb34fc26cf667739ee46c9187d0fa7
+          balanced:
+            - path: .claude/agents/builder.md
+              source: build/claude-code/levels/balanced/_claude/agents/builder.md
+              sha256: aa4cb5faf5ecdc38936138edd109f9caf6d3469a269edb7d629f47b69dee3807
+          thorough:
+            - path: .claude/agents/builder.md
+              source: build/claude-code/levels/thorough/_claude/agents/builder.md
+              sha256: e907c16ca0d691ec476ac3725f4205b1f2a9913e07f32bc00e0dd20deedd41a0
+        agents:
+          - id: builder
+            levels:
+              economy:
+                model: haiku
+                effort: medium
+              balanced:
+                model: sonnet
+                effort: medium
+              thorough:
+                model: opus
+                effort: high
         notes: []
       copilot:
         files:
           - path: .github/agents/builder.agent.md
             source: build/copilot/files/_github/agents/builder.agent.md
-            sha256: 93d02a1d44e9ebd6b2f3faa24b57a3cfd19adcea5fa2628cd3f8c7c88dfa826d
+            sha256: 8b1570d11e30c6d0b0833b4790f51235e9f0c34da18c16f671a07e7b7a9b867b
           - path: .github/instructions/code.instructions.md
             source: build/copilot/files/_github/instructions/code.instructions.md
             sha256: 454df8c1a9242ae157807b018a9aef67dd67fb7325263b0b46b0b8ddf578012f
@@ -390,13 +415,13 @@ bundles:
             sha256: 1f5fa24488b81ebd61391837ac977702a833c2512d778eaf9113d8bc97c57fc1
           - path: .github/skills/build-story/SKILL.md
             source: build/copilot/files/_github/skills/build-story/SKILL.md
-            sha256: 2ded5606f02aa3c8452b0a62d58e4c2733fbb2f72cea1c39b7187d4b0c2360a8
+            sha256: 599690cc98a835a187ee674ef8bc61671bbd271c9cbe813e605ed38599dc5b66
           - path: .github/skills/build-story/output.schema.json
             source: build/copilot/files/_github/skills/build-story/output.schema.json
-            sha256: db7479df73053472324569a6b01c678dcfaf1397382c4ccbe4682e2bf56ebb0f
+            sha256: d8f783cb547602b1df1f6d6d49c77f6a990616acdc8d37f0e112858716523668
           - path: .github/skills/build-story/scripts/check-build.mjs
             source: build/copilot/files/_github/skills/build-story/scripts/check-build.mjs
-            sha256: bcdb6ff540a2e2caa9d3c921852548e10bbac45b97fe71949c7e9008d851b968
+            sha256: 95cea8952990052d8a4c82a5e94c2e6abfd78434b694f53adaff31d5a24cb45c
           - path: .github/skills/build-story/scripts/check-schema.mjs
             source: build/copilot/files/_github/skills/build-story/scripts/check-schema.mjs
             sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
@@ -416,12 +441,38 @@ bundles:
                 source: build/copilot/optional/playwright/_vscode/mcp.json
                 sha256: da629a683ea7a4a9178af16d8e019f03726a7b6702ea07ea7019889f26073011
                 merge: true
-        notes: []
+        levels:
+          economy:
+            - path: .github/agents/builder.agent.md
+              source: build/copilot/levels/economy/_github/agents/builder.agent.md
+              sha256: b2d803076f71e9f274aebaaf695c688de10011f9529d4e698472c6b5024cc4d1
+          balanced:
+            - path: .github/agents/builder.agent.md
+              source: build/copilot/levels/balanced/_github/agents/builder.agent.md
+              sha256: 045ca9602fc46231b0912e977a52518e5ea81f38a1b1d5830b010c07c27aa966
+          thorough:
+            - path: .github/agents/builder.agent.md
+              source: build/copilot/levels/thorough/_github/agents/builder.agent.md
+              sha256: d5e5e2b31ba524731357889761a09b2e200091dcf10242ba4ac575195bc5ccd8
+        agents:
+          - id: builder
+            levels:
+              economy:
+                model: claude-haiku-5.5, or claude-haiku-4.5
+                effort: medium
+              balanced:
+                model: claude-sonnet-5.6, or claude-sonnet-5.5
+                effort: medium
+              thorough:
+                model: claude-opus-5.6, or claude-opus-5.5
+                effort: high
+        notes:
+          - The work stays in your session. For one of its own, ask that the agent "builder" does it.
       copilot-cli:
         files:
           - path: .github/agents/builder.agent.md
             source: build/copilot-cli/files/_github/agents/builder.agent.md
-            sha256: 93d02a1d44e9ebd6b2f3faa24b57a3cfd19adcea5fa2628cd3f8c7c88dfa826d
+            sha256: 8b1570d11e30c6d0b0833b4790f51235e9f0c34da18c16f671a07e7b7a9b867b
           - path: .github/instructions/code.instructions.md
             source: build/copilot-cli/files/_github/instructions/code.instructions.md
             sha256: 454df8c1a9242ae157807b018a9aef67dd67fb7325263b0b46b0b8ddf578012f
@@ -433,13 +484,13 @@ bundles:
             sha256: ccd46d6b7bef2262db654506b612855dc60d1ed62f1d13aff919f33989702502
           - path: .github/skills/build-story/SKILL.md
             source: build/copilot-cli/files/_github/skills/build-story/SKILL.md
-            sha256: 2ded5606f02aa3c8452b0a62d58e4c2733fbb2f72cea1c39b7187d4b0c2360a8
+            sha256: 599690cc98a835a187ee674ef8bc61671bbd271c9cbe813e605ed38599dc5b66
           - path: .github/skills/build-story/output.schema.json
             source: build/copilot-cli/files/_github/skills/build-story/output.schema.json
-            sha256: db7479df73053472324569a6b01c678dcfaf1397382c4ccbe4682e2bf56ebb0f
+            sha256: d8f783cb547602b1df1f6d6d49c77f6a990616acdc8d37f0e112858716523668
           - path: .github/skills/build-story/scripts/check-build.mjs
             source: build/copilot-cli/files/_github/skills/build-story/scripts/check-build.mjs
-            sha256: bcdb6ff540a2e2caa9d3c921852548e10bbac45b97fe71949c7e9008d851b968
+            sha256: 95cea8952990052d8a4c82a5e94c2e6abfd78434b694f53adaff31d5a24cb45c
           - path: .github/skills/build-story/scripts/check-schema.mjs
             source: build/copilot-cli/files/_github/skills/build-story/scripts/check-schema.mjs
             sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
@@ -459,16 +510,42 @@ bundles:
                 source: build/copilot-cli/optional/playwright/_github/mcp.json
                 sha256: 6e95bdbf60cf51a68915d4f81ee1b16f3c6a67c32eba5d8e5d17c653b40ae235
                 merge: true
+        levels:
+          economy:
+            - path: .github/agents/builder.agent.md
+              source: build/copilot-cli/levels/economy/_github/agents/builder.agent.md
+              sha256: b2d803076f71e9f274aebaaf695c688de10011f9529d4e698472c6b5024cc4d1
+          balanced:
+            - path: .github/agents/builder.agent.md
+              source: build/copilot-cli/levels/balanced/_github/agents/builder.agent.md
+              sha256: 045ca9602fc46231b0912e977a52518e5ea81f38a1b1d5830b010c07c27aa966
+          thorough:
+            - path: .github/agents/builder.agent.md
+              source: build/copilot-cli/levels/thorough/_github/agents/builder.agent.md
+              sha256: d5e5e2b31ba524731357889761a09b2e200091dcf10242ba4ac575195bc5ccd8
+        agents:
+          - id: builder
+            levels:
+              economy:
+                model: claude-haiku-5.5, or claude-haiku-4.5
+                effort: medium
+              balanced:
+                model: claude-sonnet-5.6, or claude-sonnet-5.5
+                effort: medium
+              thorough:
+                model: claude-opus-5.6, or claude-opus-5.5
+                effort: high
         notes:
           - It has no prompt files. Ask for a skill by its name instead.
+          - The work stays in your session. For one of its own, ask that the agent "builder" does it.
       opencode:
         files:
           - path: .opencode/agents/builder.md
             source: build/opencode/files/_opencode/agents/builder.md
-            sha256: 858e0dbe502564cf4bc4f64b299093c380dc05d4795eae98072faa7fea04900c
+            sha256: 4bd30adf317f1ca74d68a5c4d7a9ff05465ff347cc916cdbe1c30288e39ec255
           - path: .opencode/commands/build.md
             source: build/opencode/files/_opencode/commands/build.md
-            sha256: 12ef2d22320c290ed67ae41197869f8ffc4cb53bbb98b290be401fef022e4257
+            sha256: 82d92bd696e64fd968ea42860bc324d43cd3eff4e4fc09a868a1c357f4592edd
           - path: .opencode/rules/code.md
             source: build/opencode/files/_opencode/rules/code.md
             sha256: 8788cd3a705d3df1aa5074e4d3e429658d341a2eecbf6b7a9bb77e06031de4f0
@@ -480,13 +557,13 @@ bundles:
             sha256: 29557fc89df20f429136dfb2ded29b4e59d43d85db00c494bd1ddc60960e050b
           - path: .opencode/skills/build-story/SKILL.md
             source: build/opencode/files/_opencode/skills/build-story/SKILL.md
-            sha256: 2ded5606f02aa3c8452b0a62d58e4c2733fbb2f72cea1c39b7187d4b0c2360a8
+            sha256: 599690cc98a835a187ee674ef8bc61671bbd271c9cbe813e605ed38599dc5b66
           - path: .opencode/skills/build-story/output.schema.json
             source: build/opencode/files/_opencode/skills/build-story/output.schema.json
-            sha256: db7479df73053472324569a6b01c678dcfaf1397382c4ccbe4682e2bf56ebb0f
+            sha256: d8f783cb547602b1df1f6d6d49c77f6a990616acdc8d37f0e112858716523668
           - path: .opencode/skills/build-story/scripts/check-build.mjs
             source: build/opencode/files/_opencode/skills/build-story/scripts/check-build.mjs
-            sha256: bcdb6ff540a2e2caa9d3c921852548e10bbac45b97fe71949c7e9008d851b968
+            sha256: 95cea8952990052d8a4c82a5e94c2e6abfd78434b694f53adaff31d5a24cb45c
           - path: .opencode/skills/build-story/scripts/check-schema.mjs
             source: build/opencode/files/_opencode/skills/build-story/scripts/check-schema.mjs
             sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
@@ -510,7 +587,33 @@ bundles:
                 source: build/opencode/optional/playwright/opencode.json
                 sha256: 6876acd8b8d707fd37fb729f3c50d2c1880c25785a473301652eea3d2b0490d2
                 merge: true
-        notes: []
+        levels:
+          economy:
+            - path: .opencode/agents/builder.md
+              source: build/opencode/levels/economy/_opencode/agents/builder.md
+              sha256: fdc5829934b0e03f31b172a98ea0460caad3efd634e28e57734bde6af4d657fa
+          balanced:
+            - path: .opencode/agents/builder.md
+              source: build/opencode/levels/balanced/_opencode/agents/builder.md
+              sha256: 096048d9814837082180a2b250ffd581408410b2f09bebe8c4a22ee8d67f2716
+          thorough:
+            - path: .opencode/agents/builder.md
+              source: build/opencode/levels/thorough/_opencode/agents/builder.md
+              sha256: 9ac3f57ae29d5a364ac2c306a723d086d9216447f6043f312495863ebdd3ea88
+        agents:
+          - id: builder
+            levels:
+              economy:
+                model: anthropic/claude-haiku-5-5
+                effort: medium
+              balanced:
+                model: anthropic/claude-sonnet-5-6
+                effort: medium
+              thorough:
+                model: anthropic/claude-opus-5-6
+                effort: high
+        notes:
+          - With a cost level, its agents use models of Anthropic, so OpenCode needs that provider. Without a level they use the model of your session.
     mcps:
       - id: context7
         description: Current documentation of libraries. It receives your questions, so do not put private code in them
@@ -525,9 +628,12 @@ bundles:
     environments:
       claude-code:
         files:
+          - path: .claude/agents/fixer.md
+            source: fix/claude-code/files/_claude/agents/fixer.md
+            sha256: a0755ae39738c4dff38b92313c21c43ecab7ed8d34d7cbd706a7201f3bfd6ea8
           - path: .claude/commands/fix.md
             source: fix/claude-code/files/_claude/commands/fix.md
-            sha256: 6e117c22477a5e596183d56b57a61fa73c388ed743e5fd1421bbf86ebfc57960
+            sha256: 98f78de110f140b148a5b9c8795f075af75ba435390450b7959740dc080b1f03
           - path: .claude/rules/code.md
             source: fix/claude-code/files/_claude/rules/code.md
             sha256: 8788cd3a705d3df1aa5074e4d3e429658d341a2eecbf6b7a9bb77e06031de4f0
@@ -556,9 +662,37 @@ bundles:
                 source: fix/claude-code/optional/playwright/_mcp.json
                 sha256: 25b59e572a0bb29b9d376ef4855bade6f7dc2ca8c86dc1f134ff45dedea79558
                 merge: true
+        levels:
+          economy:
+            - path: .claude/agents/fixer.md
+              source: fix/claude-code/levels/economy/_claude/agents/fixer.md
+              sha256: f4fc9db1a560bac943cb95fe3c0e02b6ca3d5de46860a74c91042d0800e63fd4
+          balanced:
+            - path: .claude/agents/fixer.md
+              source: fix/claude-code/levels/balanced/_claude/agents/fixer.md
+              sha256: e4e24ea47f960b6a50a28442ed7fb862e7cda0dafea0f836a9fc88773f0e4f1c
+          thorough:
+            - path: .claude/agents/fixer.md
+              source: fix/claude-code/levels/thorough/_claude/agents/fixer.md
+              sha256: f3b28f85b4c64d30c93a4668e349472108f795ed419db3f2f7c0096924a6b7a6
+        agents:
+          - id: fixer
+            levels:
+              economy:
+                model: haiku
+                effort: medium
+              balanced:
+                model: sonnet
+                effort: medium
+              thorough:
+                model: opus
+                effort: high
         notes: []
       copilot:
         files:
+          - path: .github/agents/fixer.agent.md
+            source: fix/copilot/files/_github/agents/fixer.agent.md
+            sha256: 05d3ab158791f5b311254a46b8d921ed05e283f4fbfa9a64fb32a129bb0d192c
           - path: .github/instructions/code.instructions.md
             source: fix/copilot/files/_github/instructions/code.instructions.md
             sha256: 454df8c1a9242ae157807b018a9aef67dd67fb7325263b0b46b0b8ddf578012f
@@ -590,9 +724,38 @@ bundles:
                 source: fix/copilot/optional/playwright/_vscode/mcp.json
                 sha256: da629a683ea7a4a9178af16d8e019f03726a7b6702ea07ea7019889f26073011
                 merge: true
-        notes: []
+        levels:
+          economy:
+            - path: .github/agents/fixer.agent.md
+              source: fix/copilot/levels/economy/_github/agents/fixer.agent.md
+              sha256: 3428f6371a3ce024243e93f9a260904da262d1a0321f05c2e7d2a8edf71874bf
+          balanced:
+            - path: .github/agents/fixer.agent.md
+              source: fix/copilot/levels/balanced/_github/agents/fixer.agent.md
+              sha256: 3b5465d176e7e5235b4cdde2f4bfcc39c2fc98ec3f26345911383086d9c73cbf
+          thorough:
+            - path: .github/agents/fixer.agent.md
+              source: fix/copilot/levels/thorough/_github/agents/fixer.agent.md
+              sha256: 7e2af506b76e8dfc335a91e4834b0c7f88ef6a46dd1d1502156132d3ea3ca5b2
+        agents:
+          - id: fixer
+            levels:
+              economy:
+                model: claude-haiku-5.5, or claude-haiku-4.5
+                effort: medium
+              balanced:
+                model: claude-sonnet-5.6, or claude-sonnet-5.5
+                effort: medium
+              thorough:
+                model: claude-opus-5.6, or claude-opus-5.5
+                effort: high
+        notes:
+          - The work stays in your session. For one of its own, ask that the agent "fixer" does it.
       copilot-cli:
         files:
+          - path: .github/agents/fixer.agent.md
+            source: fix/copilot-cli/files/_github/agents/fixer.agent.md
+            sha256: 05d3ab158791f5b311254a46b8d921ed05e283f4fbfa9a64fb32a129bb0d192c
           - path: .github/instructions/code.instructions.md
             source: fix/copilot-cli/files/_github/instructions/code.instructions.md
             sha256: 454df8c1a9242ae157807b018a9aef67dd67fb7325263b0b46b0b8ddf578012f
@@ -621,13 +784,42 @@ bundles:
                 source: fix/copilot-cli/optional/playwright/_github/mcp.json
                 sha256: 6e95bdbf60cf51a68915d4f81ee1b16f3c6a67c32eba5d8e5d17c653b40ae235
                 merge: true
+        levels:
+          economy:
+            - path: .github/agents/fixer.agent.md
+              source: fix/copilot-cli/levels/economy/_github/agents/fixer.agent.md
+              sha256: 3428f6371a3ce024243e93f9a260904da262d1a0321f05c2e7d2a8edf71874bf
+          balanced:
+            - path: .github/agents/fixer.agent.md
+              source: fix/copilot-cli/levels/balanced/_github/agents/fixer.agent.md
+              sha256: 3b5465d176e7e5235b4cdde2f4bfcc39c2fc98ec3f26345911383086d9c73cbf
+          thorough:
+            - path: .github/agents/fixer.agent.md
+              source: fix/copilot-cli/levels/thorough/_github/agents/fixer.agent.md
+              sha256: 7e2af506b76e8dfc335a91e4834b0c7f88ef6a46dd1d1502156132d3ea3ca5b2
+        agents:
+          - id: fixer
+            levels:
+              economy:
+                model: claude-haiku-5.5, or claude-haiku-4.5
+                effort: medium
+              balanced:
+                model: claude-sonnet-5.6, or claude-sonnet-5.5
+                effort: medium
+              thorough:
+                model: claude-opus-5.6, or claude-opus-5.5
+                effort: high
         notes:
           - It has no prompt files. Ask for a skill by its name instead.
+          - The work stays in your session. For one of its own, ask that the agent "fixer" does it.
       opencode:
         files:
+          - path: .opencode/agents/fixer.md
+            source: fix/opencode/files/_opencode/agents/fixer.md
+            sha256: 3200ccdfac7826eea779bfa6ad95a8e0be9673326d1f3cbe773f43d6af643916
           - path: .opencode/commands/fix.md
             source: fix/opencode/files/_opencode/commands/fix.md
-            sha256: 86029076609b1d7672616497cb97081b79c3ad4682b17d4a1c7186379cc6d8d8
+            sha256: 9e0ecdc74232ac9d1bf318d7a6185a6d268ab90e12f97d95141bf0fa66cd95a9
           - path: .opencode/rules/code.md
             source: fix/opencode/files/_opencode/rules/code.md
             sha256: 8788cd3a705d3df1aa5074e4d3e429658d341a2eecbf6b7a9bb77e06031de4f0
@@ -660,7 +852,33 @@ bundles:
                 source: fix/opencode/optional/playwright/opencode.json
                 sha256: 6876acd8b8d707fd37fb729f3c50d2c1880c25785a473301652eea3d2b0490d2
                 merge: true
-        notes: []
+        levels:
+          economy:
+            - path: .opencode/agents/fixer.md
+              source: fix/opencode/levels/economy/_opencode/agents/fixer.md
+              sha256: 1caf1bcc41031000229b8f67f81ab30decb50aa6e4eddbe90e50c20d7a78d90f
+          balanced:
+            - path: .opencode/agents/fixer.md
+              source: fix/opencode/levels/balanced/_opencode/agents/fixer.md
+              sha256: ae40a1adb71b60d2c0124ec023c0fb3f4c58cc9c0d2a1dac16575a0d1d65e95b
+          thorough:
+            - path: .opencode/agents/fixer.md
+              source: fix/opencode/levels/thorough/_opencode/agents/fixer.md
+              sha256: 5b5cc8ed60f6d2223f1c5e23f14fb732b8253b4d067d4a8a6d00c21a95ead603
+        agents:
+          - id: fixer
+            levels:
+              economy:
+                model: anthropic/claude-haiku-5-5
+                effort: medium
+              balanced:
+                model: anthropic/claude-sonnet-5-6
+                effort: medium
+              thorough:
+                model: anthropic/claude-opus-5-6
+                effort: high
+        notes:
+          - With a cost level, its agents use models of Anthropic, so OpenCode needs that provider. Without a level they use the model of your session.
     mcps:
       - id: playwright
         description: A browser that the agent can use to try a page. It opens any address that the agent names
@@ -674,10 +892,10 @@ bundles:
         files:
           - path: .claude/agents/reviewer.md
             source: review/claude-code/files/_claude/agents/reviewer.md
-            sha256: ff4113305f08dfc943fd30b35000303cb54298f675fa9d0c92329547bebf3f58
+            sha256: 007a7b9f8dc9566d4e8ec2adfb24d7e94505e2f6dc08a3c771444ca1f49e4f0f
           - path: .claude/commands/review.md
             source: review/claude-code/files/_claude/commands/review.md
-            sha256: 1305d467399e11a51919208f63b26e4e9572e39aef771f843d3ffac3e7a0ed11
+            sha256: 3c775ed8f99c15921348bb02dc8ca4ed6e55863c9542d28eef916c31a262f8ed
           - path: .claude/rules/security.md
             source: review/claude-code/files/_claude/rules/security.md
             sha256: 5034ce6185449480cb33c4a61cb11d244e91b775eba560e1fdf6e3151cfdbce2
@@ -718,12 +936,37 @@ bundles:
                 source: review/claude-code/optional/github/_mcp.json
                 sha256: 304265add8ab19dd63e2bb2e7544593f19917069e3d8603f1104a1d6db58c65c
                 merge: true
+        levels:
+          economy:
+            - path: .claude/agents/reviewer.md
+              source: review/claude-code/levels/economy/_claude/agents/reviewer.md
+              sha256: cf1aaef5c2cfdeda5cb6ec34e94171a3e5e6fa8ec9084f8f9b8ddd250bfd4289
+          balanced:
+            - path: .claude/agents/reviewer.md
+              source: review/claude-code/levels/balanced/_claude/agents/reviewer.md
+              sha256: d3804a113a78649597196400bb78c8961a7fdf07ab8ddd6745f7815bfbfc1be3
+          thorough:
+            - path: .claude/agents/reviewer.md
+              source: review/claude-code/levels/thorough/_claude/agents/reviewer.md
+              sha256: cc472a1d93d2f9730f3a7210c44fb2048d2d351fcd46913544733c12cd8c0977
+        agents:
+          - id: reviewer
+            levels:
+              economy:
+                model: haiku
+                effort: medium
+              balanced:
+                model: sonnet
+                effort: medium
+              thorough:
+                model: opus
+                effort: high
         notes: []
       copilot:
         files:
           - path: .github/agents/reviewer.agent.md
             source: review/copilot/files/_github/agents/reviewer.agent.md
-            sha256: f994126e7a24f701bb7664040193a502ca37d36f553c3a0320f5a6112d5ea69d
+            sha256: b58d57011501f5244b1e30f58096becbedd28a294493d7f96ec7ca0e6d09f3e6
           - path: .github/instructions/security.instructions.md
             source: review/copilot/files/_github/instructions/security.instructions.md
             sha256: 9448bda9c77ee4a243afba8af7192593e527e7f6c16e075fe163523f108f7e7e
@@ -767,12 +1010,38 @@ bundles:
                 source: review/copilot/optional/github/_vscode/mcp.json
                 sha256: 173e7d6f5a0a1751d8705c4f96d770b775b0295eaeb9646d6a74946d154c0c5f
                 merge: true
-        notes: []
+        levels:
+          economy:
+            - path: .github/agents/reviewer.agent.md
+              source: review/copilot/levels/economy/_github/agents/reviewer.agent.md
+              sha256: 223f5852f616246ebc243acf64cb1adc6e62fd7b8f4cb06e9dc9df4e50607c73
+          balanced:
+            - path: .github/agents/reviewer.agent.md
+              source: review/copilot/levels/balanced/_github/agents/reviewer.agent.md
+              sha256: 32923fa4e0e2425b8e02c515e11ed53607098cfaa18e5eb9f7b745c097a75f7d
+          thorough:
+            - path: .github/agents/reviewer.agent.md
+              source: review/copilot/levels/thorough/_github/agents/reviewer.agent.md
+              sha256: 932989a2c84c3bc98eba3bd3160f2e5ff617ed29606637331cbb0f106bb39f63
+        agents:
+          - id: reviewer
+            levels:
+              economy:
+                model: claude-haiku-5.5, or claude-haiku-4.5
+                effort: medium
+              balanced:
+                model: claude-sonnet-5.6, or claude-sonnet-5.5
+                effort: medium
+              thorough:
+                model: claude-opus-5.6, or claude-opus-5.5
+                effort: high
+        notes:
+          - The work stays in your session. For one of its own, ask that the agent "reviewer" does it.
       copilot-cli:
         files:
           - path: .github/agents/reviewer.agent.md
             source: review/copilot-cli/files/_github/agents/reviewer.agent.md
-            sha256: f994126e7a24f701bb7664040193a502ca37d36f553c3a0320f5a6112d5ea69d
+            sha256: b58d57011501f5244b1e30f58096becbedd28a294493d7f96ec7ca0e6d09f3e6
           - path: .github/instructions/security.instructions.md
             source: review/copilot-cli/files/_github/instructions/security.instructions.md
             sha256: 9448bda9c77ee4a243afba8af7192593e527e7f6c16e075fe163523f108f7e7e
@@ -813,16 +1082,42 @@ bundles:
                 source: review/copilot-cli/optional/github/_github/mcp.json
                 sha256: fb21ae67b9a28bed895ed372a5f4eaaf6c227c65f3124355143fdc65c7cd66b2
                 merge: true
+        levels:
+          economy:
+            - path: .github/agents/reviewer.agent.md
+              source: review/copilot-cli/levels/economy/_github/agents/reviewer.agent.md
+              sha256: 223f5852f616246ebc243acf64cb1adc6e62fd7b8f4cb06e9dc9df4e50607c73
+          balanced:
+            - path: .github/agents/reviewer.agent.md
+              source: review/copilot-cli/levels/balanced/_github/agents/reviewer.agent.md
+              sha256: 32923fa4e0e2425b8e02c515e11ed53607098cfaa18e5eb9f7b745c097a75f7d
+          thorough:
+            - path: .github/agents/reviewer.agent.md
+              source: review/copilot-cli/levels/thorough/_github/agents/reviewer.agent.md
+              sha256: 932989a2c84c3bc98eba3bd3160f2e5ff617ed29606637331cbb0f106bb39f63
+        agents:
+          - id: reviewer
+            levels:
+              economy:
+                model: claude-haiku-5.5, or claude-haiku-4.5
+                effort: medium
+              balanced:
+                model: claude-sonnet-5.6, or claude-sonnet-5.5
+                effort: medium
+              thorough:
+                model: claude-opus-5.6, or claude-opus-5.5
+                effort: high
         notes:
           - It has no prompt files. Ask for a skill by its name instead.
+          - The work stays in your session. For one of its own, ask that the agent "reviewer" does it.
       opencode:
         files:
           - path: .opencode/agents/reviewer.md
             source: review/opencode/files/_opencode/agents/reviewer.md
-            sha256: e27c09fda9932e8f40d9ab1718b7b007328d2fd378e8a77ff9db53398b696658
+            sha256: 6b8632b55cc5d59097503d2744494bc175189d501773c233916811919cea4ea6
           - path: .opencode/commands/review.md
             source: review/opencode/files/_opencode/commands/review.md
-            sha256: 475b0cb2012b38ecddc12256ff045628f2299fd73d8f36f2d1486e75b20a68e9
+            sha256: 0c5967cce2f9456bd41fbcbb7be331d3d25bc549781aa45fda20ed93f6621a29
           - path: .opencode/rules/security.md
             source: review/opencode/files/_opencode/rules/security.md
             sha256: 5034ce6185449480cb33c4a61cb11d244e91b775eba560e1fdf6e3151cfdbce2
@@ -867,7 +1162,33 @@ bundles:
                 source: review/opencode/optional/github/opencode.json
                 sha256: 28c361d2ac7141cfd1f7c4e99cd406784b9c8eb0c7eb1b0bbe7c91e469bd506d
                 merge: true
-        notes: []
+        levels:
+          economy:
+            - path: .opencode/agents/reviewer.md
+              source: review/opencode/levels/economy/_opencode/agents/reviewer.md
+              sha256: 27d63b4813e98c4eb988c7fc3554b3840ba5fc3076fde4c9cd95bdb06fe95065
+          balanced:
+            - path: .opencode/agents/reviewer.md
+              source: review/opencode/levels/balanced/_opencode/agents/reviewer.md
+              sha256: e8699f1a78eb7cbeff172f43ead8b524aad0d66c35b47902e3cd84e70efae325
+          thorough:
+            - path: .opencode/agents/reviewer.md
+              source: review/opencode/levels/thorough/_opencode/agents/reviewer.md
+              sha256: a118c44e68dad03b946b488602575cdc9cd7fca337559244bf19ab32196ddd06
+        agents:
+          - id: reviewer
+            levels:
+              economy:
+                model: anthropic/claude-haiku-5-5
+                effort: medium
+              balanced:
+                model: anthropic/claude-sonnet-5-6
+                effort: medium
+              thorough:
+                model: anthropic/claude-opus-5-6
+                effort: high
+        notes:
+          - With a cost level, its agents use models of Anthropic, so OpenCode needs that provider. Without a level they use the model of your session.
     mcps:
       - id: context7
         description: Current documentation of libraries. It receives your questions, so do not put private code in them

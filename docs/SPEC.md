@@ -17,9 +17,9 @@ Fields with `?` can be left out.
 
 | Folder | Fields after `kind`, `id` and `description` |
 | --- | --- |
-| `agents/` | `can` (from `read`, `search`, `edit`, `shell`, `web`), `skills?`, `instructions` |
+| `agents/` | `can` (from `read`, `search`, `edit`, `shell`, `web`), `skills?`, `levels`, `instructions` |
 | `mcps/` | `url` with `token?`, or `command` with `env?` |
-| `prompts/` | `argument_hint?`, `text` (`$ARGUMENTS` is what the person adds) |
+| `prompts/` | `argument_hint?`, `agent?` (does the work in a session of its own), `text` (`$ARGUMENTS` is what the person adds) |
 | `rules/` | `title`, `applies_to?` (patterns without `,` and `{}`), `rules` |
 | `skills/` | `title`, `input`, `rules?`, `steps`, `output` with `schema`, `example`, `check`, `rules?` |
 | `snippets/` | `text` |
@@ -29,6 +29,8 @@ Fields with `?` can be left out.
 | `trials/` | `bundle`, `prompt`, `files`, `change?` (on a branch), `is?` (fields of the result), `finds?` and `avoids?` (patterns in the answer), `leaves?` (patterns in files), `proof?` (tests that the agent never sees) |
 
 `harness.yml` has `kind`, `name`, `version` and `bundles`. A bundle has `id`, `step`, `description`, the lists `skills`, `agents`, `rules`, `prompts` and `mcps`, then `optional.mcps` and `conflicts`.
+
+`levels` of an agent has `economy`, `balanced` and `thorough`, each with `model` (`small`, `standard` or `strong`) and `effort` (`low`, `medium`, `high`, `xhigh` or `max`). The names of the models are only in `MODELS` of `src/render.ts`.
 
 A text uses a snippet as `{{snippet:ID}}`. A skill can also use `{{asset:FILE}}` and `{{template:ID}}`: the file goes with the skill, and the text gets a link to it.
 
@@ -50,13 +52,16 @@ Assets, templates and tools go in the folder of the skill that uses them.
 
 ## What Forge reads
 
-`built/index.yml` lists each bundle with its step and, for each environment, its files: `path` in the workspace, `source` in `built/`, and `sha256`. A file with `merge` is JSON that the workspace can have already, so only the missing keys are added. `optional` has what a person can choose, and `mcps` the variables that they must set.
+`built/index.yml` lists each bundle with its step and, for each environment, its files: `path` in the workspace, `source` in `built/`, and `sha256`. A file with `merge` is JSON that the workspace can have already, so only the missing keys are added. `optional` has what a person can choose, and `mcps` the variables that they must set. `levels` has the files of each cost level, which take the place of those with the same path in `files`. `agents` says which model and effort each level gives an agent, only for people to read. A Forge that does not know levels installs `files`: agents with the model of the session.
 
 ## Limits of the environments
 
 - OpenCode loads rules for all files. The text says for which ones they count.
 - Copilot CLI has no prompt files. The skill does the same.
+- Copilot cannot start a prompt in a session of its own, so `agent` changes nothing there.
 - An agent with `shell` can change files, also when it has no `edit`. Its text forbids it, but nothing stops it.
+- An agent in a session of its own cannot ask the person. When something is missing, it stops and says what.
+- With a cost level, the agents of OpenCode need the provider Anthropic. Claude Code and Copilot take another model when one is not available.
 - OpenCode also reads `.claude/skills`. A workspace with both gets each skill twice, with the same text.
 
 ## How it fits with Forge

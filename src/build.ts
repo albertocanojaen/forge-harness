@@ -22,7 +22,7 @@ export function buildAll(catalog: Catalog): File[] {
     conflicts: one.conflicts,
     environments: Object.fromEntries(
       ENVIRONMENTS.map((environment) => {
-        const { files, optional, notes } = render(catalog, one, environment);
+        const { files, optional, levels, agents, notes } = render(catalog, one, environment);
         const save = (folder: string, outputs: Output[]) =>
           outputs.map(({ path, content, merge }) => {
             const source = `${one.id}/${environment}/${folder}/${stored(path)}`;
@@ -37,6 +37,13 @@ export function buildAll(catalog: Catalog): File[] {
               id,
               files: save(`optional/${id}`, outputs),
             })),
+            // A Forge that knows no levels does not read this, and installs `files`.
+            ...(Object.keys(levels).length > 0 && {
+              levels: Object.fromEntries(
+                Object.entries(levels).map(([level, all]) => [level, save(`levels/${level}`, all)]),
+              ),
+              agents,
+            }),
             notes,
           },
         ];
