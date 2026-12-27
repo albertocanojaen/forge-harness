@@ -26,6 +26,8 @@ export type Rendered = {
   optional: Record<string, Output[]>;
   /** The files that a level has instead of those with the same path in `files`. */
   levels: Partial<Record<Level, File[]>>;
+  /** What each level gives an agent, in the words of this environment. Only for people to read. */
+  agents: { id: string; levels: Partial<Record<Level, { model: string; effort: string }>> }[];
   /** What this environment cannot do, for a person. */
   notes: string[];
 };
@@ -81,6 +83,7 @@ const OPENCODE_SECRETS = [
 
 type Target = {
   skills: string;
+  model: (name: (typeof MODELS)[Setup["model"]]) => string;
   agent: (agent: Agent) => File;
   rule: (rule: Rule) => Output[];
   /** It cannot start a prompt in a session of its own, so its files are the same without an agent. */
@@ -124,6 +127,7 @@ const server = (one: Mcp, variable: (name: string) => string, local: object) => 
 const TARGETS: Record<Environment, Target> = {
   "claude-code": {
     skills: ".claude/skills",
+    model: ({ claude }) => claude,
     agent: ({ id, description, can, skills, setup, body }) => ({
       path: `.claude/agents/${id}.md`,
       content: markdown(
@@ -163,6 +167,7 @@ const TARGETS: Record<Environment, Target> = {
   },
   copilot: {
     skills: ".github/skills",
+    model: ({ copilot }) => copilot.join(", or "),
     oneSession: true,
     agent: copilotAgent,
     rule: copilotRule,
@@ -184,6 +189,7 @@ const TARGETS: Record<Environment, Target> = {
   },
   "copilot-cli": {
     skills: ".github/skills",
+    model: ({ copilot }) => copilot.join(", or "),
     oneSession: true,
     agent: copilotAgent,
     rule: copilotRule,
@@ -199,6 +205,7 @@ const TARGETS: Record<Environment, Target> = {
   },
   opencode: {
     skills: ".opencode/skills",
+    model: ({ opencode }) => opencode,
     levelNote:
       "With a cost level, its agents use models of Anthropic, so OpenCode needs that provider. Without a level they use the model of your session.",
     agent: ({ id, description, can, setup, body }) => ({
@@ -371,6 +378,15 @@ export function render(catalog: Catalog, one: Bundle, environment: Environment):
               agents.map((agent) => target.agent({ ...agent, setup: agent.levels[level] })),
             ]),
           ),
+    agents: agents.map(({ id, levels }) => ({
+      id,
+      levels: Object.fromEntries(
+        LEVELS.map((level) => {
+          const { model, effort } = levels[level];
+          return [level, { model: target.model(MODELS[model]), effort }];
+        }),
+      ),
+    })),
     notes: [
       ...(!prompt && one.prompts.length > 0
         ? ["It has no prompt files. Ask for a skill by its name instead."]

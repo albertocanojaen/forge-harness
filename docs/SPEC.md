@@ -52,7 +52,7 @@ Assets, templates and tools go in the folder of the skill that uses them.
 
 ## What Forge reads
 
-`built/index.yml` lists each bundle with its step and, for each environment, its files: `path` in the workspace, `source` in `built/`, and `sha256`. A file with `merge` is JSON that the workspace can have already, so only the missing keys are added. `optional` has what a person can choose, and `mcps` the variables that they must set. `levels` has the files of each cost level, which take the place of those with the same path in `files`. A Forge that does not know levels installs `files`: agents with the model of the session.
+`built/index.yml` lists each bundle with its step and, for each environment, its files: `path` in the workspace, `source` in `built/`, and `sha256`. A file with `merge` is JSON that the workspace can have already, so only the missing keys are added. `optional` has what a person can choose, and `mcps` the variables that they must set. `levels` has the files of each cost level, which take the place of those with the same path in `files`. `agents` says which model and effort each level gives an agent, only for people to read. A Forge that does not know levels installs `files`: agents with the model of the session.
 
 ## Limits of the environments
 
