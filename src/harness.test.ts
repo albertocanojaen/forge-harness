@@ -8,7 +8,7 @@ import { z } from "zod";
 import { buildAll } from "./build.ts";
 import { loadCatalog } from "./load.ts";
 import { join as joinJson, render } from "./render.ts";
-import { ENVIRONMENTS, type Environment, KINDS } from "./schema.ts";
+import { ENVIRONMENTS, type Environment, KINDS, LEVELS } from "./schema.ts";
 import { jsonIn, judge } from "./try.ts";
 
 const root = join(import.meta.dirname, "..");
@@ -245,8 +245,12 @@ describe("packaging", () => {
     const built = buildAll(catalog);
     const index = parse(built.at(-1)?.content ?? "");
     const listed = index.bundles.flatMap(({ environments }: { environments: object }) =>
-      Object.values(environments).flatMap(({ files, optional }) =>
-        [files, ...optional.map((one: { files: unknown }) => one.files)].flat(),
+      Object.values(environments).flatMap(({ files, optional, levels = {} }) =>
+        [
+          files,
+          ...optional.map((one: { files: unknown }) => one.files),
+          ...Object.values(levels),
+        ].flat(),
       ),
     );
     expect(listed.map(({ source }: { source: string }) => source).sort()).toEqual(
@@ -256,6 +260,60 @@ describe("packaging", () => {
         .sort(),
     );
     expect(built.some(({ path }) => /(^|\/)\./.test(path))).toBe(false);
+  });
+});
+
+describe("cost levels", () => {
+  const agentOf = (name: Environment, level?: (typeof LEVELS)[number]) => {
+    const { files, levels } = review(name);
+    const all = (level ? levels[level] : files) ?? [];
+    return fieldsOf(all.find(({ path }) => path.includes("/agents/reviewer"))?.content);
+  };
+
+  it("AC1 AC2 of #7 every environment has both fields, in its own words", () => {
+    expect(LEVELS.map((level) => agentOf("claude-code", level))).toMatchObject([
+      { model: "haiku", effort: "medium" },
+      { model: "sonnet", effort: "medium" },
+      { model: "opus", effort: "high" },
+    ]);
+    for (const name of ["copilot", "copilot-cli"] as const) {
+      expect(agentOf(name, "thorough")).toMatchObject({
+        model: ["claude-opus-5.6", "claude-opus-5.5"],
+        "reasoning-effort": "high",
+      });
+    }
+    expect(agentOf("opencode", "economy").model).toBe("anthropic/claude-haiku-5-5#medium");
+    expect(review("opencode").notes).toEqual([expect.stringContaining("needs that provider")]);
+    expect(render(catalog, bundle("typescript"), "opencode")).toMatchObject({
+      ...{ levels: {}, notes: [] },
+    });
+  });
+
+  it("AC1 of #7 a level changes only the model and the effort", () => {
+    for (const environment of ENVIRONMENTS) {
+      for (const level of LEVELS) {
+        const { model, effort, "reasoning-effort": other, ...rest } = agentOf(environment, level);
+        expect([model, effort ?? other ?? model]).not.toContain(undefined);
+        expect(rest).toEqual(agentOf(environment));
+      }
+    }
+  });
+
+  it("AC3 of #7 the files without a level name no model, and the format is the same", () => {
+    const index = parse(buildAll(catalog).at(-1)?.content ?? "");
+    expect(index.format).toBe(1);
+    for (const environment of ENVIRONMENTS) {
+      const fields = Object.keys(agentOf(environment));
+      for (const one of ["model", "effort", "reasoning-effort"]) expect(fields).not.toContain(one);
+    }
+  });
+
+  it("AC4 of #7 only src/render.ts has the names of models", () => {
+    const names = /haiku|sonnet|opus/i;
+    for (const path of ["src/build.ts", "src/schema.ts", "src/load.ts", "harness.yml"]) {
+      expect([path, names.test(readFileSync(join(root, path), "utf8"))]).toEqual([path, false]);
+    }
+    for (const one of catalog.agents.values()) expect(JSON.stringify(one)).not.toMatch(names);
   });
 });
 
