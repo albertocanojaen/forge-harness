@@ -1,0 +1,10 @@
+kind: choice
+skill: write-brief
+starts:
+  - "I have an idea for an app that lends tools between neighbours. Help me find out what it should be."
+  - "Who is this product for, and what can the first version leave out? Write it down with me."
+  - "Quiero crear una app para reservar pistas de pádel. Ayúdame a definir qué es y para quién."
+not:
+  - says: "We know what the shop does. Should it be one app or two, and which database?"
+    instead: decide-architecture
+  - says: "Write the README of this repo."

@@ -1,0 +1,10 @@
+kind: choice
+skill: prepare-release
+starts:
+  - "Is version 1.4 ready for production?"
+  - "We want to deploy tonight. Check that nothing is missing and how we go back."
+  - "Comprueba si podemos sacar la versión 2.0 a producción."
+not:
+  - says: "The sprint is over. What is done and what is not?"
+    instead: close-sprint
+  - says: "Which version is in package.json?"

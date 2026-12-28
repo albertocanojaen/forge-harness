@@ -1,11 +1,20 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { z } from "zod";
 import { buildAll } from "./build.ts";
+import { requestsOf, startedIn, wordsOf } from "./choose.ts";
 import { loadCatalog } from "./load.ts";
 import { join as joinJson, render } from "./render.ts";
 import { ENVIRONMENTS, type Environment, KINDS, LEVELS } from "./schema.ts";
@@ -108,12 +117,32 @@ describe("structure", () => {
       "bundle: x",
       'no bundle "x"',
     ],
+    [
+      "AC1 of #13 a sentence for a skill that is not there",
+      "choices/fix-bug.yml",
+      "instead: review-changes",
+      "instead: check-style",
+      'choices/fix-bug.yml: there is no skill "check-style"',
+    ],
+    [
+      "AC1 of #13 the same sentence twice",
+      "choices/fix-bug.yml",
+      "Look at my branch before I open the pull request.",
+      "Review my branch before a colleague does.",
+      "is also in choices/fix-bug.yml",
+    ],
     ["text that is not YAML", "rules/tests.yml", "rules:", "rules: [", "this is not YAML"],
   ];
   it.each(wrong)("refuses %s", (_, path, from, to, message) => {
     expect(read(path)).toContain(from);
     put(path, read(path).replaceAll(from, to));
     expect(loadCatalog(folder).problems.join("\n")).toContain(message);
+  });
+  it("AC1 of #13 refuses a skill without sentences", () => {
+    rmSync(join(folder, "choices/fix-bug.yml"));
+    expect(loadCatalog(folder).problems).toEqual([
+      "skills/fix-bug.yml: write the sentences that start it in choices/fix-bug.yml",
+    ]);
   });
   it("refuses what nothing uses, and files that are not definitions", () => {
     put("assets/old.txt", "x");
@@ -365,6 +394,62 @@ describe("cost levels", () => {
       expect([path, names.test(readFileSync(join(root, path), "utf8"))]).toEqual([path, false]);
     }
     for (const one of catalog.agents.values()) expect(JSON.stringify(one)).not.toMatch(names);
+  });
+});
+
+describe("choices", () => {
+  const line = (name: string, input: object) =>
+    JSON.stringify({
+      type: "assistant",
+      message: { content: [{ type: "tool_use", name, input }] },
+    });
+
+  it("AC2 of #13 knows which skill started, also through the prompt of its bundle", () => {
+    const started = (name: string, input: object) => startedIn(catalog, line(name, input));
+    expect(started("Skill", { skill: "fix-bug" })).toBe("fix-bug");
+    expect(started("Skill", { skill: "/fix" })).toBe("fix-bug");
+    expect(started("Skill", { skill: "pdf" })).toBe("pdf");
+    expect(started("Read", { file_path: "README.md" })).toBeUndefined();
+    expect(startedIn(catalog, "no JSON")).toBeUndefined();
+    expect(startedIn(catalog, '{"type":"result"}')).toBeUndefined();
+  });
+
+  it("AC2 of #13 says which one started and which one should have", () => {
+    const [first, ...rest] = requestsOf(catalog, ["fix-bug"]);
+    const none = rest.at(-1);
+    if (!first || !none) expect.fail();
+    expect(wordsOf(first, "fix-bug")).toBe(`ok    fix-bug: ${first.says}`);
+    expect(wordsOf(first, undefined)).toBe(`WRONG no skill, not fix-bug: ${first.says}`);
+    expect(wordsOf(none, "fix-bug")).toBe(`WRONG fix-bug, not any: ${none.says}`);
+    expect(requestsOf(catalog).length).toBeGreaterThan(rest.length + 1);
+  });
+
+  it("AC3 of #13 says the largest cost first, and starts nothing without a yes", () => {
+    const { status, stdout } = spawnSync(
+      process.execPath,
+      [join(root, "src/choose.ts"), "fix-bug"],
+      // Without a PATH, a started agent would be an error in the output.
+      { encoding: "utf8", input: "n\n", env: {} },
+    );
+    expect(status).toBe(0);
+    expect(stdout).toContain("5 sentences, each at most $0.30: together at most $1.50");
+    expect(stdout).not.toMatch(/ERROR|right\./);
+  });
+
+  it("AC4 of #13 stops the agent when a skill starts", () => {
+    const fake = [
+      "#!/bin/sh",
+      `echo '${line("Skill", { skill: "fix-bug" })}'`,
+      `sleep 1; echo more >> "${folder}/work"`,
+    ];
+    writeFileSync(join(folder, "claude"), fake.join("\n"), { mode: 0o755 });
+    const { stdout } = spawnSync(
+      process.execPath,
+      [join(root, "src/choose.ts"), "--yes", "fix-bug"],
+      { encoding: "utf8", env: { ...process.env, PATH: `${folder}:${process.env.PATH}` } },
+    );
+    expect(stdout).toContain("3 of 5 right.");
+    expect(existsSync(join(folder, "work"))).toBe(false);
   });
 });
 
