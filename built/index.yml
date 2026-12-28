@@ -2193,7 +2193,7 @@ bundles:
         files:
           - path: .claude/rules/login.md
             source: login/claude-code/files/_claude/rules/login.md
-            sha256: 22d783dbdcb7bd61247005b38527a55077221d4403bc0f70fdb986da638829e7
+            sha256: 5238fd33bf734b8a8baa8d614e036b0331d3b7063fe9f3811a8c9876d6393be9
         optional:
           - id: context7
             files:
@@ -2206,7 +2206,7 @@ bundles:
         files:
           - path: .github/instructions/login.instructions.md
             source: login/copilot/files/_github/instructions/login.instructions.md
-            sha256: ca35aafd6c87962cf41b4feea71cf1edfe93d09bab08bcee6cfe0ef981af6d40
+            sha256: 4f08be233e1245307a17efca36db2ee346f3657563e1e5d1874614acdca2dbe4
         optional:
           - id: context7
             files:
@@ -2219,7 +2219,7 @@ bundles:
         files:
           - path: .github/instructions/login.instructions.md
             source: login/copilot-cli/files/_github/instructions/login.instructions.md
-            sha256: ca35aafd6c87962cf41b4feea71cf1edfe93d09bab08bcee6cfe0ef981af6d40
+            sha256: 4f08be233e1245307a17efca36db2ee346f3657563e1e5d1874614acdca2dbe4
         optional:
           - id: context7
             files:
@@ -2232,7 +2232,7 @@ bundles:
         files:
           - path: .opencode/rules/login.md
             source: login/opencode/files/_opencode/rules/login.md
-            sha256: bd5f4a77a35fdf3ed9c17e62c80c30e1256ed955195befd91ac36357c898b324
+            sha256: 7eba23f4376c164d2dcca64b64746d14c6cc634198ba629ebf7edae5c7daad76
           - path: opencode.json
             source: login/opencode/files/opencode.json
             sha256: 090db20598c08c1d4f0aa8652db83e627f96af7916f25a91739c05be04d64fb0

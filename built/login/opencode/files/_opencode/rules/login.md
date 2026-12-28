@@ -11,5 +11,5 @@ This counts only for files like `**/login/**`, `**/auth/**`, `**/auth.ts`, `**/s
 - A new password ends the other sessions. Set `revokeSessionsOnPasswordReset`, and send `revokeOtherSessions` when a person changes it.
 - A field of a user that the server decides, such as a role, has `input: false`. Without it, a person can choose the value when they register.
 - A plugin or a new way to log in can need new tables or fields. `auth generate` writes them in the schema of Prisma, and Prisma makes the migration. `auth migrate` does not work with Prisma.
-- The limit of tries counts in the memory of one process. With several of them, set `rateLimit.storage`, and add the table that `"database"` needs. It reads the address of a person from a header, so `ipAddressHeaders` names only one that your proxy always replaces.
+- The limit of tries counts in the memory of one process. With several of them, set `rateLimit.storage`, and add the table that `"database"` needs. It reads the address of a person from a header, so `ipAddressHeaders` names only one that your proxy really sets and always replaces. Behind Caddy, the default `x-forwarded-for` is right.
 - A provider in `trustedProviders` can open an account that has the same email, also when it never checked that email. Leave the list empty, unless you know that it checks.
