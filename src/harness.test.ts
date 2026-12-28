@@ -314,13 +314,13 @@ describe("packaging", () => {
 });
 
 describe("an agent of its own", () => {
-  const OWN = { build: "builder", fix: "fixer", review: "reviewer" };
+  const OWN = { build: "builder", fix: "fixer", review: "reviewer", verify: "verifier" };
   const command = (name: string, environment: Environment, path: string) => {
     const { files, notes } = render(catalog, bundle(name), environment);
     return { notes, fields: fieldsOf(files.find((one) => one.path === path)?.content) };
   };
 
-  it("AC1 of #6 build, fix and review run in their own agent, and the session waits for it", () => {
+  it("AC1 of #6 build, fix, review and verify run in their own agent, and the session waits for it", () => {
     for (const [name, agent] of Object.entries(OWN)) {
       expect(bundle(name).agents).toContain(agent);
       const claude = command(name, "claude-code", `.claude/commands/${name}.md`);
@@ -591,7 +591,9 @@ describe("behavior", () => {
   });
 
   it("a bundle for a part of the stack counts only for the files of that part", () => {
-    const stack = catalog.harness.bundles.filter(({ skills }) => skills.length === 0);
+    const stack = catalog.harness.bundles.filter(
+      ({ skills, prompts }) => skills.length + prompts.length === 0,
+    );
     expect(stack.map(({ id }) => id)).toContain("typescript");
     for (const { id, rules } of stack) {
       const open = rules.filter((name) => !catalog.rules.get(name)?.applies_to);
