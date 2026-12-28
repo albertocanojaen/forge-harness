@@ -21,6 +21,11 @@ const REPO = {
     "export const total = (lines) => lines.reduce((sum, one) => sum + one.cents, 0);\n",
 };
 
+/** Not committed, because some sentences are about a change. */
+const CHANGE = {
+  "src/cart.js": `${REPO["src/cart.js"]}export const withDiscount = (lines, percent) => total(lines) * (1 + percent / 100);\n`,
+};
+
 /** `expected` is undefined when no skill of the catalog should start. */
 export type Request = { says: string; of: string; expected: string | undefined };
 
@@ -34,14 +39,30 @@ export function requestsOf(catalog: Catalog, names: string[] = []): Request[] {
     ]);
 }
 
-/** The skill that one line of the output starts. A prompt counts as the skill of its bundle. */
-export function startedIn(catalog: Catalog, line: string): string | undefined {
-  let event: { type?: unknown; message?: { content?: unknown } };
+type Event = {
+  type?: unknown;
+  subtype?: unknown;
+  total_cost_usd?: unknown;
+  message?: { content?: unknown };
+};
+function eventIn(line: string): Event | undefined {
   try {
-    event = JSON.parse(line);
+    return JSON.parse(line);
   } catch {
     return undefined;
   }
+}
+
+/** What an agent cost that came to its end, or nothing when the line is something else. */
+export function endIn(line: string): { cost: number } | undefined {
+  const event = eventIn(line);
+  if (event?.type !== "result" || event.subtype !== "success") return undefined;
+  return { cost: Number(event.total_cost_usd) || 0 };
+}
+
+/** The skill that one line of the output starts. A prompt counts as the skill of its bundle. */
+export function startedIn(catalog: Catalog, line: string): string | undefined {
+  const event = eventIn(line);
   const content = event?.type === "assistant" ? event.message?.content : undefined;
   for (const part of Array.isArray(content) ? content : []) {
     if (part?.type !== "tool_use" || part.name !== "Skill") continue;
@@ -57,22 +78,25 @@ export const wordsOf = ({ says, expected }: Request, got: string | undefined): s
 
 /** All bundles together, because a skill can only get in the way of one that is there. */
 function makeRepo(catalog: Catalog): string {
+  const put = (all: Record<string, string>) => {
+    for (const [path, content] of Object.entries(all)) {
+      mkdirSync(dirname(join(folder, path)), { recursive: true });
+      writeFileSync(join(folder, path), content);
+    }
+  };
   const folder = mkdtempSync(join(tmpdir(), "choose-"));
   const files = catalog.harness.bundles.flatMap((one) => render(catalog, one, "claude-code").files);
-  const all = { ...REPO, ...Object.fromEntries(files.map(({ path, content }) => [path, content])) };
-  for (const [path, content] of Object.entries(all)) {
-    mkdirSync(dirname(join(folder, path)), { recursive: true });
-    writeFileSync(join(folder, path), content);
-  }
+  put({ ...REPO, ...Object.fromEntries(files.map(({ path, content }) => [path, content])) });
   const git = (...args: string[]) => execFileSync("git", args, { cwd: folder });
   git("init", "--quiet", "--initial-branch", "main");
   git("add", "--all");
   git("-c", "user.name=try", "-c", "user.email=try@example.com", "commit", "-qm", "Start");
+  put(CHANGE);
   return folder;
 }
 
 /** What came out: a skill, no skill, or an agent that did not work, which says nothing about skills. */
-type Answer = { started?: string; failed?: string };
+type Answer = { started?: string; failed?: string; cost?: number };
 
 /** Stops the agent as soon as a skill starts, because the work itself is not the question. */
 function ask(catalog: Catalog, cwd: string, says: string): Promise<Answer> {
@@ -86,20 +110,20 @@ function ask(catalog: Catalog, cwd: string, says: string): Promise<Answer> {
       ...{ cwd, timeout: TIMEOUT_MS, stdio: ["ignore", "pipe", "ignore"] },
     });
     let rest = "";
-    let ended = false;
+    let end: { cost: number } | undefined;
     child.on("error", ({ message }) => done({ failed: message }));
     child.stdout?.on("data", (part: Buffer) => {
       const lines = (rest + part).split("\n");
       rest = lines.pop() ?? "";
       for (const line of lines) {
         const started = startedIn(catalog, line);
-        ended ||= /^\{"type":"result"/.test(line) && line.includes('"subtype":"success"');
+        end ??= endIn(line);
         if (!started) continue;
         child.kill();
         return done({ started });
       }
     });
-    child.on("close", () => done(ended ? {} : { failed: "the agent did not end well" }));
+    child.on("close", () => done(end ?? { failed: "the agent did not end well" }));
   });
 }
 
@@ -122,14 +146,18 @@ if (import.meta.main) {
   const folder = makeRepo(catalog);
   const left = [...all];
   let right = 0;
+  let spent = 0;
   const work = async () => {
     for (let one = left.shift(); one; one = left.shift()) {
-      const { started, failed } = await ask(catalog, folder, one.says);
+      const { started, failed, cost = 0 } = await ask(catalog, folder, one.says);
+      spent += cost;
       if (!failed && started === one.expected) right++;
       console.log(failed ? `ERROR ${failed}: ${one.says}` : wordsOf(one, started));
     }
   };
   await Promise.all(Array.from({ length: AT_ONCE }, work));
-  console.log(`${right} of ${all.length} right.`);
+  console.log(
+    `${right} of ${all.length} right. Those without a skill cost $${spent.toFixed(2)}. Nobody says what a stopped one cost.`,
+  );
   if (right < all.length) process.exitCode = 1;
 }
