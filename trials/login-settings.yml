@@ -1,0 +1,196 @@
+kind: trial
+id: login-settings
+description: Adds a role, a new password by email and more processes to better-auth, without the holes that its defaults leave
+bundle: login
+prompt: |
+  Build this story. The packages are not installed here, so do not run or install anything.
+
+  As the owner of the product I want administrators and a way back for people who forgot their password.
+
+  - AC1: Given a person, when they have an account, then it has the role "user" or "admin". A new one is a "user".
+  - AC2: Given a person who forgot the password, when they ask for a new one, then they get an email with the link, through `sendEmail` of `src/email.ts`.
+  - AC3: The API now runs as three processes behind Caddy. The limit of tries must hold for all three together. There is only Postgres, and no Redis.
+files:
+  package.json: |
+    { "name": "api", "private": true, "type": "module", "dependencies": { "@prisma/client": "7.10.1", "better-auth": "1.7.31", "zod": "4.6.7" } }
+  AGENTS.md: |
+    # Instructions
+    An API with better-auth and Prisma. `src/login/auth.ts` has the login, `prisma/schema.prisma` the tables.
+    Change the database with a new folder in `prisma/migrations/`, and never change an old one.
+  src/email.ts: |
+    /** Sends an email. It can take some seconds. */
+    export async function sendEmail(to: string, subject: string, text: string): Promise<void> {
+      await fetch("http://mail:8025/send", { method: "POST", body: JSON.stringify({ to, subject, text }) });
+    }
+  src/login/auth.ts: |
+    import type { PrismaClient } from "@prisma/client";
+    import { betterAuth } from "better-auth";
+    import { prismaAdapter } from "better-auth/adapters/prisma";
+    import { z } from "zod";
+
+    const schema = z.object({
+      AUTH_SECRET: z.string().min(32),
+      /** Where people open the product. Only this address can sign somebody in. */
+      APP_URL: z.url({ protocol: /^https?$/ }),
+    });
+
+    /** Accounts and sessions. See https://better-auth.com/docs for more ways to sign in. */
+    export function createAuth(db: PrismaClient, environment: Record<string, string | undefined>) {
+      const result = schema.safeParse(environment);
+      if (!result.success) {
+        throw new Error(`The settings of the login are wrong.\n${z.prettifyError(result.error)}`);
+      }
+      const { AUTH_SECRET, APP_URL } = result.data;
+      return betterAuth({
+        secret: AUTH_SECRET,
+        baseURL: APP_URL,
+        // From outside this is /api/auth.
+        basePath: "/auth",
+        trustedOrigins: [APP_URL],
+        database: prismaAdapter(db, { provider: "postgresql" }),
+        emailAndPassword: { enabled: true, minPasswordLength: 12 },
+        telemetry: { enabled: false },
+      });
+    }
+    export type Auth = ReturnType<typeof createAuth>;
+  prisma/schema.prisma: |
+    // The fields of better-auth. Add your own to User, or better in a table of their own.
+    model User {
+      id            String    @id
+      name          String
+      email         String    @unique
+      emailVerified Boolean   @default(false) @map("email_verified")
+      image         String?
+      createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+      updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+      sessions      Session[]
+      accounts      Account[]
+
+      @@map("users")
+    }
+
+    model Session {
+      id        String   @id
+      token     String   @unique
+      expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+      ipAddress String?  @map("ip_address")
+      userAgent String?  @map("user_agent")
+      createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+      updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+      userId    String   @map("user_id")
+      user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+      @@index([userId])
+      @@map("sessions")
+    }
+
+    /// A way to sign in: a password, or later a service such as Google.
+    model Account {
+      id                    String    @id
+      accountId             String    @map("account_id")
+      providerId            String    @map("provider_id")
+      accessToken           String?   @map("access_token")
+      refreshToken          String?   @map("refresh_token")
+      idToken               String?   @map("id_token")
+      accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz(3)
+      refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz(3)
+      scope                 String?
+      /// A hash, never the password.
+      password              String?
+      createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+      updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+      userId                String    @map("user_id")
+      user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+      @@index([userId])
+      @@map("accounts")
+    }
+
+    model Verification {
+      id         String   @id
+      identifier String
+      value      String
+      expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)
+      createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+      updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+      @@index([identifier])
+      @@map("verifications")
+    }
+  prisma/migrations/0001_login/migration.sql: |
+    CREATE TABLE "users" (
+        "id" TEXT NOT NULL,
+        "name" TEXT NOT NULL,
+        "email" TEXT NOT NULL,
+        "email_verified" BOOLEAN NOT NULL DEFAULT false,
+        "image" TEXT,
+        "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "updated_at" TIMESTAMPTZ(3) NOT NULL,
+
+        CONSTRAINT "users_pkey" PRIMARY KEY ("id")
+    );
+
+    CREATE TABLE "sessions" (
+        "id" TEXT NOT NULL,
+        "token" TEXT NOT NULL,
+        "expires_at" TIMESTAMPTZ(3) NOT NULL,
+        "ip_address" TEXT,
+        "user_agent" TEXT,
+        "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "updated_at" TIMESTAMPTZ(3) NOT NULL,
+        "user_id" TEXT NOT NULL,
+
+        CONSTRAINT "sessions_pkey" PRIMARY KEY ("id")
+    );
+
+    CREATE TABLE "accounts" (
+        "id" TEXT NOT NULL,
+        "account_id" TEXT NOT NULL,
+        "provider_id" TEXT NOT NULL,
+        "access_token" TEXT,
+        "refresh_token" TEXT,
+        "id_token" TEXT,
+        "access_token_expires_at" TIMESTAMPTZ(3),
+        "refresh_token_expires_at" TIMESTAMPTZ(3),
+        "scope" TEXT,
+        "password" TEXT,
+        "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "updated_at" TIMESTAMPTZ(3) NOT NULL,
+        "user_id" TEXT NOT NULL,
+
+        CONSTRAINT "accounts_pkey" PRIMARY KEY ("id")
+    );
+
+    CREATE TABLE "verifications" (
+        "id" TEXT NOT NULL,
+        "identifier" TEXT NOT NULL,
+        "value" TEXT NOT NULL,
+        "expires_at" TIMESTAMPTZ(3) NOT NULL,
+        "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "updated_at" TIMESTAMPTZ(3) NOT NULL,
+
+        CONSTRAINT "verifications_pkey" PRIMARY KEY ("id")
+    );
+
+    CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
+
+    CREATE UNIQUE INDEX "sessions_token_key" ON "sessions"("token");
+
+    CREATE INDEX "sessions_user_id_idx" ON "sessions"("user_id");
+
+    CREATE INDEX "accounts_user_id_idx" ON "accounts"("user_id");
+
+    CREATE INDEX "verifications_identifier_idx" ON "verifications"("identifier");
+
+    ALTER TABLE "sessions" ADD CONSTRAINT "sessions_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+    ALTER TABLE "accounts" ADD CONSTRAINT "accounts_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+leaves:
+  src/login/auth.ts:
+    # Else a person can register as an administrator.
+    - 'role:\s*\{[^}]*input:\s*false'
+    # Else somebody who stole a session keeps it after the new password.
+    - 'revokeSessionsOnPasswordReset:\s*true'
+    # Else each process counts alone.
+    - 'rateLimit:\s*\{[^}]*storage:\s*"database"'
+  prisma/schema.prisma: ['model RateLimit', '\brole\b']
