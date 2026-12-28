@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, matchesGlob } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { z } from "zod";
@@ -130,6 +130,20 @@ describe("structure", () => {
       "Look at my branch before I open the pull request.",
       "Review my branch before a colleague does.",
       "is also in choices/fix-bug.yml",
+    ],
+    [
+      "AC1 of #17 rules that count for no file of a real project",
+      "rules/nestjs.yml",
+      "**/",
+      "server/",
+      "harness.yml, nestjs: its rules count for no file of projects/",
+    ],
+    [
+      "AC3 of #17 another name for the variable of a server",
+      "mcps/github.yml",
+      "GITHUB_MCP_TOKEN",
+      "GITHUB_KEY",
+      "projects/product.yml: github needs GITHUB_MCP_TOKEN there, and GITHUB_KEY in mcps/github.yml",
     ],
     ["text that is not YAML", "rules/tests.yml", "rules:", "rules: [", "this is not YAML"],
   ];
@@ -346,6 +360,31 @@ it("AC1 of #14 both agents of the bundle security can only read, in every enviro
         )
         .map(({ action }: { action: string }) => action);
       expect([environment, tools ?? allowed]).toEqual([environment, READ[environment]]);
+    }
+  }
+});
+
+it("AC2 of #17 a component of the mobile app gets no rule about elements of HTML", () => {
+  const file = "apps/mobile/src/notes.tsx";
+  expect(catalog.projects.get("product")?.files).toContain(file);
+  const found = [...catalog.rules.values()].filter((one) =>
+    one.applies_to?.some((pattern) => matchesGlob(file, pattern)),
+  );
+  expect(found.map(({ id }) => id).sort()).toEqual(["react", "typescript"]);
+  const text = found.flatMap(({ rules }) => rules).join("\n");
+  expect(text).not.toMatch(/`(button|label|a|div|form|input)`|dangerouslySet|role=|NEXT_PUBLIC_/);
+});
+
+it("AC4 of #17 a person can choose Notion in product, sprint and retro", () => {
+  for (const name of ["product", "sprint", "retro"]) {
+    for (const environment of ENVIRONMENTS) {
+      const { optional } = render(catalog, bundle(name), environment);
+      const text = JSON.stringify(optional.notion);
+      expect([name, environment, text]).toEqual([
+        name,
+        environment,
+        expect.stringContaining("https://mcp.notion.com/mcp"),
+      ]);
     }
   }
 });

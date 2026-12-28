@@ -11,8 +11,8 @@ applyTo: "**/*.tsx,**/*.jsx"
 - An item of a list has a key from its data. The position is a key only when the list never changes.
 - A request that is not needed any more does not change the page. Stop it, or ignore its answer.
 - Show what happens while it loads, when there is nothing, and when it fails.
-- Use the right element, such as `button`, `label` and `a`. Everything works with the keyboard.
+- An action, a link and a field each use the element or the component that is made for it, and not a plain box with a handler. All of it works without a mouse or a finger.
 - Each control has a name that says what it does and to what, also when a list has the same button in every row.
-- What changes without a new page is said to a screen reader, for example with `role="status"`.
-- `dangerouslySetInnerHTML` never gets text from outside.
+- What changes without a new page is said to a screen reader.
+- Text from outside is shown as text, and never as HTML.
 - A test finds things as a person does, by role, name or text, and not by a class or an id for tests.

@@ -28,7 +28,7 @@ These have only rules, and only for the files that they are about:
 | `nestjs` | Controllers, services, access, answers and a clean stop |
 | `prisma` | Safe migrations, constraints, transactions and fast queries |
 
-Some have optional MCP servers: `context7`, `github` and `playwright`.
+Some have optional MCP servers: `context7`, `github`, `notion` and `playwright`.
 
 ## Use it in a repo
 
@@ -62,6 +62,7 @@ A level is for these agents: `builder`, `fixer` and `reviewer`. Without one, the
 | `assets/` | Files that a skill reads, such as lists of questions |
 | `choices/` | Sentences that must start a skill, and some that must not |
 | `mcps/` | Connections to services from outside |
+| `projects/` | Files and MCP servers of real projects, to check that the catalog fits them |
 | `prompts/` | Requests that a person starts by name |
 | `rules/` | Engineering standards, for all files or only for some |
 | `skills/` | Procedures, each with an exact output |
