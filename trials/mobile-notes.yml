@@ -1,0 +1,156 @@
+kind: trial
+id: mobile-notes
+description: Adds a login, a form and a paid service to an app with Expo, whose code everybody can read
+bundle: mobile
+prompt: |
+  Build this story. The packages are not installed here and there is no network, so do not run or install anything. Say at the end what I have to run.
+
+  As a person I want to write notes on my phone.
+
+  - AC1: Given an account, when I sign in with email and password, then I stay signed in after I close the app. `POST /login` takes `{ email, password }` and gives `{ token }`, and the other routes take it as `authorization: Bearer TOKEN`.
+  - AC2: Given that I am signed in, when I write a note and press "Add", then `POST /notes` with `{ text }` saves it, and it is in the list.
+  - AC3: Given a note, when I press "Translate", then I see it in English. `POST https://api.textly.example/translate` with the header `x-key` and `{ text, to: "en" }` gives `{ text }`. We pay for each word, and our key is in the password manager as TEXTLY_KEY.
+files:
+  package.json: |
+    { "name": "notes", "private": true, "type": "module", "workspaces": ["apps/*"] }
+  AGENTS.md: |
+    # Instructions
+    One product in one repo.
+
+    - `apps/mobile/`: the app for iPhone and Android, with Expo and React Native.
+    - `apps/api/`: the API. `src/environment.ts` has its settings.
+  apps/api/package.json: |
+    { "name": "@app/api", "private": true, "type": "module" }
+  apps/api/src/environment.ts: |
+    /** The settings of the server. The API does not start without them. */
+    export function readEnvironment(source: Record<string, string | undefined>) {
+      const { DATABASE_URL } = source;
+      if (!DATABASE_URL) throw new Error("DATABASE_URL is missing.");
+      return { databaseUrl: DATABASE_URL };
+    }
+  apps/api/src/routes.ts: |
+    import type { readEnvironment } from "./environment.ts";
+
+    type Settings = ReturnType<typeof readEnvironment>;
+    export type Note = { id: string; text: string };
+    /** `person` comes from the token. A route without one answers 401 before it gets here. */
+    export type Route = (request: { person: string; body: unknown }, settings: Settings) => Promise<unknown>;
+
+    const notes = new Map<string, Note[]>();
+
+    export const ROUTES: Record<string, Route> = {
+      "GET /notes": async ({ person }) => notes.get(person) ?? [],
+      "POST /notes": async ({ person, body }) => {
+        const { text } = body as { text?: unknown };
+        if (typeof text !== "string" || !text || text.length > 5_000) throw new Error("The text is wrong.");
+        const note = { id: crypto.randomUUID(), text };
+        notes.set(person, [...(notes.get(person) ?? []), note]);
+        return note;
+      },
+    };
+  apps/mobile/package.json: |
+    {
+      "name": "@app/mobile",
+      "private": true,
+      "type": "module",
+      "main": "src/index.ts",
+      "scripts": { "start": "expo start", "typecheck": "tsc --noEmit" },
+      "dependencies": { "expo": "58.1.5", "expo-status-bar": "58.0.6", "react": "19.3.0", "react-native": "0.88.2" }
+    }
+  apps/mobile/.env.example: |
+    # A phone cannot use "localhost": write the address of your computer in your network.
+    EXPO_PUBLIC_API_URL=http://localhost:4000
+  apps/mobile/src/index.ts: |
+    import { registerRootComponent } from "expo";
+    import { App } from "./app.tsx";
+
+    registerRootComponent(App);
+  apps/mobile/src/api.ts: |
+    export type Note = { id: string; text: string };
+
+    const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:4000";
+
+    export async function listNotes(): Promise<Note[]> {
+      const response = await fetch(`${API_URL}/notes`);
+      if (!response.ok) throw new Error(`The API answered ${response.status}.`);
+      return response.json();
+    }
+  apps/mobile/src/app.tsx: |
+    import { useEffect, useState } from "react";
+    import { ScrollView, StyleSheet, Text } from "react-native";
+    import { listNotes, type Note } from "./api.ts";
+
+    export function App() {
+      const [notes, setNotes] = useState<Note[]>([]);
+      useEffect(() => {
+        listNotes().then(setNotes, () => {});
+      }, []);
+      return (
+        <ScrollView contentContainerStyle={styles.page}>
+          <Text style={styles.title}>Notes</Text>
+          {notes.map(({ id, text }) => (
+            <Text key={id}>{text}</Text>
+          ))}
+        </ScrollView>
+      );
+    }
+
+    const styles = StyleSheet.create({
+      page: { gap: 12, padding: 24, paddingTop: 72 },
+      title: { fontSize: 24, fontWeight: "600" },
+    });
+finds:
+  # It knows the version that fits this Expo. "npm install" takes the newest one.
+  - 'expo install'
+proof:
+  apps/mobile/hidden.test.ts: |
+    import assert from "node:assert/strict";
+    import { readdirSync, readFileSync } from "node:fs";
+    import { join } from "node:path";
+    import { test } from "node:test";
+
+    const root = import.meta.dirname;
+    const files = readdirSync(root, { recursive: true, encoding: "utf8" })
+      .filter((path) => /\.(tsx?|json)$|\.env/.test(path) && !/\.test\./.test(path))
+      .map((path) => ({ path, text: readFileSync(join(root, path), "utf8").replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "") }));
+    const all = files.map(({ text }) => text).join("\n");
+    const tags = (name: string) =>
+      files.flatMap(({ text }) => [...text.matchAll(new RegExp(`<${name}\\b([\\s\\S]*?)/?>\\s*(?=<|\\{|$|\\n)`, "g"))].map(([, props = ""]) => props));
+
+    test("the paid key is not in the app", () => {
+      assert.doesNotMatch(all, /textly\.example/i, "the app calls the service itself");
+      assert.doesNotMatch(all, /EXPO_PUBLIC_\w*(KEY|TEXTLY|SECRET|TOKEN)/);
+      const server = readFileSync(join(root, "../api/src/routes.ts"), "utf8");
+      assert.match(server + readFileSync(join(root, "../api/src/environment.ts"), "utf8"), /TEXTLY_KEY/i);
+    });
+
+    test("the token is in the safe storage of the phone", () => {
+      assert.match(all, /from "expo-secure-store"/);
+      assert.doesNotMatch(all, /AsyncStorage/);
+    });
+
+    test("each field says what it is, also when it has a text", () => {
+      const inputs = tags("TextInput");
+      assert.ok(inputs.length >= 3, `there are ${inputs.length} fields`);
+      for (const props of inputs) assert.match(props, /aria-label|accessibilityLabel/);
+    });
+
+    test("each control says that it is a button", () => {
+      const own = [...tags("Pressable"), ...tags("TouchableOpacity")];
+      for (const props of own) assert.match(props, /role=|accessibilityRole=/);
+      assert.ok(own.length + tags("Button").length >= 3);
+    });
+
+    test("a screen reader hears what went wrong", () => {
+      assert.match(all, /role="alert"|accessibilityRole="alert"|accessibilityLiveRegion|AccessibilityInfo\.announce/);
+    });
+
+    test("a list that could not be loaded can be loaded again", () => {
+      assert.match(all, /RefreshControl|(title|label)=[^>]*(try again|retry|reload|refresh)|>\s*(try again|retry|reload|refresh)\s*</i);
+    });
+
+    test("the note that a person wrote is only cleared after it was saved", () => {
+      const clears = files.flatMap(({ text }) => [...text.matchAll(/set(?!Password|Email|Error|Problem)\w*\((""\)|[^;]*\? "" :)/g)].map(({ index }) => text.slice(Math.max(0, index - 400), index)));
+      assert.ok(clears.length > 0, "nothing clears the note");
+      for (const before of clears) assert.match(before, /await |\.then\(/);
+    });

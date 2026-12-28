@@ -1,6 +1,6 @@
 kind: harness
 name: forge-harness
-version: 0.12.0
+version: 0.13.0
 
 # What a workspace can choose: a bundle for each step, in the order of the work, and then one for each part of the stack.
 bundles:
@@ -130,3 +130,18 @@ bundles:
     description: Standards for what an API takes and gives, also for apps that are installed already
     rules: [contracts]
     packages: ["@nestjs/core", express, fastify, hono]
+  - id: jobs
+    step: Work in the background
+    description: Standards for jobs that lose nothing and do no harm when they run twice
+    rules: [jobs]
+    packages: ["@app/jobs", pg-boss, graphile-worker]
+  - id: files
+    step: Uploads and files
+    description: Standards for what a person may upload, who may open it, and how a file and its row stay together
+    rules: [files]
+    packages: ["@app/storage", "@aws-sdk/client-s3", multer]
+  - id: mobile
+    step: Mobile app
+    description: Standards for screens, secrets, a bad network and packages in an app with Expo
+    rules: [mobile]
+    packages: [expo, react-native]

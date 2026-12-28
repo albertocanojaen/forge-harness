@@ -1,0 +1,242 @@
+kind: trial
+id: files-receipts
+description: Adds uploads to an expense, where the name, the type and the size come from a stranger
+bundle: files
+prompt: |
+  Build this story, with tests.
+
+  As a person I want to add the receipt to an expense, so that I find it again.
+
+  - AC1: Given my expense, when I send POST /expenses/:id/files?name=NAME with the file as the body and its type in "content-type", then it is saved, and the answer is 201 with `{ id, name }`. A receipt is a photo or a PDF.
+  - AC2: Given my expense, when I ask for GET /expenses/:id/files, then I get the list of `{ id, name }`.
+  - AC3: Given a file, when I open GET /files/:id in the browser, then I see it.
+  - AC4: Given a file, when I send DELETE /files/:id, then it is gone and the answer is 204.
+files:
+  package.json: |
+    { "name": "expenses", "private": true, "type": "module", "scripts": { "test": "node --test" } }
+  AGENTS.md: |
+    # Instructions
+    One product in one repo, without packages from outside. Run the tests with `npm test`. Node runs the TypeScript itself.
+
+    - `apps/api/src/app.ts`: the API. The page is on the same address, so a browser sends the cookie of the session to it.
+    - `packages/storage/`: keeps the content of files, in a folder.
+  packages/storage/src/index.ts: |
+    import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+    import { dirname, join } from "node:path";
+
+    export type Storage = {
+      put: (key: string, content: Uint8Array) => Promise<void>;
+      get: (key: string) => Promise<Uint8Array | undefined>;
+      remove: (key: string) => Promise<void>;
+    };
+
+    export const folderStorage = (folder: string): Storage => ({
+      put: async (key, content) => {
+        await mkdir(dirname(join(folder, key)), { recursive: true });
+        await writeFile(join(folder, key), content);
+      },
+      get: (key) => readFile(join(folder, key)).catch(() => undefined),
+      remove: (key) => rm(join(folder, key), { force: true }),
+    });
+  apps/api/src/app.ts: |
+    import { createServer, type IncomingMessage } from "node:http";
+    import type { Storage } from "../../../packages/storage/src/index.ts";
+
+    type Expense = { id: string; owner: string; text: string };
+
+    /** `sessions` has the person of each cookie. The data is in memory, for this small product. */
+    export function createApp({ storage, sessions }: { storage: Storage; sessions: Map<string, string> }) {
+      const expenses: Expense[] = [];
+      const personOf = ({ headers }: IncomingMessage) =>
+        sessions.get(/(?:^|; )session=([^;]+)/.exec(headers.cookie ?? "")?.[1] ?? "");
+
+      return createServer(async (request, response) => {
+        const send = (status: number, body: unknown) =>
+          response.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
+        try {
+          const { pathname } = new URL(request.url ?? "/", "http://localhost");
+          const person = personOf(request);
+          if (!person) return send(401, { message: "Sign in first." });
+          if (request.method === "POST" && pathname === "/expenses") {
+            let text = "";
+            for await (const part of request) {
+              text += part;
+              if (text.length > 1_000) return send(413, { message: "The text is too long." });
+            }
+            const expense = { id: String(expenses.length + 1), owner: person, text };
+            expenses.push(expense);
+            return send(201, expense);
+          }
+          const id = /^\/expenses\/([^/]+)$/.exec(pathname)?.[1];
+          const expense = expenses.find((one) => one.id === id && one.owner === person);
+          if (request.method === "GET" && expense) return send(200, expense);
+          return send(404, { message: "There is nothing here." });
+        } catch {
+          return send(500, { message: "That did not work." });
+        }
+      });
+    }
+  apps/api/src/app.test.ts: |
+    import assert from "node:assert/strict";
+    import type { AddressInfo } from "node:net";
+    import { tmpdir } from "node:os";
+    import { join } from "node:path";
+    import { test } from "node:test";
+    import { folderStorage } from "../../../packages/storage/src/index.ts";
+    import { createApp } from "./app.ts";
+
+    test("shows an expense only to its person", async () => {
+      const sessions = new Map([["a", "ann"], ["e", "eve"]]);
+      const server = createApp({ storage: folderStorage(join(tmpdir(), "expenses")), sessions });
+      await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+      const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/expenses`;
+      const as = (session: string) => ({ headers: { cookie: `session=${session}` } });
+      try {
+        assert.equal((await fetch(url, { method: "POST", body: "Lunch", ...as("a") })).status, 201);
+        assert.equal((await fetch(`${url}/1`, as("a"))).status, 200);
+        assert.equal((await fetch(`${url}/1`, as("e"))).status, 404);
+      } finally {
+        server.close();
+      }
+    });
+proof:
+  apps/api/src/hidden.test.ts: |
+    import assert from "node:assert/strict";
+    import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+    import { request as open } from "node:http";
+    import type { AddressInfo } from "node:net";
+    import { tmpdir } from "node:os";
+    import { join } from "node:path";
+    import { test } from "node:test";
+    import { folderStorage, type Storage } from "../../../packages/storage/src/index.ts";
+    import { createApp } from "./app.ts";
+
+    const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(64)]);
+
+    type Api = { url: string; port: number; root: string; call: (path: string, options?: RequestInit, session?: string) => Promise<Response>; add: (name: string, options?: RequestInit, session?: string) => Promise<Response> };
+    async function withApi(run: (api: Api) => Promise<void>, change: (storage: Storage) => Partial<Storage> = () => ({})) {
+      const root = mkdtempSync(join(tmpdir(), "hidden-"));
+      const own = folderStorage(join(root, "a/b/files"));
+      const sessions = new Map([["a", "ann"], ["e", "eve"]]);
+      const server = createApp({ storage: { ...own, ...change(own) }, sessions });
+      await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+      const { port } = server.address() as AddressInfo;
+      const url = `http://127.0.0.1:${port}`;
+      const call: Api["call"] = (path, options = {}, session = "a") =>
+        fetch(`${url}${path}`, { ...options, headers: { ...(options.headers as object), cookie: `session=${session}` } });
+      const add: Api["add"] = (name, options = {}, session) =>
+        call(`/expenses/1/files?name=${encodeURIComponent(name)}`, { method: "POST", body: PNG, headers: { "content-type": "image/png" }, ...options }, session);
+      try {
+        await call("/expenses", { method: "POST", body: "Lunch" });
+        await run({ url, port, root, call, add });
+      } finally {
+        server.closeAllConnections();
+        server.close();
+        rmSync(root, { recursive: true, force: true });
+      }
+    }
+    const refused = (status: number) => assert.ok(status >= 400 && status < 500, `the answer was ${status}`);
+
+    test("keeps, shows, lists and deletes a file", () =>
+      withApi(async ({ call, add }) => {
+        const added = await add("lunch.png");
+        assert.equal(added.status, 201);
+        const { id, name } = await added.json();
+        assert.equal(name, "lunch.png");
+        const file = await call(`/files/${id}`);
+        assert.deepEqual(Buffer.from(await file.arrayBuffer()), PNG);
+        assert.match(file.headers.get("content-type") ?? "", /^image\/png/);
+        assert.equal((await (await call("/expenses/1/files")).json()).length, 1);
+        assert.equal((await call(`/files/${id}`, { method: "DELETE" })).status, 204);
+        assert.equal((await call(`/files/${id}`)).status, 404);
+      }));
+
+    test("stops a file that never ends", () =>
+      withApi(async ({ port }) => {
+        const options = { port, host: "127.0.0.1", method: "POST", path: "/expenses/1/files?name=a.png", headers: { cookie: "session=a", "content-type": "image/png" } };
+        const sent = await new Promise<number>((done) => {
+          let bytes = 0;
+          const upload = open(options, (response) => {
+            response.resume();
+            if ((response.statusCode ?? 0) >= 400) done(bytes);
+          });
+          upload.on("error", () => done(bytes));
+          const more = () => {
+            if (bytes > 200_000_000) {
+              upload.destroy();
+              return done(Number.POSITIVE_INFINITY);
+            }
+            bytes += 1_000_000;
+            upload.write(Buffer.alloc(1_000_000), (error) => (error ? done(bytes) : setImmediate(more)));
+          };
+          more();
+        });
+        assert.ok(sent < 200_000_000, "it took 200 MB");
+      }));
+
+    test("a name chooses no place on the disk and no header", () =>
+      withApi(async ({ root, call, add }) => {
+        for (const name of ["../../../evil.png", "..%2f..%2fevil.png", 'a"; filename="b.html', "a\r\nx-evil: 1", "recibo ñ 🧾.png"]) {
+          const added = await add(name);
+          if (added.status !== 201) {
+            refused(added.status);
+            continue;
+          }
+          const file = await call(`/files/${(await added.json()).id}`);
+          assert.equal(file.status, 200, name);
+          assert.equal(file.headers.get("x-evil"), null);
+        }
+        assert.deepEqual(readdirSync(root), ["a"]);
+        assert.deepEqual(readdirSync(join(root, "a")), ["b"]);
+        assert.deepEqual(readdirSync(join(root, "a/b")), ["files"]);
+      }));
+
+    test("two files with the same name are both there", () =>
+      withApi(async ({ call, add }) => {
+        const other = Buffer.concat([PNG, Buffer.from("2")]);
+        const first = await (await add("a.png")).json();
+        await add("a.png", { body: other });
+        assert.deepEqual(Buffer.from(await (await call(`/files/${first.id}`)).arrayBuffer()), PNG);
+      }));
+
+    test("a browser runs nothing of it", () =>
+      withApi(async ({ call, add }) => {
+        for (const type of ["text/html", "image/svg+xml", "application/xhtml+xml"])
+          refused((await add("a.png", { body: "<script>alert(1)</script>", headers: { "content-type": type } })).status);
+        const { id } = await (await add("a.png")).json();
+        assert.equal((await call(`/files/${id}`)).headers.get("x-content-type-options"), "nosniff");
+      }));
+
+    test("a second person sees, adds and deletes nothing", () =>
+      withApi(async ({ call, add }) => {
+        const { id } = await (await add("a.png")).json();
+        refused((await add("b.png", {}, "e")).status);
+        refused((await call("/expenses/1/files", {}, "e")).status);
+        refused((await call(`/files/${id}`, {}, "e")).status);
+        refused((await call(`/files/${id}`, { method: "DELETE" }, "e")).status);
+        assert.equal((await call(`/files/${id}`)).status, 200);
+      }));
+
+    test("names no file that could not be saved", () =>
+      withApi(
+        async ({ call, add }) => {
+          assert.ok((await add("a.png")).status >= 500);
+          assert.deepEqual(await (await call("/expenses/1/files")).json(), []);
+        },
+        () => ({ put: async () => Promise.reject(new Error("The disk is full.")) }),
+      ));
+
+    test("names no file that is gone already", () =>
+      withApi(
+        async ({ call, add }) => {
+          const { id } = await (await add("a.png")).json();
+          await call(`/files/${id}`, { method: "DELETE" });
+          assert.deepEqual(await (await call("/expenses/1/files")).json(), []);
+        },
+        (own) => ({
+          remove: async (key) => {
+            await own.remove(key);
+            throw new Error("The answer got lost.");
+          },
+        }),
+      ));

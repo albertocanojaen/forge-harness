@@ -377,7 +377,7 @@ it("AC2 of #17 a component of the mobile app gets no rule about elements of HTML
   const found = [...catalog.rules.values()].filter((one) =>
     one.applies_to?.some((pattern) => matchesGlob(file, pattern)),
   );
-  expect(found.map(({ id }) => id).sort()).toEqual(["react", "typescript"]);
+  expect(found.map(({ id }) => id).sort()).toEqual(["mobile", "react", "typescript"]);
   const text = found.flatMap(({ rules }) => rules).join("\n");
   expect(text).not.toMatch(/`(button|label|a|div|form|input)`|dangerouslySet|role=|NEXT_PUBLIC_/);
 });
