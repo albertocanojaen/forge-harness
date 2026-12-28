@@ -5,7 +5,7 @@
 1. Every definition is a `.yml` file named after its `id`, and starts with `kind`, `id` and `description`. A field that is not in the table is an error.
 2. Only two things are not definitions: the files in `assets/`, and the script of a tool.
 3. No definition is for only one environment. The differences are in `src/render.ts`.
-4. A skill says exactly what comes out, has a tool that checks it, and has valid and invalid cases in `tests/`.
+4. A skill says exactly what comes out, has a tool that checks it, has valid and invalid cases in `tests/`, and sentences in `choices/`.
 5. A bundle has all that its agents need, and is for one step of the work or one part of the stack. One for the stack has only rules, each with `applies_to`.
 6. No file has a secret, only the name of its variable.
 7. What nothing uses is an error, for snippets, assets, templates and tools.
@@ -26,6 +26,7 @@ Fields with `?` can be left out.
 | `templates/` | `file`, `content` |
 | `tools/` | `file` (next to the definition), `runs_with` (`node` or `bash`), `uses?` (other tools that must be next to it) |
 | `tests/` | Only `kind`, `skill`, `files?` and `cases`, each with `name`, `valid`, `output`, and for an invalid one `says`: a part of what the check answers |
+| `choices/` | Only `kind`, `skill`, `starts` (sentences that must start it) and `not`, each with `says` and `instead?`: the skill that should start. Without it, none should |
 | `trials/` | `bundle`, `prompt`, `files`, `change?` (on a branch), `is?` (fields of the result), `finds?` and `avoids?` (patterns in the answer), `leaves?` (patterns in files), `proof?` (tests that the agent never sees) |
 
 `harness.yml` has `kind`, `name`, `version` and `bundles`. A bundle has `id`, `step`, `description`, the lists `skills`, `agents`, `rules`, `prompts` and `mcps`, then `optional.mcps` and `conflicts`.

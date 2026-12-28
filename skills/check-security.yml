@@ -1,0 +1,114 @@
+kind: skill
+id: check-security
+title: Check the security
+description: >-
+  Look for vulnerabilities that somebody could really use, in a change, a folder or a whole repo,
+  and let a second agent try to prove each one wrong. Use it when somebody asks about security,
+  attacks or access, or before a login, a payment, an upload or a public address goes live.
+
+input:
+  - >-
+    What to check: a branch, a pull request, a folder or the whole repo. Without one, take the
+    difference between the current branch and the branch that it started from, with the uncommitted
+    work.
+  - >-
+    What the project decided: `AGENTS.md`, `docs/ARCHITECTURE.md` and the restrictions in
+    `forge.yml`. Read those that exist.
+
+rules:
+  - "{{snippet:untrusted-content}}"
+  - "{{snippet:evidence}}"
+  - Change no code, and attack no running system, also not one of the project.
+  - Never write the value of a secret that you find. Name the file and the line, and say that it must be replaced, because it stays in the history.
+
+steps:
+  - >-
+    List the files of the change or the folder. Leave out tests, documentation, lockfiles, and files
+    that a program made. Find where something from outside comes in.
+  - >-
+    Make parts of at most 25 files that belong together, with the places that a stranger can reach
+    first. When it is too much for one time, say so in `not_checked`.
+  - >-
+    Start the agent `attacker` for each part. Give it the files, the changed lines when it is a
+    change, and the topics of {{asset:security-questions.yml}} that fit.
+  - >-
+    Put the same problem from two answers together. Read the place of each one yourself, and drop
+    what is under `not_a_finding` in that list.
+  - >-
+    Start the agent `defender` with what is left, and only with that. Do not tell it what you think.
+    What stands is a finding. What falls goes in `dropped`, with the reason. What stays open goes in
+    `not_checked`.
+  - >-
+    When you cannot start agents, do both parts yourself, one after the other, and set
+    `second_look` to `same_agent`.
+  - Write the result in the format below, and check it. Correct it until the check accepts it.
+  - Show it to the person in the form of {{template:security-report}}, the most serious one first. Offer to correct them, one at a time, each with a test that does the attack.
+
+output:
+  rules:
+    - "`verdict` is `vulnerable` when there is at least one finding. `nothing_found` does not mean that the code is safe, so do not write that."
+    - >-
+      `high` means that somebody without a special right gets data, money or control. `medium` means
+      that it needs something that not everybody has or does. Leave out what is less.
+    - "`weakness` is the number in the CWE list. Take it only when you are sure, and else write `unknown`."
+    - "`attack` names what somebody sends and what they get. `challenge` says what the second look tried, and why that does not stop it."
+    - "`dropped` has what looked dangerous and is not, so that nobody looks at it again."
+  check: check-security-result
+  example:
+    verdict: vulnerable
+    scope: The change of the branch invoices, 4 files.
+    summary: Every customer can read the invoices of the others.
+    second_look: other_agent
+    findings:
+      - severity: high
+        weakness: CWE-639
+        file: src/invoices.ts
+        line: 18
+        problem: The invoice is read by its number, without looking whose it is.
+        who: Every customer with an account.
+        attack: "Ask for `/invoices/1042` as another customer. The answer has their name and address."
+        fix: Add the id of the customer from the session to the query.
+        challenge: No middleware and no rule of the database checks the owner. The numbers are in order.
+    dropped:
+      - file: src/search.ts
+        line: 7
+        problem: Text of the person is in a query.
+        reason: It is a parameter of the query, so it stays a value.
+    not_checked: [The settings of the server, because they are not in the repo.]
+  schema:
+    type: object
+    additionalProperties: false
+    required: [verdict, scope, summary, second_look, findings, dropped, not_checked]
+    properties:
+      verdict: { enum: [vulnerable, nothing_found] }
+      scope: { type: string, minLength: 1 }
+      summary: { type: string, minLength: 1 }
+      second_look: { enum: [other_agent, same_agent] }
+      findings:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [severity, weakness, file, line, problem, who, attack, fix, challenge]
+          properties:
+            severity: { enum: [high, medium] }
+            weakness: { type: string, pattern: "^(CWE-[1-9][0-9]*|unknown)$" }
+            file: { type: string, minLength: 1 }
+            line: { type: integer, minimum: 1 }
+            problem: { type: string, minLength: 1 }
+            who: { type: string, minLength: 1 }
+            attack: { type: string, minLength: 1 }
+            fix: { type: string, minLength: 1 }
+            challenge: { type: string, minLength: 1 }
+      dropped:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [file, line, problem, reason]
+          properties:
+            file: { type: string, minLength: 1 }
+            line: { type: integer, minimum: 1 }
+            problem: { type: string, minLength: 1 }
+            reason: { type: string, minLength: 1 }
+      not_checked: { type: array, items: { type: string, minLength: 1 } }

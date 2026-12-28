@@ -1,0 +1,9 @@
+kind: prompt
+id: security
+description: Look for holes that somebody could use, and try to prove each one wrong
+argument_hint: "[branch, pull request, folder or nothing for the current change]"
+# In the session of the person, because it starts two other agents.
+text: |
+  Check the security of this with the skill `check-security`: $ARGUMENTS
+
+  When nothing is named, check the difference between this branch and the branch that it started from, with the uncommitted work.

@@ -1,5 +1,5 @@
 format: 1
-version: 0.7.1
+version: 0.8.0
 bundles:
   - id: product
     step: Product
@@ -904,7 +904,7 @@ bundles:
             sha256: 3e205f89bdc54165dc494cab7eeaea5550fffe23d5a89de72f045c9f0105aca5
           - path: .claude/skills/review-changes/SKILL.md
             source: review/claude-code/files/_claude/skills/review-changes/SKILL.md
-            sha256: cd42afd09cbf2b3541b30d6cd483de266448882c91803c918a27e1990ba96cd0
+            sha256: 225f6a68698f37a4a68732c8c8226005d1472c9c0283d1f7d5872c62015af846
           - path: .claude/skills/review-changes/assets/review-questions.yml
             source: review/claude-code/files/_claude/skills/review-changes/assets/review-questions.yml
             sha256: d37be9365d15672a2d2e5929b0c05e3c580e83dd95a41efb4d68c430475e0a22
@@ -978,7 +978,7 @@ bundles:
             sha256: 909194362079611db7c94088240facb012acb9c0f74fb4875d383e369a3af0f7
           - path: .github/skills/review-changes/SKILL.md
             source: review/copilot/files/_github/skills/review-changes/SKILL.md
-            sha256: cd42afd09cbf2b3541b30d6cd483de266448882c91803c918a27e1990ba96cd0
+            sha256: 225f6a68698f37a4a68732c8c8226005d1472c9c0283d1f7d5872c62015af846
           - path: .github/skills/review-changes/assets/review-questions.yml
             source: review/copilot/files/_github/skills/review-changes/assets/review-questions.yml
             sha256: d37be9365d15672a2d2e5929b0c05e3c580e83dd95a41efb4d68c430475e0a22
@@ -1050,7 +1050,7 @@ bundles:
             sha256: ccd46d6b7bef2262db654506b612855dc60d1ed62f1d13aff919f33989702502
           - path: .github/skills/review-changes/SKILL.md
             source: review/copilot-cli/files/_github/skills/review-changes/SKILL.md
-            sha256: cd42afd09cbf2b3541b30d6cd483de266448882c91803c918a27e1990ba96cd0
+            sha256: 225f6a68698f37a4a68732c8c8226005d1472c9c0283d1f7d5872c62015af846
           - path: .github/skills/review-changes/assets/review-questions.yml
             source: review/copilot-cli/files/_github/skills/review-changes/assets/review-questions.yml
             sha256: d37be9365d15672a2d2e5929b0c05e3c580e83dd95a41efb4d68c430475e0a22
@@ -1126,7 +1126,7 @@ bundles:
             sha256: 29557fc89df20f429136dfb2ded29b4e59d43d85db00c494bd1ddc60960e050b
           - path: .opencode/skills/review-changes/SKILL.md
             source: review/opencode/files/_opencode/skills/review-changes/SKILL.md
-            sha256: cd42afd09cbf2b3541b30d6cd483de266448882c91803c918a27e1990ba96cd0
+            sha256: 225f6a68698f37a4a68732c8c8226005d1472c9c0283d1f7d5872c62015af846
           - path: .opencode/skills/review-changes/assets/review-questions.yml
             source: review/opencode/files/_opencode/skills/review-changes/assets/review-questions.yml
             sha256: d37be9365d15672a2d2e5929b0c05e3c580e83dd95a41efb4d68c430475e0a22
@@ -1197,6 +1197,370 @@ bundles:
         description: Issues and pull requests on GitHub. It can also write there, so give the token only the access that you need
         variables:
           - GITHUB_MCP_TOKEN
+  - id: security
+    step: Security
+    description: Look for holes that somebody could use, and let a second agent try to prove each one wrong
+    conflicts: []
+    environments:
+      claude-code:
+        files:
+          - path: .claude/agents/attacker.md
+            source: security/claude-code/files/_claude/agents/attacker.md
+            sha256: a434ae9ac74294156bc52d05ebbb269f334ad3626f3eb53463006ec9d18325f0
+          - path: .claude/agents/defender.md
+            source: security/claude-code/files/_claude/agents/defender.md
+            sha256: 8cbb5d14e1f399721d15b359e6e71df3c939c319200494c72b521b03a02917a9
+          - path: .claude/commands/security.md
+            source: security/claude-code/files/_claude/commands/security.md
+            sha256: d4987e22acf914a831ad6ec8908a872046a456760eb3fd1ac44910093a9f60ad
+          - path: .claude/rules/security.md
+            source: security/claude-code/files/_claude/rules/security.md
+            sha256: 5034ce6185449480cb33c4a61cb11d244e91b775eba560e1fdf6e3151cfdbce2
+          - path: .claude/skills/check-security/SKILL.md
+            source: security/claude-code/files/_claude/skills/check-security/SKILL.md
+            sha256: 3f5d45e3ce26960e66828fcbbe3b6f44731a927ef62d10b19ee91abfc4a272f6
+          - path: .claude/skills/check-security/assets/security-questions.yml
+            source: security/claude-code/files/_claude/skills/check-security/assets/security-questions.yml
+            sha256: efbd370d8a4910d5de9c48b2395871109134a558ea9f3fa638538b37657b3663
+          - path: .claude/skills/check-security/output.schema.json
+            source: security/claude-code/files/_claude/skills/check-security/output.schema.json
+            sha256: 41a36b83c89172397a68359d87cd520aeb705ac26a2ed8476dab5f5131a52f41
+          - path: .claude/skills/check-security/scripts/check-schema.mjs
+            source: security/claude-code/files/_claude/skills/check-security/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .claude/skills/check-security/scripts/check-security-result.mjs
+            source: security/claude-code/files/_claude/skills/check-security/scripts/check-security-result.mjs
+            sha256: 2f257816fdd4b57ab288a64050ef21f5c064ada5f30671cc4acb99e41ae7cffb
+          - path: .claude/skills/check-security/scripts/repo-files.mjs
+            source: security/claude-code/files/_claude/skills/check-security/scripts/repo-files.mjs
+            sha256: f783eb5bb281f1ebe2779e0fce72d23837f3774a7d9ab05caa4715af7fa8788f
+          - path: .claude/skills/check-security/templates/security-report.md
+            source: security/claude-code/files/_claude/skills/check-security/templates/security-report.md
+            sha256: b6c54c4e8030e76f7512cc0e797f0c5423fae7060479f5da23dab50034d954a8
+        optional:
+          - id: context7
+            files:
+              - path: .mcp.json
+                source: security/claude-code/optional/context7/_mcp.json
+                sha256: fce4dbd6f3476e6ba72f643e541aa12c70b4a13f129021b9cbcca3fd3bece200
+                merge: true
+        levels:
+          economy:
+            - path: .claude/agents/attacker.md
+              source: security/claude-code/levels/economy/_claude/agents/attacker.md
+              sha256: 08df90fe7b16690a4df407b02fdea1ce4d64f6bab3161ad5b582a960ce51d776
+            - path: .claude/agents/defender.md
+              source: security/claude-code/levels/economy/_claude/agents/defender.md
+              sha256: b4d405e6f708b9c280627fff17d0f3c463ef8a39751498b85cc70fc0ab5999d0
+          balanced:
+            - path: .claude/agents/attacker.md
+              source: security/claude-code/levels/balanced/_claude/agents/attacker.md
+              sha256: dc85dced321ef5b4ee3faf33488507e7f456139f7e1c535f7802fcb1afbe5a06
+            - path: .claude/agents/defender.md
+              source: security/claude-code/levels/balanced/_claude/agents/defender.md
+              sha256: 49ded1f6a34608231b5d0c82ad9fad71335d22f6e94eb662b348a812417f8609
+          thorough:
+            - path: .claude/agents/attacker.md
+              source: security/claude-code/levels/thorough/_claude/agents/attacker.md
+              sha256: 01f391b4e123f46321432c18a5ec07689088c8c322f0f3a889ab712e231f9315
+            - path: .claude/agents/defender.md
+              source: security/claude-code/levels/thorough/_claude/agents/defender.md
+              sha256: 189b8526e416886e5184475079c4c12dba9176925a00b5c1a838eae306356b5d
+        agents:
+          - id: attacker
+            levels:
+              economy:
+                model: haiku
+                effort: high
+              balanced:
+                model: sonnet
+                effort: high
+              thorough:
+                model: opus
+                effort: high
+          - id: defender
+            levels:
+              economy:
+                model: haiku
+                effort: high
+              balanced:
+                model: sonnet
+                effort: high
+              thorough:
+                model: opus
+                effort: high
+        notes: []
+      copilot:
+        files:
+          - path: .github/agents/attacker.agent.md
+            source: security/copilot/files/_github/agents/attacker.agent.md
+            sha256: b2b2abf2cf296b54fc83bcd3301afa91cf04344ed7b6281b63b99f16a89a26fc
+          - path: .github/agents/defender.agent.md
+            source: security/copilot/files/_github/agents/defender.agent.md
+            sha256: 0b0a7ec1cfe68b170be2fa0aeeb1fe4849266791775bb56ec153391efa90b3af
+          - path: .github/instructions/security.instructions.md
+            source: security/copilot/files/_github/instructions/security.instructions.md
+            sha256: 9448bda9c77ee4a243afba8af7192593e527e7f6c16e075fe163523f108f7e7e
+          - path: .github/prompts/security.prompt.md
+            source: security/copilot/files/_github/prompts/security.prompt.md
+            sha256: dddf01c5439334082f7d1dbdd42547c23a841f3ba98d2b477ebd3bb92b745b95
+          - path: .github/skills/check-security/SKILL.md
+            source: security/copilot/files/_github/skills/check-security/SKILL.md
+            sha256: 3f5d45e3ce26960e66828fcbbe3b6f44731a927ef62d10b19ee91abfc4a272f6
+          - path: .github/skills/check-security/assets/security-questions.yml
+            source: security/copilot/files/_github/skills/check-security/assets/security-questions.yml
+            sha256: efbd370d8a4910d5de9c48b2395871109134a558ea9f3fa638538b37657b3663
+          - path: .github/skills/check-security/output.schema.json
+            source: security/copilot/files/_github/skills/check-security/output.schema.json
+            sha256: 41a36b83c89172397a68359d87cd520aeb705ac26a2ed8476dab5f5131a52f41
+          - path: .github/skills/check-security/scripts/check-schema.mjs
+            source: security/copilot/files/_github/skills/check-security/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .github/skills/check-security/scripts/check-security-result.mjs
+            source: security/copilot/files/_github/skills/check-security/scripts/check-security-result.mjs
+            sha256: 2f257816fdd4b57ab288a64050ef21f5c064ada5f30671cc4acb99e41ae7cffb
+          - path: .github/skills/check-security/scripts/repo-files.mjs
+            source: security/copilot/files/_github/skills/check-security/scripts/repo-files.mjs
+            sha256: f783eb5bb281f1ebe2779e0fce72d23837f3774a7d9ab05caa4715af7fa8788f
+          - path: .github/skills/check-security/templates/security-report.md
+            source: security/copilot/files/_github/skills/check-security/templates/security-report.md
+            sha256: b6c54c4e8030e76f7512cc0e797f0c5423fae7060479f5da23dab50034d954a8
+        optional:
+          - id: context7
+            files:
+              - path: .vscode/mcp.json
+                source: security/copilot/optional/context7/_vscode/mcp.json
+                sha256: f626718fae909e9ce74a62f67ae130dc3ad6e39fe3caeb698bd0e29cbdd4a506
+                merge: true
+        levels:
+          economy:
+            - path: .github/agents/attacker.agent.md
+              source: security/copilot/levels/economy/_github/agents/attacker.agent.md
+              sha256: 742139c1de7c12c0d94ed0f69b70c744b80c2b6d6e002bc391c9c458d8a4bce5
+            - path: .github/agents/defender.agent.md
+              source: security/copilot/levels/economy/_github/agents/defender.agent.md
+              sha256: 8524c799626007505209087532498b024413516f770093a2ab80ee9ecea13922
+          balanced:
+            - path: .github/agents/attacker.agent.md
+              source: security/copilot/levels/balanced/_github/agents/attacker.agent.md
+              sha256: 03929e71232fe69d4873642b4dffb266633f510cf56f2fe0e4814a04591206bf
+            - path: .github/agents/defender.agent.md
+              source: security/copilot/levels/balanced/_github/agents/defender.agent.md
+              sha256: 6f288caa439ff3c0b0296b5edc5ec3f2399de4b9fca91684ba11e0006414a818
+          thorough:
+            - path: .github/agents/attacker.agent.md
+              source: security/copilot/levels/thorough/_github/agents/attacker.agent.md
+              sha256: ae5033956ac7f9e9589177040daecbce2894648b639d91e96d21afcdbb5999ba
+            - path: .github/agents/defender.agent.md
+              source: security/copilot/levels/thorough/_github/agents/defender.agent.md
+              sha256: 35e8d3d44dcb774be5b62c6ea380948f59e38cfda2394f533e0d43519ef42899
+        agents:
+          - id: attacker
+            levels:
+              economy:
+                model: claude-haiku-5.5, or claude-haiku-4.5
+                effort: high
+              balanced:
+                model: claude-sonnet-5.6, or claude-sonnet-5.5
+                effort: high
+              thorough:
+                model: claude-opus-5.6, or claude-opus-5.5
+                effort: high
+          - id: defender
+            levels:
+              economy:
+                model: claude-haiku-5.5, or claude-haiku-4.5
+                effort: high
+              balanced:
+                model: claude-sonnet-5.6, or claude-sonnet-5.5
+                effort: high
+              thorough:
+                model: claude-opus-5.6, or claude-opus-5.5
+                effort: high
+        notes: []
+      copilot-cli:
+        files:
+          - path: .github/agents/attacker.agent.md
+            source: security/copilot-cli/files/_github/agents/attacker.agent.md
+            sha256: b2b2abf2cf296b54fc83bcd3301afa91cf04344ed7b6281b63b99f16a89a26fc
+          - path: .github/agents/defender.agent.md
+            source: security/copilot-cli/files/_github/agents/defender.agent.md
+            sha256: 0b0a7ec1cfe68b170be2fa0aeeb1fe4849266791775bb56ec153391efa90b3af
+          - path: .github/instructions/security.instructions.md
+            source: security/copilot-cli/files/_github/instructions/security.instructions.md
+            sha256: 9448bda9c77ee4a243afba8af7192593e527e7f6c16e075fe163523f108f7e7e
+          - path: .github/skills/check-security/SKILL.md
+            source: security/copilot-cli/files/_github/skills/check-security/SKILL.md
+            sha256: 3f5d45e3ce26960e66828fcbbe3b6f44731a927ef62d10b19ee91abfc4a272f6
+          - path: .github/skills/check-security/assets/security-questions.yml
+            source: security/copilot-cli/files/_github/skills/check-security/assets/security-questions.yml
+            sha256: efbd370d8a4910d5de9c48b2395871109134a558ea9f3fa638538b37657b3663
+          - path: .github/skills/check-security/output.schema.json
+            source: security/copilot-cli/files/_github/skills/check-security/output.schema.json
+            sha256: 41a36b83c89172397a68359d87cd520aeb705ac26a2ed8476dab5f5131a52f41
+          - path: .github/skills/check-security/scripts/check-schema.mjs
+            source: security/copilot-cli/files/_github/skills/check-security/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .github/skills/check-security/scripts/check-security-result.mjs
+            source: security/copilot-cli/files/_github/skills/check-security/scripts/check-security-result.mjs
+            sha256: 2f257816fdd4b57ab288a64050ef21f5c064ada5f30671cc4acb99e41ae7cffb
+          - path: .github/skills/check-security/scripts/repo-files.mjs
+            source: security/copilot-cli/files/_github/skills/check-security/scripts/repo-files.mjs
+            sha256: f783eb5bb281f1ebe2779e0fce72d23837f3774a7d9ab05caa4715af7fa8788f
+          - path: .github/skills/check-security/templates/security-report.md
+            source: security/copilot-cli/files/_github/skills/check-security/templates/security-report.md
+            sha256: b6c54c4e8030e76f7512cc0e797f0c5423fae7060479f5da23dab50034d954a8
+        optional:
+          - id: context7
+            files:
+              - path: .github/mcp.json
+                source: security/copilot-cli/optional/context7/_github/mcp.json
+                sha256: 135101b6f692af206b810ca9becc44f9d4bdd71e4d92e5dc8a471215faa4e7fa
+                merge: true
+        levels:
+          economy:
+            - path: .github/agents/attacker.agent.md
+              source: security/copilot-cli/levels/economy/_github/agents/attacker.agent.md
+              sha256: 742139c1de7c12c0d94ed0f69b70c744b80c2b6d6e002bc391c9c458d8a4bce5
+            - path: .github/agents/defender.agent.md
+              source: security/copilot-cli/levels/economy/_github/agents/defender.agent.md
+              sha256: 8524c799626007505209087532498b024413516f770093a2ab80ee9ecea13922
+          balanced:
+            - path: .github/agents/attacker.agent.md
+              source: security/copilot-cli/levels/balanced/_github/agents/attacker.agent.md
+              sha256: 03929e71232fe69d4873642b4dffb266633f510cf56f2fe0e4814a04591206bf
+            - path: .github/agents/defender.agent.md
+              source: security/copilot-cli/levels/balanced/_github/agents/defender.agent.md
+              sha256: 6f288caa439ff3c0b0296b5edc5ec3f2399de4b9fca91684ba11e0006414a818
+          thorough:
+            - path: .github/agents/attacker.agent.md
+              source: security/copilot-cli/levels/thorough/_github/agents/attacker.agent.md
+              sha256: ae5033956ac7f9e9589177040daecbce2894648b639d91e96d21afcdbb5999ba
+            - path: .github/agents/defender.agent.md
+              source: security/copilot-cli/levels/thorough/_github/agents/defender.agent.md
+              sha256: 35e8d3d44dcb774be5b62c6ea380948f59e38cfda2394f533e0d43519ef42899
+        agents:
+          - id: attacker
+            levels:
+              economy:
+                model: claude-haiku-5.5, or claude-haiku-4.5
+                effort: high
+              balanced:
+                model: claude-sonnet-5.6, or claude-sonnet-5.5
+                effort: high
+              thorough:
+                model: claude-opus-5.6, or claude-opus-5.5
+                effort: high
+          - id: defender
+            levels:
+              economy:
+                model: claude-haiku-5.5, or claude-haiku-4.5
+                effort: high
+              balanced:
+                model: claude-sonnet-5.6, or claude-sonnet-5.5
+                effort: high
+              thorough:
+                model: claude-opus-5.6, or claude-opus-5.5
+                effort: high
+        notes:
+          - It has no prompt files. Ask for a skill by its name instead.
+      opencode:
+        files:
+          - path: .opencode/agents/attacker.md
+            source: security/opencode/files/_opencode/agents/attacker.md
+            sha256: ce53e53115fc6ac9ea304627951503b27debb976835139ed68f69bc84591dcc8
+          - path: .opencode/agents/defender.md
+            source: security/opencode/files/_opencode/agents/defender.md
+            sha256: d812fb21aa9f9956f597d899aba5c7d8d29f289b2a2ac2b67ebda17b339cb0a6
+          - path: .opencode/commands/security.md
+            source: security/opencode/files/_opencode/commands/security.md
+            sha256: 7d334ffd1ee45680d4a524a0a6b87898fd861a41c038c235a49e64a453ab4677
+          - path: .opencode/rules/security.md
+            source: security/opencode/files/_opencode/rules/security.md
+            sha256: 5034ce6185449480cb33c4a61cb11d244e91b775eba560e1fdf6e3151cfdbce2
+          - path: .opencode/skills/check-security/SKILL.md
+            source: security/opencode/files/_opencode/skills/check-security/SKILL.md
+            sha256: 3f5d45e3ce26960e66828fcbbe3b6f44731a927ef62d10b19ee91abfc4a272f6
+          - path: .opencode/skills/check-security/assets/security-questions.yml
+            source: security/opencode/files/_opencode/skills/check-security/assets/security-questions.yml
+            sha256: efbd370d8a4910d5de9c48b2395871109134a558ea9f3fa638538b37657b3663
+          - path: .opencode/skills/check-security/output.schema.json
+            source: security/opencode/files/_opencode/skills/check-security/output.schema.json
+            sha256: 41a36b83c89172397a68359d87cd520aeb705ac26a2ed8476dab5f5131a52f41
+          - path: .opencode/skills/check-security/scripts/check-schema.mjs
+            source: security/opencode/files/_opencode/skills/check-security/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .opencode/skills/check-security/scripts/check-security-result.mjs
+            source: security/opencode/files/_opencode/skills/check-security/scripts/check-security-result.mjs
+            sha256: 2f257816fdd4b57ab288a64050ef21f5c064ada5f30671cc4acb99e41ae7cffb
+          - path: .opencode/skills/check-security/scripts/repo-files.mjs
+            source: security/opencode/files/_opencode/skills/check-security/scripts/repo-files.mjs
+            sha256: f783eb5bb281f1ebe2779e0fce72d23837f3774a7d9ab05caa4715af7fa8788f
+          - path: .opencode/skills/check-security/templates/security-report.md
+            source: security/opencode/files/_opencode/skills/check-security/templates/security-report.md
+            sha256: b6c54c4e8030e76f7512cc0e797f0c5423fae7060479f5da23dab50034d954a8
+          - path: opencode.json
+            source: security/opencode/files/opencode.json
+            sha256: 390299c88db246f4e053d4e5ecab1898ddf2ea4b87327a74c02955cf40c38685
+            merge: true
+        optional:
+          - id: context7
+            files:
+              - path: opencode.json
+                source: security/opencode/optional/context7/opencode.json
+                sha256: 2c54fe2fed57b957324a794381eae7cd0f910e155bb2e4cad857a311f659d625
+                merge: true
+        levels:
+          economy:
+            - path: .opencode/agents/attacker.md
+              source: security/opencode/levels/economy/_opencode/agents/attacker.md
+              sha256: a83619976ded44a083f416cbb6a32a083a2cd8448ecea6c14e6f8dcdf40eb84e
+            - path: .opencode/agents/defender.md
+              source: security/opencode/levels/economy/_opencode/agents/defender.md
+              sha256: f783caafa72f016304317a3d203b36cd573e25e46a963175cbf1306fcdcfec21
+          balanced:
+            - path: .opencode/agents/attacker.md
+              source: security/opencode/levels/balanced/_opencode/agents/attacker.md
+              sha256: cb1e5eb1f34460ad1ce9846fdb26c9b64240fca4cbc667124fed897839b2cdd0
+            - path: .opencode/agents/defender.md
+              source: security/opencode/levels/balanced/_opencode/agents/defender.md
+              sha256: 0fba7c48c26f66743620605b0a2a0c457967ac7fe536fe877abdf44b9627d08c
+          thorough:
+            - path: .opencode/agents/attacker.md
+              source: security/opencode/levels/thorough/_opencode/agents/attacker.md
+              sha256: b093fe87589d99b0a39bf100734fbaf5979040f181542a37f752b12d3c99bbf8
+            - path: .opencode/agents/defender.md
+              source: security/opencode/levels/thorough/_opencode/agents/defender.md
+              sha256: d924a710279cef39ead1e04bfb2b9176c41240527a323294bcbf84c59f0cfad0
+        agents:
+          - id: attacker
+            levels:
+              economy:
+                model: anthropic/claude-haiku-5-5
+                effort: high
+              balanced:
+                model: anthropic/claude-sonnet-5-6
+                effort: high
+              thorough:
+                model: anthropic/claude-opus-5-6
+                effort: high
+          - id: defender
+            levels:
+              economy:
+                model: anthropic/claude-haiku-5-5
+                effort: high
+              balanced:
+                model: anthropic/claude-sonnet-5-6
+                effort: high
+              thorough:
+                model: anthropic/claude-opus-5-6
+                effort: high
+        notes:
+          - With a cost level, its agents use models of Anthropic, so OpenCode needs that provider. Without a level they use the model of your session.
+    mcps:
+      - id: context7
+        description: Current documentation of libraries. It receives your questions, so do not put private code in them
+        variables: []
   - id: release
     step: Release
     description: Check if a version can go to production, with its proof and a way back

@@ -125,6 +125,17 @@ export const test = z.strictObject({
     }),
 });
 
+/** Sentences of people, to see if an agent takes the right skill. `pnpm choose` asks a real one. */
+export const choice = z.strictObject({
+  kind: z.literal("choice"),
+  skill: id,
+  starts: z.array(line).min(3, "write at least three sentences"),
+  /** What sounds like it and is something else. Without `instead`, no skill should start. */
+  not: z
+    .array(z.strictObject({ says: line, instead: id.optional() }))
+    .min(2, "write at least two sentences"),
+});
+
 const path = z.string().regex(/^(?!\/)(?!.*\.\.)[\w./-]+$/, "write a path inside the repo");
 const filesOf = z.record(path, z.string());
 const pattern = z.string().refine((source) => {
@@ -177,6 +188,7 @@ export const harness = z.strictObject({
 export const KINDS = {
   ...{ agents: agent, mcps: mcp, prompts: prompt, rules: rule, skills: skill },
   ...{ snippets: snippet, templates: template, tests: test, tools: tool, trials: trial },
+  choices: choice,
 };
 export type Kind = keyof typeof KINDS;
 export type Of<K extends Kind> = z.infer<(typeof KINDS)[K]>;

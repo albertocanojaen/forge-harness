@@ -93,6 +93,7 @@ export function loadCatalog(root: string): { catalog?: Catalog; problems: string
     tests: all("tests"),
     tools: all("tools"),
     trials: all("trials"),
+    choices: all("choices"),
   };
   const textOf = (path: string) => {
     const content = read(path);
@@ -161,6 +162,24 @@ function wrongReferences(catalog: Catalog): string[] {
     use(`skills/${id}.yml`, "tools", output.check);
     if (!catalog.tests.has(id))
       problems.push(`skills/${id}.yml: write its cases in tests/${id}.yml`);
+    if (!catalog.choices.has(id))
+      problems.push(`skills/${id}.yml: write the sentences that start it in choices/${id}.yml`);
+  }
+  const said = new Map<string, string>();
+  for (const { skill, starts, not } of catalog.choices.values()) {
+    const place = `choices/${skill}.yml`;
+    if (!skills.has(skill)) problems.push(`${place}: there is no skill "${skill}"`);
+    for (const { says, instead } of not) {
+      if (instead === skill) problems.push(`${place}: "${says}" cannot start the same skill`);
+      else if (instead && !skills.has(instead))
+        problems.push(`${place}: there is no skill "${instead}"`);
+    }
+    for (const says of [...starts, ...not.map((one) => one.says)]) {
+      const words = says.toLowerCase();
+      const other = said.get(words);
+      if (other) problems.push(`${place}: "${says}" is also in ${other}`);
+      said.set(words, place);
+    }
   }
   for (const { id, uses } of catalog.tools.values()) {
     for (const name of uses) {

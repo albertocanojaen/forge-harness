@@ -1,0 +1,12 @@
+kind: choice
+skill: check-security
+starts:
+  - "Check the security of this shop before we put it online."
+  - "Can a customer see the orders of another customer? Look for holes like that."
+  - "Busca vulnerabilidades en los cambios de esta rama."
+not:
+  - says: "Is this change correct? Look for mistakes before I merge it."
+    instead: review-changes
+  - says: "People can log in without a password since this morning. Correct it."
+    instead: fix-bug
+  - says: "What is the difference between authentication and authorization?"
