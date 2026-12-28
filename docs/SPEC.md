@@ -27,6 +27,7 @@ Fields with `?` can be left out.
 | `tools/` | `file` (next to the definition), `runs_with` (`node` or `bash`), `uses?` (other tools that must be next to it) |
 | `tests/` | Only `kind`, `skill`, `files?` and `cases`, each with `name`, `valid`, `output`, and for an invalid one `says`: a part of what the check answers |
 | `choices/` | Only `kind`, `skill`, `starts` (sentences that must start it) and `not`, each with `says` and `instead?`: the skill that should start. Without it, none should |
+| `projects/` | `files` (paths of a real project) and `mcps?`: each server that it can have, with the variable of its token or nothing. Each bundle for the stack counts for at least one of the files. Agents never get this |
 | `trials/` | `bundle`, `prompt`, `files`, `change?` (on a branch), `is?` (fields of the result), `finds?` and `avoids?` (patterns in the answer), `leaves?` (patterns in files), `proof?` (tests that the agent never sees) |
 
 `harness.yml` has `kind`, `name`, `version` and `bundles`. A bundle has `id`, `step`, `description`, the lists `skills`, `agents`, `rules`, `prompts` and `mcps`, then `optional.mcps` and `conflicts`.
