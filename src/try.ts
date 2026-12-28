@@ -25,12 +25,12 @@ export function jsonIn(text: string): Record<string, unknown> | undefined {
   return undefined;
 }
 
-/** What is wrong with an answer. Without the harness there is no JSON, so only the words count. */
-export function judge(one: Of<"trials">, answer: string, bare: boolean): string[] {
+/** What is wrong with an answer. Without a skill there is no JSON, so only the words count. */
+export function judge(one: Of<"trials">, answer: string, free: boolean): string[] {
   const result = jsonIn(answer);
   return [
-    ...(bare || result ? [] : ["it gave no JSON"]),
-    ...(bare ? [] : Object.entries(one.is))
+    ...(free || result ? [] : ["it gave no JSON"]),
+    ...(free ? [] : Object.entries(one.is))
       .filter(([name, value]) => !isDeepStrictEqual(result?.[name], value))
       .map(([name, value]) => `"${name}" is ${JSON.stringify(result?.[name])}, not "${value}"`),
     ...one.finds
@@ -69,7 +69,9 @@ async function run(catalog: Catalog, one: Of<"trials">, bare: boolean) {
   git("switch", "--quiet", "--create", "change");
   if (one.change) save(one.change);
 
-  const prompt = bare
+  // A bundle with only rules has no result in JSON.
+  const free = bare || bundle.skills.length === 0;
+  const prompt = free
     ? one.prompt.replace(/^\/\S+ /, "")
     : `${one.prompt}\n\nNobody can answer questions now. End with the JSON of the result, as the skill describes it, and nothing after it.`;
   const args = [
@@ -87,7 +89,7 @@ async function run(catalog: Catalog, one: Of<"trials">, bare: boolean) {
   const answer = typeof said.result === "string" ? said.result : "";
   if (said.subtype !== "success") return { said, folder, wrong: ["the agent did not end well"] };
 
-  const wrong = judge(one, answer, bare);
+  const wrong = judge(one, answer, free);
   const skill = catalog.skills.get(bundle.skills[0] ?? "");
   const tool = catalog.tools.get(skill?.output.check ?? "");
   if (!bare && skill && tool) {

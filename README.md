@@ -27,6 +27,7 @@ These have only rules, and only for the files that they are about:
 | `nextjs` | Server and client components, access, caching and accessibility |
 | `nestjs` | Controllers, services, access, answers and a clean stop |
 | `prisma` | Safe migrations, constraints, transactions and fast queries |
+| `login` | Closed routes, the data of each person, sessions and better-auth |
 
 Some have optional MCP servers: `context7`, `github`, `notion` and `playwright`.
 

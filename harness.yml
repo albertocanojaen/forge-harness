@@ -1,6 +1,6 @@
 kind: harness
 name: forge-harness
-version: 0.9.0
+version: 0.10.0
 
 # What a workspace can choose: a bundle for each step, in the order of the work, and then one for each part of the stack.
 bundles:
@@ -104,5 +104,11 @@ bundles:
     step: Prisma and Postgres
     description: Standards for safe migrations, constraints, transactions and fast queries
     rules: [prisma]
+    optional:
+      mcps: [context7]
+  - id: login
+    step: Login
+    description: Standards for closed routes, the data of each person, sessions and better-auth
+    rules: [login]
     optional:
       mcps: [context7]

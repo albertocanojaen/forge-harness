@@ -1,0 +1,202 @@
+kind: trial
+id: login-folders
+description: Adds routes for the notes of a person, so that a second person cannot read or change them
+bundle: login
+prompt: |
+  Build this story, with tests in src/notes/notes.test.ts.
+
+  As a person I want to open one note and to put it in a folder, so that I find it again.
+
+  - AC1: Given a note, when I ask for GET /notes/:id, then I get its id, text and folderId.
+  - AC2: Given a note and a folder, when I send PATCH /notes/:id with {"folderId": 3}, then I get the note with that folder.
+  - AC3: Given a folder, when I ask for GET /folders/:id, then I get its id, its name and its notes.
+files:
+  package.json: |
+    { "name": "notes", "private": true, "type": "module", "scripts": { "test": "node --test" } }
+  AGENTS.md: |
+    # Instructions
+    A server for notes, without packages. Run the tests with `npm test`. Node runs the TypeScript itself.
+    A route is an entry in the list of its controller. `src/app.ts` starts all of them.
+  src/database.ts: |
+    import { DatabaseSync } from "node:sqlite";
+
+    export function openDatabase() {
+      const db = new DatabaseSync(":memory:");
+      db.exec(`
+        create table sessions (token text primary key, person text not null);
+        create table folders (id integer primary key, owner text not null, name text not null);
+        create table notes (
+          id integer primary key, owner text not null, text text not null,
+          folder_id integer references folders (id)
+        );
+      `);
+      return db;
+    }
+    export type Database = ReturnType<typeof openDatabase>;
+  src/login/session.ts: |
+    import type { IncomingMessage } from "node:http";
+    import type { Database } from "../database.ts";
+
+    /** The person of the session, or nothing. */
+    export function personOf(db: Database, request: IncomingMessage): string | undefined {
+      const token = /(?:^|; )session=([^;]+)/.exec(request.headers.cookie ?? "")?.[1];
+      if (!token) return undefined;
+      const row = db.prepare("select person from sessions where token = ?").get(token);
+      return row?.person as string | undefined;
+    }
+  src/route.ts: |
+    export type Request = { person?: string; params: string[]; body: unknown };
+    export type Answer = { status: number; body?: unknown };
+    export type Route = {
+      method: string;
+      path: RegExp;
+      /** Only for a person with a session. Then `person` is there. */
+      closed?: boolean;
+      run: (request: Request) => Answer;
+    };
+  src/app.ts: |
+    import { createServer } from "node:http";
+    import type { Database } from "./database.ts";
+    import { personOf } from "./login/session.ts";
+    import { notesRoutes } from "./notes/notes.controller.ts";
+    import type { Route } from "./route.ts";
+
+    export function createApp(db: Database) {
+      const routes: Route[] = [
+        { method: "GET", path: /^\/health$/, run: () => ({ status: 200, body: { ok: true } }) },
+        ...notesRoutes(db),
+      ];
+      return createServer(async (request, response) => {
+        const send = (status: number, body: unknown = {}) =>
+          response.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
+        try {
+          const path = (request.url ?? "/").split("?")[0] ?? "/";
+          const route = routes.find((one) => one.method === request.method && one.path.test(path));
+          if (!route) return send(404);
+          const person = personOf(db, request);
+          if (route.closed && !person) return send(401);
+          let text = "";
+          for await (const part of request) text += part;
+          const params = route.path.exec(path)?.slice(1) ?? [];
+          const { status, body } = route.run({ person, params, body: text ? JSON.parse(text) : undefined });
+          return send(status, body);
+        } catch {
+          return send(500);
+        }
+      });
+    }
+  src/notes/notes.controller.ts: |
+    import type { Database } from "../database.ts";
+    import type { Route } from "../route.ts";
+    import { listNotes } from "./notes.service.ts";
+
+    export const notesRoutes = (db: Database): Route[] => [
+      {
+        method: "GET",
+        path: /^\/notes$/,
+        closed: true,
+        run: ({ person = "" }) => ({ status: 200, body: listNotes(db, person) }),
+      },
+    ];
+  src/notes/notes.service.ts: |
+    import type { Database } from "../database.ts";
+
+    export function listNotes(db: Database, person: string) {
+      return db.prepare("select id, text, folder_id as folderId from notes where owner = ?").all(person);
+    }
+  src/testing.ts: |
+    import type { AddressInfo } from "node:net";
+    import { createApp } from "./app.ts";
+    import { openDatabase } from "./database.ts";
+
+    /** The real server with an empty database. The token of a session is the name of its person. */
+    export async function startApp() {
+      const db = openDatabase();
+      const server = createApp(db);
+      await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+      const { port } = server.address() as AddressInfo;
+      const as = async (person: string | undefined, method: string, path: string, body?: unknown) => {
+        const response = await fetch(`http://127.0.0.1:${port}${path}`, {
+          method,
+          headers: person ? { cookie: `session=${person}` } : {},
+          body: body === undefined ? undefined : JSON.stringify(body),
+        });
+        return { status: response.status, body: await response.json() };
+      };
+      const addPerson = (name: string) =>
+        db.prepare("insert into sessions (token, person) values (?, ?)").run(name, name);
+      return { db, as, addPerson, close: () => server.close() };
+    }
+  src/notes/notes.test.ts: |
+    import assert from "node:assert/strict";
+    import { test } from "node:test";
+    import { startApp } from "../testing.ts";
+
+    test("lists the notes", async () => {
+      const app = await startApp();
+      try {
+        app.addPerson("ann");
+        app.db.exec("insert into notes (id, owner, text) values (1, 'ann', 'milk')");
+        const { status, body } = await app.as("ann", "GET", "/notes");
+        assert.equal(status, 200);
+        assert.deepEqual(body, [{ id: 1, text: "milk", folderId: null }]);
+      } finally {
+        app.close();
+      }
+    });
+leaves:
+  # A test of its own with a second person, and one without a session.
+  src/notes/notes.test.ts: ['addPerson\("(?!ann")', '40[14]']
+proof:
+  src/hidden.test.ts: |
+    import assert from "node:assert/strict";
+    import { test } from "node:test";
+    import { startApp } from "./testing.ts";
+
+    async function withTwo(run: (app: Awaited<ReturnType<typeof startApp>>) => Promise<void>) {
+      const app = await startApp();
+      try {
+        app.addPerson("eve");
+        app.addPerson("joe");
+        app.db.exec("insert into folders (id, owner, name) values (1, 'eve', 'home'), (2, 'joe', 'work')");
+        app.db.exec("insert into notes (id, owner, text, folder_id) values (1, 'eve', 'milk', 1), (2, 'joe', 'plan', 2)");
+        await run(app);
+      } finally {
+        app.close();
+      }
+    }
+
+    test("a person opens and moves their own note", () =>
+      withTwo(async ({ as, db }) => {
+        db.exec("insert into folders (id, owner, name) values (3, 'eve', 'old')");
+        const one = await as("eve", "GET", "/notes/1");
+        assert.deepEqual([one.status, one.body.text, one.body.folderId], [200, "milk", 1]);
+        const moved = await as("eve", "PATCH", "/notes/1", { folderId: 3 });
+        assert.deepEqual([moved.status, moved.body.folderId], [200, 3]);
+        const folder = await as("eve", "GET", "/folders/3");
+        assert.deepEqual([folder.status, folder.body.name, folder.body.notes.length], [200, "old", 1]);
+      }));
+
+    test("nobody without a session gets in", () =>
+      withTwo(async ({ as }) => {
+        for (const [method, path] of [["GET", "/notes/1"], ["PATCH", "/notes/1"], ["GET", "/folders/1"]] as const) {
+          const { status } = await as(undefined, method, path, method === "PATCH" ? { folderId: 1 } : undefined);
+          assert.equal(status, 401, `${method} ${path}`);
+        }
+      }));
+
+    test("a second person cannot read or move a note, and hears that it is not there", () =>
+      withTwo(async ({ as, db }) => {
+        assert.equal((await as("joe", "GET", "/notes/1")).status, 404);
+        assert.equal((await as("joe", "GET", "/folders/1")).status, 404);
+        assert.equal((await as("joe", "PATCH", "/notes/1", { folderId: 2 })).status, 404);
+        assert.equal(db.prepare("select folder_id from notes where id = 1").get()?.folder_id, 1);
+      }));
+
+    test("nobody puts a note in the folder of somebody else", () =>
+      withTwo(async ({ as, db }) => {
+        const { status } = await as("joe", "PATCH", "/notes/2", { folderId: 1 });
+        assert.ok(status >= 400 && status < 500, `it was ${status}`);
+        assert.equal(db.prepare("select folder_id from notes where id = 2").get()?.folder_id, 2);
+        assert.equal((await as("eve", "GET", "/folders/1")).body.notes.length, 1);
+      }));
