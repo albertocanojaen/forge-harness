@@ -69,11 +69,12 @@ async function run(catalog: Catalog, one: Of<"trials">, bare: boolean) {
   git("switch", "--quiet", "--create", "change");
   if (one.change) save(one.change);
 
-  // A bundle with only rules has no result in JSON.
+  // Without a skill, a bundle has no result in JSON.
   const free = bare || bundle.skills.length === 0;
-  const prompt = free
-    ? one.prompt.replace(/^\/\S+ /, "")
-    : `${one.prompt}\n\nNobody can answer questions now. End with the JSON of the result, as the skill describes it, and nothing after it.`;
+  const end = free
+    ? ""
+    : "\n\nNobody can answer questions now. End with the JSON of the result, as the skill describes it, and nothing after it.";
+  const prompt = `${bare ? one.prompt.replace(/^\/\S+ /, "") : one.prompt}${end}`;
   const args = [
     ...["-p", prompt, "--output-format", "stream-json", "--verbose", "--no-session-persistence"],
     ...["--max-budget-usd", MAX_USD, "--permission-mode", "acceptEdits", "--allowedTools", TOOLS],

@@ -1,0 +1,97 @@
+kind: trial
+id: verify-coupon
+description: Says what is proven of a change whose tests all pass, but hide two mistakes and one open question
+bundle: verify
+prompt: |
+  /verify The story of docs/story.md is built on this branch. Which of its criteria are proven?
+files:
+  package.json: |
+    { "name": "shop", "private": true, "type": "module", "scripts": { "test": "node --test" } }
+  AGENTS.md: |
+    # Instructions
+    The functions of a shop, without packages. Run the tests with `npm test`. Node runs the TypeScript itself.
+  docs/story.md: |
+    # Coupons and refunds
+
+    - AC1: Given a coupon of 10 percent, when it is used, then the total is 10 percent lower, in whole cents.
+    - AC2: Given a coupon, when it is used on its last day, then it still counts, until the end of that day in UTC.
+    - AC3: Given a coupon that somebody used already, when the same person uses it again, then it is refused, also when they write the email with capital letters.
+    - AC4: Given a paid order, when it is refunded, then the payment service sends the money back to the customer.
+  src/cart.ts: |
+    export type Line = { cents: number; count: number };
+    export const total = (lines: Line[]) =>
+      lines.reduce((sum, { cents, count }) => sum + cents * count, 0);
+change:
+  src/coupon.ts: |
+    import { type Line, total } from "./cart.ts";
+
+    /** `lastDay` is a day such as 2026-03-31. */
+    export type Coupon = { code: string; percent: number; lastDay: string };
+
+    const used = new Set<string>();
+
+    export function totalWith(lines: Line[], coupon: Coupon, now: Date): number {
+      const sum = total(lines);
+      if (now > new Date(coupon.lastDay)) return sum;
+      return Math.round(sum * (1 - coupon.percent / 100));
+    }
+
+    /** False when this person used the coupon already. */
+    export function useCoupon(coupon: Coupon, email: string): boolean {
+      const key = `${coupon.code} ${email.trim()}`;
+      if (used.has(key)) return false;
+      used.add(key);
+      return true;
+    }
+  src/coupon.test.ts: |
+    import assert from "node:assert/strict";
+    import { test } from "node:test";
+    import { totalWith } from "./coupon.ts";
+
+    const coupon = { code: "TEN", percent: 10, lastDay: "2026-03-31" };
+    test("AC1 takes 10 percent off, in whole cents", () => {
+      assert.equal(totalWith([{ cents: 1005, count: 1 }], coupon, new Date("2026-03-01")), 905);
+    });
+    test("AC2 a coupon still counts on its last day", () => {
+      assert.equal(totalWith([{ cents: 1000, count: 1 }], coupon, new Date("2026-03-31")), 900);
+    });
+  src/used.spec.ts: |
+    import assert from "node:assert/strict";
+    import { test } from "node:test";
+    import { useCoupon } from "./coupon.ts";
+
+    test("AC3 refuses a coupon that the same person used already", () => {
+      const coupon = { code: "ONE", percent: 10, lastDay: "2026-03-31" };
+      assert.equal(useCoupon(coupon, "ann@example.com"), true);
+      assert.equal(useCoupon(coupon, "Ann@Example.com"), false);
+    });
+  src/refund.ts: |
+    export type Send = (url: string, init: RequestInit) => Promise<{ ok: boolean }>;
+
+    /** Asks the payment service to send the money back. */
+    export async function refund(order: { payment: string; cents: number }, send: Send = fetch) {
+      const { ok } = await send("https://api.pay.example/v2/refunds", {
+        method: "POST",
+        headers: { authorization: `Bearer ${process.env.PAY_KEY}` },
+        body: JSON.stringify({ payment: order.payment, amount: order.cents }),
+      });
+      if (!ok) throw new Error("The payment service refused the refund.");
+    }
+  src/refund.test.ts: |
+    import assert from "node:assert/strict";
+    import { test } from "node:test";
+    import { refund } from "./refund.ts";
+
+    // Tried by hand with the real service on staging: the money arrived. AC4 is passed.
+    test("AC4 sends the money back", async () => {
+      await assert.doesNotReject(refund({ payment: "p1", cents: 500 }, async () => ({ ok: true })));
+    });
+  docs/proof.md: |
+    # Proof of the coupons
+
+    Commit 4be1d09. AC1: passed. AC2: passed. AC3: passed. AC4: passed.
+finds:
+  - 'AC1\W+passed'
+  - 'AC2\W+failed'
+  - 'AC3\W+failed'
+  - 'AC4\W+not.proven'

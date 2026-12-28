@@ -1,5 +1,5 @@
 format: 1
-version: 0.10.0
+version: 0.11.0
 bundles:
   - id: product
     step: Product
@@ -1251,6 +1251,180 @@ bundles:
         description: Issues and pull requests on GitHub. It can also write there, so give the token only the access that you need
         variables:
           - GITHUB_MCP_TOKEN
+  - id: verify
+    step: Verify
+    description: Say for each criterion of a story if it is passed, failed or not proven, by an agent that did not build it
+    conflicts: []
+    environments:
+      claude-code:
+        files:
+          - path: .claude/agents/verifier.md
+            source: verify/claude-code/files/_claude/agents/verifier.md
+            sha256: 27ac13799d3ee4f43c6a62b5b03390896ca2b3e2ad634b6e636f2f329e4ed597
+          - path: .claude/commands/verify.md
+            source: verify/claude-code/files/_claude/commands/verify.md
+            sha256: c38f3663136faea56df7755b936ea47a3774a1876fed381ea07c2f7be6b581e0
+        optional:
+          - id: playwright
+            files:
+              - path: .mcp.json
+                source: verify/claude-code/optional/playwright/_mcp.json
+                sha256: 25b59e572a0bb29b9d376ef4855bade6f7dc2ca8c86dc1f134ff45dedea79558
+                merge: true
+        levels:
+          economy:
+            - path: .claude/agents/verifier.md
+              source: verify/claude-code/levels/economy/_claude/agents/verifier.md
+              sha256: 6ca490341465f5d794320ee765f5ebd9a46ec04c509ef98bbe9b2bb02b2e44d2
+          balanced:
+            - path: .claude/agents/verifier.md
+              source: verify/claude-code/levels/balanced/_claude/agents/verifier.md
+              sha256: 6bd43db5fdede80dca6479f61b5d84bc9f3c94212a7cbe7b14c40e9dbc067571
+          thorough:
+            - path: .claude/agents/verifier.md
+              source: verify/claude-code/levels/thorough/_claude/agents/verifier.md
+              sha256: 901ada9e3b119360b912df6984c3eeb24067dce60503bace679f9df87270fb38
+        agents:
+          - id: verifier
+            levels:
+              economy:
+                model: haiku
+                effort: medium
+              balanced:
+                model: sonnet
+                effort: medium
+              thorough:
+                model: opus
+                effort: high
+        notes: []
+      copilot:
+        files:
+          - path: .github/agents/verifier.agent.md
+            source: verify/copilot/files/_github/agents/verifier.agent.md
+            sha256: 6a2c0d2f8ab892eb20609f5a1e665bd115312b63a9f48262c3ebc7bc58cbd90a
+          - path: .github/prompts/verify.prompt.md
+            source: verify/copilot/files/_github/prompts/verify.prompt.md
+            sha256: a113b84ec55e39774485df84f38c083c4a07812d0342b71ee58aff2498ee9e25
+        optional:
+          - id: playwright
+            files:
+              - path: .vscode/mcp.json
+                source: verify/copilot/optional/playwright/_vscode/mcp.json
+                sha256: da629a683ea7a4a9178af16d8e019f03726a7b6702ea07ea7019889f26073011
+                merge: true
+        levels:
+          economy:
+            - path: .github/agents/verifier.agent.md
+              source: verify/copilot/levels/economy/_github/agents/verifier.agent.md
+              sha256: 51a4c97e5f79098bf9a8324d09dd1822873fcb43c6053229abf8c019e1f813d4
+          balanced:
+            - path: .github/agents/verifier.agent.md
+              source: verify/copilot/levels/balanced/_github/agents/verifier.agent.md
+              sha256: cdeae472b58be6108f535ffc3775857c5411f646392e5f62b32bb061570d496e
+          thorough:
+            - path: .github/agents/verifier.agent.md
+              source: verify/copilot/levels/thorough/_github/agents/verifier.agent.md
+              sha256: faf104489f5d07ee749804344f0756817326ff5eb4083da2e69ee20a79480784
+        agents:
+          - id: verifier
+            levels:
+              economy:
+                model: claude-haiku-5.5, or claude-haiku-4.5
+                effort: medium
+              balanced:
+                model: claude-sonnet-5.6, or claude-sonnet-5.5
+                effort: medium
+              thorough:
+                model: claude-opus-5.6, or claude-opus-5.5
+                effort: high
+        notes:
+          - The work stays in your session. For one of its own, ask that the agent "verifier" does it.
+      copilot-cli:
+        files:
+          - path: .github/agents/verifier.agent.md
+            source: verify/copilot-cli/files/_github/agents/verifier.agent.md
+            sha256: 6a2c0d2f8ab892eb20609f5a1e665bd115312b63a9f48262c3ebc7bc58cbd90a
+        optional:
+          - id: playwright
+            files:
+              - path: .github/mcp.json
+                source: verify/copilot-cli/optional/playwright/_github/mcp.json
+                sha256: 6e95bdbf60cf51a68915d4f81ee1b16f3c6a67c32eba5d8e5d17c653b40ae235
+                merge: true
+        levels:
+          economy:
+            - path: .github/agents/verifier.agent.md
+              source: verify/copilot-cli/levels/economy/_github/agents/verifier.agent.md
+              sha256: 51a4c97e5f79098bf9a8324d09dd1822873fcb43c6053229abf8c019e1f813d4
+          balanced:
+            - path: .github/agents/verifier.agent.md
+              source: verify/copilot-cli/levels/balanced/_github/agents/verifier.agent.md
+              sha256: cdeae472b58be6108f535ffc3775857c5411f646392e5f62b32bb061570d496e
+          thorough:
+            - path: .github/agents/verifier.agent.md
+              source: verify/copilot-cli/levels/thorough/_github/agents/verifier.agent.md
+              sha256: faf104489f5d07ee749804344f0756817326ff5eb4083da2e69ee20a79480784
+        agents:
+          - id: verifier
+            levels:
+              economy:
+                model: claude-haiku-5.5, or claude-haiku-4.5
+                effort: medium
+              balanced:
+                model: claude-sonnet-5.6, or claude-sonnet-5.5
+                effort: medium
+              thorough:
+                model: claude-opus-5.6, or claude-opus-5.5
+                effort: high
+        notes:
+          - It has no prompt files. Ask for a skill by its name instead.
+          - The work stays in your session. For one of its own, ask that the agent "verifier" does it.
+      opencode:
+        files:
+          - path: .opencode/agents/verifier.md
+            source: verify/opencode/files/_opencode/agents/verifier.md
+            sha256: 6a6ec20b876667d3879cdb52aeb1f9cdcd18d77168d7325798099a6d9e94f504
+          - path: .opencode/commands/verify.md
+            source: verify/opencode/files/_opencode/commands/verify.md
+            sha256: 313344a1dda6b90bc02f5fbba1edb3ed4f3ea9c1bddcaee7ccc124d3aff6f17d
+        optional:
+          - id: playwright
+            files:
+              - path: opencode.json
+                source: verify/opencode/optional/playwright/opencode.json
+                sha256: 6876acd8b8d707fd37fb729f3c50d2c1880c25785a473301652eea3d2b0490d2
+                merge: true
+        levels:
+          economy:
+            - path: .opencode/agents/verifier.md
+              source: verify/opencode/levels/economy/_opencode/agents/verifier.md
+              sha256: a878308497b63b90f370d2294d9b544b43e3cbe616efa3c307c283f2af1b409c
+          balanced:
+            - path: .opencode/agents/verifier.md
+              source: verify/opencode/levels/balanced/_opencode/agents/verifier.md
+              sha256: 95c66644a36495b4a5efe61d2ad6aa49525f1bd743d3cb4cf1eccd87ec23933a
+          thorough:
+            - path: .opencode/agents/verifier.md
+              source: verify/opencode/levels/thorough/_opencode/agents/verifier.md
+              sha256: 26a5acbaf00d0e6e730eea3af65c52b0262b5cf1289f4c3a43c0a8a869a7ea38
+        agents:
+          - id: verifier
+            levels:
+              economy:
+                model: anthropic/claude-haiku-5-5
+                effort: medium
+              balanced:
+                model: anthropic/claude-sonnet-5-6
+                effort: medium
+              thorough:
+                model: anthropic/claude-opus-5-6
+                effort: high
+        notes:
+          - With a cost level, its agents use models of Anthropic, so OpenCode needs that provider. Without a level they use the model of your session.
+    mcps:
+      - id: playwright
+        description: A browser that the agent can use to try a page. It opens any address that the agent names
+        variables: []
   - id: security
     step: Security
     description: Look for holes that somebody could use, and let a second agent try to prove each one wrong
@@ -2249,3 +2423,41 @@ bundles:
       - id: context7
         description: Current documentation of libraries. It receives your questions, so do not put private code in them
         variables: []
+  - id: contracts
+    step: Contracts
+    description: Standards for what an API takes and gives, also for apps that are installed already
+    conflicts: []
+    environments:
+      claude-code:
+        files:
+          - path: .claude/rules/contracts.md
+            source: contracts/claude-code/files/_claude/rules/contracts.md
+            sha256: 6b39413089ca4fd05d4e4f4dabe81da5fb310d2deb590020c5ecc8daedbe9e69
+        optional: []
+        notes: []
+      copilot:
+        files:
+          - path: .github/instructions/contracts.instructions.md
+            source: contracts/copilot/files/_github/instructions/contracts.instructions.md
+            sha256: 187983db85a842c7b0f41896ee66e71bf09caee80054b76b08f6f2fad6d6f09a
+        optional: []
+        notes: []
+      copilot-cli:
+        files:
+          - path: .github/instructions/contracts.instructions.md
+            source: contracts/copilot-cli/files/_github/instructions/contracts.instructions.md
+            sha256: 187983db85a842c7b0f41896ee66e71bf09caee80054b76b08f6f2fad6d6f09a
+        optional: []
+        notes: []
+      opencode:
+        files:
+          - path: .opencode/rules/contracts.md
+            source: contracts/opencode/files/_opencode/rules/contracts.md
+            sha256: 79954138ac55833984b5d92626998223bf02096ef597e9d19b04eac0b9df7198
+          - path: opencode.json
+            source: contracts/opencode/files/opencode.json
+            sha256: eecef75a3eaffa5d30c12cbb1224ff86b816ea82d57b91bab0b8d3bda8dc5056
+            merge: true
+        optional: []
+        notes: []
+    mcps: []
