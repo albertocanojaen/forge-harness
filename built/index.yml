@@ -1,5 +1,5 @@
 format: 1
-version: 0.8.0
+version: 0.9.0
 bundles:
   - id: product
     step: Product
@@ -23,7 +23,13 @@ bundles:
           - path: .claude/skills/write-brief/templates/brief.md
             source: product/claude-code/files/_claude/skills/write-brief/templates/brief.md
             sha256: 718722b154c1551f0ff08c1aa043ca2e2176228e6e0a145be97dfed0d21540e2
-        optional: []
+        optional:
+          - id: notion
+            files:
+              - path: .mcp.json
+                source: product/claude-code/optional/notion/_mcp.json
+                sha256: 9b953dd7bee0c81b08eb7dd2e5acc28b49014d6d7edb042b2648f2ac8b63496e
+                merge: true
         notes: []
       copilot:
         files:
@@ -42,7 +48,13 @@ bundles:
           - path: .github/skills/write-brief/templates/brief.md
             source: product/copilot/files/_github/skills/write-brief/templates/brief.md
             sha256: 718722b154c1551f0ff08c1aa043ca2e2176228e6e0a145be97dfed0d21540e2
-        optional: []
+        optional:
+          - id: notion
+            files:
+              - path: .vscode/mcp.json
+                source: product/copilot/optional/notion/_vscode/mcp.json
+                sha256: 4c6fbb104daabede92efa6477ed1432b195dd02a407739d93c5e0c9d3f1c44da
+                merge: true
         notes: []
       copilot-cli:
         files:
@@ -58,7 +70,13 @@ bundles:
           - path: .github/skills/write-brief/templates/brief.md
             source: product/copilot-cli/files/_github/skills/write-brief/templates/brief.md
             sha256: 718722b154c1551f0ff08c1aa043ca2e2176228e6e0a145be97dfed0d21540e2
-        optional: []
+        optional:
+          - id: notion
+            files:
+              - path: .github/mcp.json
+                source: product/copilot-cli/optional/notion/_github/mcp.json
+                sha256: 316928d37a7a6cf6f002512df09795e409d75cade219e3f48440473ec6b1114c
+                merge: true
         notes:
           - It has no prompt files. Ask for a skill by its name instead.
       opencode:
@@ -78,9 +96,18 @@ bundles:
           - path: .opencode/skills/write-brief/templates/brief.md
             source: product/opencode/files/_opencode/skills/write-brief/templates/brief.md
             sha256: 718722b154c1551f0ff08c1aa043ca2e2176228e6e0a145be97dfed0d21540e2
-        optional: []
+        optional:
+          - id: notion
+            files:
+              - path: opencode.json
+                source: product/opencode/optional/notion/opencode.json
+                sha256: b35b30922a00e0e34eeb9ae347397ea599e6946c3805cb70fbc34b3a5e1a545b
+                merge: true
         notes: []
-    mcps: []
+    mcps:
+      - id: notion
+        description: The pages of a team in Notion. It asks you to log in, and can also write there with your rights
+        variables: []
   - id: architecture
     step: Architecture
     description: Decide the shape, data, services and delivery, and what must always hold
@@ -241,6 +268,12 @@ bundles:
                 source: sprint/claude-code/optional/github/_mcp.json
                 sha256: 304265add8ab19dd63e2bb2e7544593f19917069e3d8603f1104a1d6db58c65c
                 merge: true
+          - id: notion
+            files:
+              - path: .mcp.json
+                source: sprint/claude-code/optional/notion/_mcp.json
+                sha256: 9b953dd7bee0c81b08eb7dd2e5acc28b49014d6d7edb042b2648f2ac8b63496e
+                merge: true
         notes: []
       copilot:
         files:
@@ -266,6 +299,12 @@ bundles:
                 source: sprint/copilot/optional/github/_vscode/mcp.json
                 sha256: 173e7d6f5a0a1751d8705c4f96d770b775b0295eaeb9646d6a74946d154c0c5f
                 merge: true
+          - id: notion
+            files:
+              - path: .vscode/mcp.json
+                source: sprint/copilot/optional/notion/_vscode/mcp.json
+                sha256: 4c6fbb104daabede92efa6477ed1432b195dd02a407739d93c5e0c9d3f1c44da
+                merge: true
         notes: []
       copilot-cli:
         files:
@@ -287,6 +326,12 @@ bundles:
               - path: .github/mcp.json
                 source: sprint/copilot-cli/optional/github/_github/mcp.json
                 sha256: fb21ae67b9a28bed895ed372a5f4eaaf6c227c65f3124355143fdc65c7cd66b2
+                merge: true
+          - id: notion
+            files:
+              - path: .github/mcp.json
+                source: sprint/copilot-cli/optional/notion/_github/mcp.json
+                sha256: 316928d37a7a6cf6f002512df09795e409d75cade219e3f48440473ec6b1114c
                 merge: true
         notes:
           - It has no prompt files. Ask for a skill by its name instead.
@@ -314,12 +359,21 @@ bundles:
                 source: sprint/opencode/optional/github/opencode.json
                 sha256: 28c361d2ac7141cfd1f7c4e99cd406784b9c8eb0c7eb1b0bbe7c91e469bd506d
                 merge: true
+          - id: notion
+            files:
+              - path: opencode.json
+                source: sprint/opencode/optional/notion/opencode.json
+                sha256: b35b30922a00e0e34eeb9ae347397ea599e6946c3805cb70fbc34b3a5e1a545b
+                merge: true
         notes: []
     mcps:
       - id: github
         description: Issues and pull requests on GitHub. It can also write there, so give the token only the access that you need
         variables:
           - GITHUB_MCP_TOKEN
+      - id: notion
+        description: The pages of a team in Notion. It asks you to log in, and can also write there with your rights
+        variables: []
   - id: build
     step: Build
     description: Build a story with a test for each criterion, by the standards for code and security
@@ -1735,6 +1789,12 @@ bundles:
                 source: retro/claude-code/optional/github/_mcp.json
                 sha256: 304265add8ab19dd63e2bb2e7544593f19917069e3d8603f1104a1d6db58c65c
                 merge: true
+          - id: notion
+            files:
+              - path: .mcp.json
+                source: retro/claude-code/optional/notion/_mcp.json
+                sha256: 9b953dd7bee0c81b08eb7dd2e5acc28b49014d6d7edb042b2648f2ac8b63496e
+                merge: true
         notes: []
       copilot:
         files:
@@ -1757,6 +1817,12 @@ bundles:
                 source: retro/copilot/optional/github/_vscode/mcp.json
                 sha256: 173e7d6f5a0a1751d8705c4f96d770b775b0295eaeb9646d6a74946d154c0c5f
                 merge: true
+          - id: notion
+            files:
+              - path: .vscode/mcp.json
+                source: retro/copilot/optional/notion/_vscode/mcp.json
+                sha256: 4c6fbb104daabede92efa6477ed1432b195dd02a407739d93c5e0c9d3f1c44da
+                merge: true
         notes: []
       copilot-cli:
         files:
@@ -1775,6 +1841,12 @@ bundles:
               - path: .github/mcp.json
                 source: retro/copilot-cli/optional/github/_github/mcp.json
                 sha256: fb21ae67b9a28bed895ed372a5f4eaaf6c227c65f3124355143fdc65c7cd66b2
+                merge: true
+          - id: notion
+            files:
+              - path: .github/mcp.json
+                source: retro/copilot-cli/optional/notion/_github/mcp.json
+                sha256: 316928d37a7a6cf6f002512df09795e409d75cade219e3f48440473ec6b1114c
                 merge: true
         notes:
           - It has no prompt files. Ask for a skill by its name instead.
@@ -1799,12 +1871,21 @@ bundles:
                 source: retro/opencode/optional/github/opencode.json
                 sha256: 28c361d2ac7141cfd1f7c4e99cd406784b9c8eb0c7eb1b0bbe7c91e469bd506d
                 merge: true
+          - id: notion
+            files:
+              - path: opencode.json
+                source: retro/opencode/optional/notion/opencode.json
+                sha256: b35b30922a00e0e34eeb9ae347397ea599e6946c3805cb70fbc34b3a5e1a545b
+                merge: true
         notes: []
     mcps:
       - id: github
         description: Issues and pull requests on GitHub. It can also write there, so give the token only the access that you need
         variables:
           - GITHUB_MCP_TOKEN
+      - id: notion
+        description: The pages of a team in Notion. It asks you to log in, and can also write there with your rights
+        variables: []
   - id: typescript
     step: TypeScript
     description: Standards for types, input from outside, errors and promises
@@ -1852,7 +1933,7 @@ bundles:
         files:
           - path: .claude/rules/react.md
             source: react/claude-code/files/_claude/rules/react.md
-            sha256: 39352a43b7d9a74231f1cf5c219bc9fa024c5655cad03486774bf2e3162d4d6a
+            sha256: d0b21d9167d71dbeed705f5a9e85a38a481bc72f9214adc8419343976dc8562f
         optional:
           - id: context7
             files:
@@ -1865,7 +1946,7 @@ bundles:
         files:
           - path: .github/instructions/react.instructions.md
             source: react/copilot/files/_github/instructions/react.instructions.md
-            sha256: 42fd7e4fdd1aa68370abdc24157c4c47136fbb508a0c3b7a2b4877e36dd19a47
+            sha256: 413c2c2063995f745c2f5790d89c3137003db43bc7071f24dbb05f3ef52ec73f
         optional:
           - id: context7
             files:
@@ -1878,7 +1959,7 @@ bundles:
         files:
           - path: .github/instructions/react.instructions.md
             source: react/copilot-cli/files/_github/instructions/react.instructions.md
-            sha256: 42fd7e4fdd1aa68370abdc24157c4c47136fbb508a0c3b7a2b4877e36dd19a47
+            sha256: 413c2c2063995f745c2f5790d89c3137003db43bc7071f24dbb05f3ef52ec73f
         optional:
           - id: context7
             files:
@@ -1891,7 +1972,7 @@ bundles:
         files:
           - path: .opencode/rules/react.md
             source: react/opencode/files/_opencode/rules/react.md
-            sha256: 288bcb1909af8d4f465c9ea4216d187c0ea512eb5744adc9b2d662cb40e9d61c
+            sha256: 8fa3f22dff938f83db8cbbcf59f3269f2e9af134cee3b93ef7e7ff7df5f737dc
           - path: opencode.json
             source: react/opencode/files/opencode.json
             sha256: 1f5140c6958005cc75afb65631748fda8ab92e3b46b2fef63523ebb68af71d93

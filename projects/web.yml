@@ -1,0 +1,24 @@
+kind: project
+id: web
+description: What the template web of Forge makes
+mcps:
+  context7:
+  github: GITHUB_MCP_TOKEN
+  notion:
+  playwright:
+files:
+  - .github/workflows/ci.yml
+  - .gitignore
+  - .oxlintrc.json
+  - AGENTS.md
+  - CLAUDE.md
+  - index.html
+  - package.json
+  - src/App.test.tsx
+  - src/App.tsx
+  - src/index.css
+  - src/main.tsx
+  - tsconfig.app.json
+  - tsconfig.json
+  - tsconfig.node.json
+  - vite.config.ts

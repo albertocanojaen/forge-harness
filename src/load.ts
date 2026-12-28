@@ -1,5 +1,5 @@
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, matchesGlob } from "node:path";
 import { parse } from "yaml";
 import type { z } from "zod";
 import { type Harness, harness as harnessSchema, KINDS, type Kind, type Of } from "./schema.ts";
@@ -94,6 +94,7 @@ export function loadCatalog(root: string): { catalog?: Catalog; problems: string
     tools: all("tools"),
     trials: all("trials"),
     choices: all("choices"),
+    projects: all("projects"),
   };
   const textOf = (path: string) => {
     const content = read(path);
@@ -113,7 +114,7 @@ export function loadCatalog(root: string): { catalog?: Catalog; problems: string
   }
   if (!harness) return { problems };
   const catalog: Catalog = { harness, ...kinds, assets, scripts };
-  problems.push(...wrongReferences(catalog), ...wrongBundles(catalog));
+  problems.push(...wrongReferences(catalog), ...wrongBundles(catalog), ...wrongFit(catalog));
   return { catalog, problems };
 }
 
@@ -244,6 +245,31 @@ function wrongBundles(catalog: Catalog): string[] {
     }
     for (const name of one.conflicts)
       if (!names.includes(name)) wrong(`there is no bundle "${name}"`);
+  }
+  return problems;
+}
+
+/** The bundles for a part of the stack must count for a real project, with the same MCP servers. */
+function wrongFit(catalog: Catalog): string[] {
+  const problems: string[] = [];
+  const projects = [...catalog.projects.values()];
+  const files = projects.flatMap((one) => one.files);
+  for (const { id, skills, rules } of catalog.harness.bundles) {
+    if (skills.length > 0) continue;
+    const patterns = rules.flatMap((name) => catalog.rules.get(name)?.applies_to ?? []);
+    if (!files.some((file) => patterns.some((one) => matchesGlob(file, one))))
+      problems.push(`harness.yml, ${id}: its rules count for no file of projects/`);
+  }
+  for (const { id, mcps } of projects) {
+    for (const [name, token] of Object.entries(mcps)) {
+      const ours = catalog.mcps.get(name);
+      const variable = ours && "token" in ours ? ours.token : undefined;
+      if (!ours) problems.push(`projects/${id}.yml: there is no "${name}" in mcps/`);
+      else if ((variable ?? null) !== token)
+        problems.push(
+          `projects/${id}.yml: ${name} needs ${token ?? "no variable"} there, and ${variable ?? "none"} in mcps/${name}.yml`,
+        );
+    }
   }
   return problems;
 }

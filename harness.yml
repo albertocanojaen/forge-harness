@@ -1,6 +1,6 @@
 kind: harness
 name: forge-harness
-version: 0.8.0
+version: 0.9.0
 
 # What a workspace can choose: a bundle for each step, in the order of the work, and then one for each part of the stack.
 bundles:
@@ -9,6 +9,8 @@ bundles:
     description: Agree on what a product is for, who uses it and what the first version leaves out
     skills: [write-brief]
     prompts: [brief]
+    optional:
+      mcps: [notion]
   - id: architecture
     step: Architecture
     description: Decide the shape, data, services and delivery, and what must always hold
@@ -22,7 +24,7 @@ bundles:
     skills: [plan-sprint]
     prompts: [sprint]
     optional:
-      mcps: [github]
+      mcps: [github, notion]
   - id: build
     step: Build
     description: Build a story with a test for each criterion, by the standards for code and security
@@ -74,7 +76,7 @@ bundles:
     skills: [close-sprint]
     prompts: [retro]
     optional:
-      mcps: [github]
+      mcps: [github, notion]
   # Only rules, and only for the files that they are about. They go together with the bundles above.
   - id: typescript
     step: TypeScript

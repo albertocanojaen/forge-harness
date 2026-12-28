@@ -136,6 +136,16 @@ export const choice = z.strictObject({
     .min(2, "write at least two sentences"),
 });
 
+/** A project that people really have, to see that the catalog fits it. An agent never gets this. */
+export const project = z.strictObject({
+  ...head("project"),
+  /** The MCP servers that it can have already, each with the variable of its token. */
+  mcps: z.record(id, variable.nullable()).default({}),
+  files: z
+    .array(z.string().regex(/^(?!\/)(?!.*\.\.)[\w./-]+$/, "write a path inside the repo"))
+    .min(1),
+});
+
 const path = z.string().regex(/^(?!\/)(?!.*\.\.)[\w./-]+$/, "write a path inside the repo");
 const filesOf = z.record(path, z.string());
 const pattern = z.string().refine((source) => {
@@ -188,7 +198,7 @@ export const harness = z.strictObject({
 export const KINDS = {
   ...{ agents: agent, mcps: mcp, prompts: prompt, rules: rule, skills: skill },
   ...{ snippets: snippet, templates: template, tests: test, tools: tool, trials: trial },
-  choices: choice,
+  ...{ choices: choice, projects: project },
 };
 export type Kind = keyof typeof KINDS;
 export type Of<K extends Kind> = z.infer<(typeof KINDS)[K]>;

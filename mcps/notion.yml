@@ -1,0 +1,4 @@
+kind: mcp
+id: notion
+description: The pages of a team in Notion. It asks you to log in, and can also write there with your rights
+url: https://mcp.notion.com/mcp
