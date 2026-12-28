@@ -14,7 +14,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { z } from "zod";
 import { buildAll } from "./build.ts";
-import { requestsOf, startedIn, wordsOf } from "./choose.ts";
+import { endIn, requestsOf, startedIn, wordsOf } from "./choose.ts";
 import { loadCatalog } from "./load.ts";
 import { join as joinJson, render } from "./render.ts";
 import { ENVIRONMENTS, type Environment, KINDS, LEVELS } from "./schema.ts";
@@ -434,6 +434,13 @@ describe("choices", () => {
     expect(started("Read", { file_path: "README.md" })).toBeUndefined();
     expect(startedIn(catalog, "no JSON")).toBeUndefined();
     expect(startedIn(catalog, '{"type":"result"}')).toBeUndefined();
+  });
+
+  it("AC2 of #13 knows that an agent ended without a skill, in any order of the fields", () => {
+    const end = { total_cost_usd: 0.02, subtype: "success", type: "result" };
+    expect(endIn(JSON.stringify(end))).toEqual({ cost: 0.02 });
+    expect(endIn(JSON.stringify({ ...end, subtype: "error_max_budget_usd" }))).toBeUndefined();
+    expect(endIn(line("Read", {}))).toBeUndefined();
   });
 
   it("AC2 of #13 says which one started and which one should have", () => {
