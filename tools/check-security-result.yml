@@ -1,0 +1,6 @@
+kind: tool
+id: check-security-result
+description: Checks a result of a security check, and that each place in it is real
+file: check-security-result.mjs
+runs_with: node
+uses: [check-schema, repo-files]

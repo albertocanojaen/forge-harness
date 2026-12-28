@@ -1,6 +1,6 @@
 ---
 name: review-changes
-description: Review a code change against its requirement and report only problems that have evidence, as JSON with a fixed format. Use it for a branch, a pull request or uncommitted work, before a person reviews it.
+description: "Review a code change against its requirement and report only problems that have evidence, as JSON with a fixed format. Use it when somebody asks if a change is right, also a small one: a branch, a pull request or uncommitted work, before a person reviews it."
 ---
 
 # Review a change
