@@ -254,8 +254,10 @@ function wrongFit(catalog: Catalog): string[] {
   const problems: string[] = [];
   const projects = [...catalog.projects.values()];
   const files = projects.flatMap((one) => one.files);
-  for (const { id, skills, prompts, rules } of catalog.harness.bundles) {
+  for (const { id, skills, prompts, rules, packages } of catalog.harness.bundles) {
     if (skills.length + prompts.length > 0) continue;
+    if (packages.length === 0)
+      problems.push(`harness.yml, ${id}: name the packages that it is for`);
     const patterns = rules.flatMap((name) => catalog.rules.get(name)?.applies_to ?? []);
     if (!files.some((file) => patterns.some((one) => matchesGlob(file, one))))
       problems.push(`harness.yml, ${id}: its rules count for no file of projects/`);

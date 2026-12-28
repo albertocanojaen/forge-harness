@@ -30,7 +30,7 @@ Fields with `?` can be left out.
 | `projects/` | `files` (paths of a real project) and `mcps?`: each server that it can have, with the variable of its token or nothing. Each bundle for the stack counts for at least one of the files. Agents never get this |
 | `trials/` | `bundle`, `prompt`, `files`, `change?` (on a branch), `is?` (fields of the result), `finds?` and `avoids?` (patterns in the answer), `leaves?` (patterns in files), `proof?` (tests that the agent never sees) |
 
-`harness.yml` has `kind`, `name`, `version` and `bundles`. A bundle has `id`, `step`, `description`, the lists `skills`, `agents`, `rules`, `prompts` and `mcps`, then `optional.mcps` and `conflicts`.
+`harness.yml` has `kind`, `name`, `version` and `bundles`. A bundle has `id`, `step`, `description`, the lists `skills`, `agents`, `rules`, `prompts` and `mcps`, then `optional.mcps` and `conflicts`. `packages` names the npm packages that a bundle is for, and every bundle with only rules needs it. Forge shows such a bundle first in a repo that has one of them, and installs nothing by itself.
 
 `levels` of an agent has `economy`, `balanced` and `thorough`, each with `model` (`small`, `standard` or `strong`) and `effort` (`low`, `medium`, `high`, `xhigh` or `max`). The names of the models are only in `MODELS` of `src/render.ts`.
 

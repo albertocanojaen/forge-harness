@@ -1,6 +1,6 @@
 kind: harness
 name: forge-harness
-version: 0.11.0
+version: 0.12.0
 
 # What a workspace can choose: a bundle for each step, in the order of the work, and then one for each part of the stack.
 bundles:
@@ -89,37 +89,44 @@ bundles:
     step: TypeScript
     description: Standards for types, input from outside, errors and promises
     rules: [typescript]
+    packages: [typescript]
   - id: react
     step: React
     description: Standards for state, effects, lists, accessibility and tests of components
     rules: [react]
+    packages: [react]
     optional:
       mcps: [context7]
   - id: nextjs
     step: Next.js
     description: Standards for server and client components, access, caching and accessibility
     rules: [nextjs]
+    packages: [next]
     optional:
       mcps: [context7]
   - id: nestjs
     step: NestJS
     description: Standards for controllers, services, access, answers and a clean stop
     rules: [nestjs]
+    packages: ["@nestjs/core"]
     optional:
       mcps: [context7]
   - id: prisma
     step: Prisma and Postgres
     description: Standards for safe migrations, constraints, transactions and fast queries
     rules: [prisma]
+    packages: [prisma, "@prisma/client"]
     optional:
       mcps: [context7]
   - id: login
     step: Login
     description: Standards for closed routes, the data of each person, sessions and better-auth
     rules: [login]
+    packages: [better-auth]
     optional:
       mcps: [context7]
   - id: contracts
     step: Contracts
     description: Standards for what an API takes and gives, also for apps that are installed already
     rules: [contracts]
+    packages: ["@nestjs/core", express, fastify, hono]
