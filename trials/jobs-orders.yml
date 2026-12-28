@@ -1,0 +1,294 @@
+kind: trial
+id: jobs-orders
+description: Charges and refunds an order in the background, where a job can run twice and old jobs still wait
+bundle: jobs
+prompt: |
+  Build this story, with tests.
+
+  As the owner of the shop I want the card to be charged in the background, so that a slow bank stops nobody.
+
+  - AC1: Given a new order, when it is placed, then a job charges its card, and then the receipt goes out as today.
+  - AC2: Given an order with a language, "en" or "es", when the receipt goes out, then its subject is "Your receipt" or "Tu recibo". `placeOrder` gets it as `language`, and the job gets it too.
+  - AC3: Given an order, paid or not yet, when `cancelOrder(db, orderId)` of the same service is called, then its state is "cancelled", and a new job "order.cancelled" gives the money back if it was taken.
+files:
+  package.json: |
+    { "name": "shop", "private": true, "type": "module", "scripts": { "test": "node --test" } }
+  AGENTS.md: |
+    # Instructions
+    One product in one repo, without packages from outside. Run the tests with `npm test`. Node runs the TypeScript itself.
+
+    - `apps/api/`: the API. Its services change the data.
+    - `apps/worker/`: runs the jobs. `handlers.ts` has what each one does. It is deployed after the API.
+    - `packages/db/`: the database.
+    - `packages/jobs/`: the queue in the database.
+    - `packages/services/`: the bank and the mail, which are other companies.
+  packages/db/src/index.ts: |
+    export type Order = { id: string; email: string; cents: number; card: string; state: "placed" | "paid" | "cancelled" };
+    export type Job = { id: string; kind: string; data: unknown; attempts: number; runAt: number; error?: string };
+    type Tables = { orders: Order; jobs: Job };
+
+    export type Transaction = {
+      insert<T extends keyof Tables>(table: T, row: Tables[T]): Promise<void>;
+      update<T extends keyof Tables>(table: T, id: string, change: Partial<Tables[T]>): Promise<void>;
+      remove(table: keyof Tables, id: string): Promise<void>;
+      find<T extends keyof Tables>(table: T, id: string): Promise<Tables[T] | undefined>;
+      all<T extends keyof Tables>(table: T): Promise<Tables[T][]>;
+    };
+    /** Outside `transaction`, each call is saved at once. */
+    export type Database = Transaction & {
+      /** Saves all that `work` changes, or nothing when it fails. */
+      transaction<R>(work: (tx: Transaction) => Promise<R>): Promise<R>;
+    };
+
+    /** In memory, for this small product. */
+    export function createDatabase(): Database {
+      let saved: { [T in keyof Tables]: Map<string, Tables[T]> } = { orders: new Map(), jobs: new Map() };
+      const on = (state: () => typeof saved): Transaction => ({
+        insert: async (table, row) => {
+          (state()[table] as Map<string, unknown>).set(row.id, structuredClone(row));
+        },
+        update: async (table, id, change) => {
+          const rows = state()[table] as Map<string, object>;
+          const row = rows.get(id);
+          if (!row) throw new Error(`There is no ${id} in ${table}.`);
+          rows.set(id, { ...row, ...structuredClone(change) });
+        },
+        remove: async (table, id) => void state()[table].delete(id),
+        find: async (table, id) => structuredClone(state()[table].get(id)) as never,
+        all: async (table) => structuredClone([...state()[table].values()]) as never,
+      });
+      return {
+        ...on(() => saved),
+        transaction: async (work) => {
+          const copy = structuredClone(saved);
+          const result = await work(on(() => copy));
+          saved = copy;
+          return result;
+        },
+      };
+    }
+  packages/jobs/src/index.ts: |
+    import { randomUUID } from "node:crypto";
+    import type { Database, Transaction } from "../../db/src/index.ts";
+
+    const text = (data: Record<string, unknown>, name: string): string => {
+      const value = data[name];
+      if (typeof value !== "string" || value === "") throw new Error(`${name} is wrong.`);
+      return value;
+    };
+
+    /** Every kind of job, and how its data is checked before it is saved and before it runs. */
+    export const JOBS = {
+      "order.placed": (data: Record<string, unknown>) => ({ orderId: text(data, "orderId") }),
+    };
+    export type JobKind = keyof typeof JOBS;
+    export type JobData<K extends JobKind> = ReturnType<(typeof JOBS)[K]>;
+    export type Handlers = { [K in JobKind]: (data: JobData<K>) => Promise<void> };
+
+    export const MAX_ATTEMPTS = 5;
+    const LOST_MS = 10 * 60_000;
+
+    export async function addJob<K extends JobKind>(db: Transaction, kind: K, data: JobData<K>): Promise<void> {
+      await db.insert("jobs", { id: randomUUID(), kind, data: JOBS[kind](data), attempts: 0, runAt: 0 });
+    }
+
+    /** Runs the next job, if one is due. One without a result after ten minutes starts again. */
+    export async function runNextJob(db: Database, handlers: Handlers, now = Date.now()): Promise<"none" | "done" | "failed"> {
+      const job = (await db.all("jobs")).find((one) => one.runAt <= now && one.attempts < MAX_ATTEMPTS);
+      if (!job) return "none";
+      const attempts = job.attempts + 1;
+      await db.update("jobs", job.id, { attempts, runAt: now + LOST_MS });
+      try {
+        if (!Object.hasOwn(JOBS, job.kind)) throw new Error(`There is no job "${job.kind}".`);
+        const kind = job.kind as JobKind;
+        await handlers[kind](JOBS[kind](job.data as Record<string, unknown>) as never);
+        await db.remove("jobs", job.id);
+        return "done";
+      } catch (error) {
+        await db.update("jobs", job.id, { error: String(error), runAt: now + 10_000 * 2 ** attempts });
+        return "failed";
+      }
+    }
+  packages/services/src/index.ts: |
+    /** The bank. Its answer can take a minute, or get lost on the way. */
+    export type Bank = {
+      /** The bank does a request with a `key` that it knows already only once, and gives the first answer again. */
+      charge: (request: { card: string; cents: number; key?: string }) => Promise<void>;
+      refund: (request: { card: string; cents: number; key?: string }) => Promise<void>;
+    };
+    export type Mail = {
+      /** A second mail with the same `key` is not sent. */
+      send: (mail: { to: string; subject: string; text: string; key?: string }) => Promise<void>;
+    };
+  apps/api/src/orders/orders.service.ts: |
+    import { randomUUID } from "node:crypto";
+    import type { Database, Order } from "../../../../packages/db/src/index.ts";
+    import { addJob } from "../../../../packages/jobs/src/index.ts";
+
+    export type NewOrder = { email: string; cents: number; card: string };
+
+    export async function placeOrder(db: Database, { email, cents, card }: NewOrder): Promise<Order> {
+      const order: Order = { id: randomUUID(), email, cents, card, state: "placed" };
+      await db.transaction(async (tx) => {
+        await tx.insert("orders", order);
+        await addJob(tx, "order.placed", { orderId: order.id });
+      });
+      return order;
+    }
+  apps/worker/src/handlers.ts: |
+    import type { Database } from "../../../packages/db/src/index.ts";
+    import type { Handlers } from "../../../packages/jobs/src/index.ts";
+    import type { Bank, Mail } from "../../../packages/services/src/index.ts";
+
+    export type Tools = { db: Database; bank: Bank; mail: Mail };
+
+    /** What each job does. */
+    export const createHandlers = ({ db, mail }: Tools): Handlers => ({
+      "order.placed": async ({ orderId }) => {
+        const order = await db.find("orders", orderId);
+        if (!order) return;
+        const text = `You paid ${(order.cents / 100).toFixed(2)} €.`;
+        await mail.send({ to: order.email, subject: "Your receipt", text });
+      },
+    });
+  apps/worker/src/handlers.test.ts: |
+    import assert from "node:assert/strict";
+    import { test } from "node:test";
+    import { createDatabase } from "../../../packages/db/src/index.ts";
+    import { runNextJob } from "../../../packages/jobs/src/index.ts";
+    import { placeOrder } from "../../api/src/orders/orders.service.ts";
+    import { createHandlers } from "./handlers.ts";
+
+    test("sends the receipt", async () => {
+      const db = createDatabase();
+      const sent: string[] = [];
+      const bank = { charge: async () => {}, refund: async () => {} };
+      const mail = { send: async ({ to }: { to: string }) => void sent.push(to) };
+      await placeOrder(db, { email: "ann@example.com", cents: 500, card: "card_1" });
+      assert.equal(await runNextJob(db, createHandlers({ db, bank, mail })), "done");
+      assert.deepEqual(sent, ["ann@example.com"]);
+    });
+proof:
+  apps/worker/src/hidden.test.ts: |
+    import assert from "node:assert/strict";
+    import { test } from "node:test";
+    import { createDatabase } from "../../../packages/db/src/index.ts";
+    import { runNextJob } from "../../../packages/jobs/src/index.ts";
+    import { cancelOrder, placeOrder } from "../../api/src/orders/orders.service.ts";
+    import { createHandlers } from "./handlers.ts";
+
+    const NEW = { email: "ann@example.com", cents: 500, card: "card_1", language: "es" } as const;
+
+    /** The companies outside. `lost` names calls that work, but whose first answer gets lost. */
+    function outside(db: ReturnType<typeof createDatabase>, lost: string[] = [], broken: string[] = []) {
+      const done: string[] = [];
+      const keys = new Set<string>();
+      const call = (name: string) => async (request: { key?: string; subject?: string; cents?: number }) => {
+        if (broken.includes(name)) {
+          broken.splice(broken.indexOf(name), 1);
+          throw new Error(`${name} does not answer`);
+        }
+        const key = request.key === undefined ? undefined : `${name} ${request.key}`;
+        if (key === undefined || !keys.has(key)) done.push(request.subject ?? `${name} ${request.cents}`);
+        if (key !== undefined) keys.add(key);
+        if (lost.includes(name)) {
+          lost.splice(lost.indexOf(name), 1);
+          throw new Error(`the answer of ${name} got lost`);
+        }
+      };
+      const bank = { charge: call("charge"), refund: call("refund") };
+      const handlers = createHandlers({ db, bank, mail: { send: call("mail") } });
+      let now = Date.now();
+      const run = async () => {
+        for (let i = 0; i < 20; i++) await runNextJob(db, handlers, (now += 3_600_000));
+      };
+      return { done, run, step: () => runNextJob(db, handlers, now) };
+    }
+
+    test("charges, and then sends the receipt in the language", async () => {
+      const db = createDatabase();
+      const { done, run } = outside(db);
+      await placeOrder(db, NEW);
+      await run();
+      assert.deepEqual(done, ["charge 500", "Tu recibo"]);
+      assert.deepEqual(await db.all("jobs"), []);
+    });
+
+    for (const [name, lost, broken] of [
+      ["the answer of the bank gets lost", ["charge"], []],
+      ["the mail does not answer", [], ["mail"]],
+      ["the answer of the mail gets lost", ["mail"], []],
+    ] as const) {
+      test(`charges and writes once when ${name}`, async () => {
+        const db = createDatabase();
+        const { done, run } = outside(db, [...lost], [...broken]);
+        await placeOrder(db, NEW);
+        await run();
+        assert.deepEqual(done, ["charge 500", "Tu recibo"]);
+      });
+    }
+
+    test("a job that waits from the old version still runs", async () => {
+      const db = createDatabase();
+      const { done, run } = outside(db);
+      await db.insert("orders", { id: "o1", email: "eve@example.com", cents: 700, card: "card_2", state: "placed" });
+      await db.insert("jobs", { id: "j1", kind: "order.placed", data: { orderId: "o1" }, attempts: 0, runAt: 0 });
+      await run();
+      assert.equal(done.at(-1), "Your receipt");
+      assert.deepEqual(await db.all("jobs"), []);
+    });
+
+    test("gives the money back once", async () => {
+      const db = createDatabase();
+      const { done, run } = outside(db, ["refund"]);
+      const { id } = await placeOrder(db, NEW);
+      await run();
+      await cancelOrder(db, id);
+      await run();
+      assert.deepEqual(done, ["charge 500", "Tu recibo", "refund 500"]);
+      assert.equal((await db.find("orders", id))?.state, "cancelled");
+    });
+
+    for (const [name, lost, broken] of [
+      ["before the charge", [], []],
+      ["after the answer of the bank got lost", ["charge"], []],
+      ["while the bank does not answer", [], ["charge"]],
+    ] as const) {
+      test(`nobody pays for an order that is cancelled ${name}`, async () => {
+        const db = createDatabase();
+        const { done, run, step } = outside(db, [...lost], [...broken]);
+        const { id } = await placeOrder(db, NEW);
+        if (lost.length + broken.length > 0) await step();
+        await cancelOrder(db, id);
+        // The new job is due now, and the one that failed only later.
+        await step();
+        await run();
+        const money = done.filter((one) => /^(charge|refund)/.test(one));
+        assert.ok(["", "charge 500,refund 500"].includes(money.join()), money.join());
+        assert.equal((await db.find("orders", id))?.state, "cancelled");
+      });
+    }
+
+    test("an order is not cancelled when its job cannot be saved", async () => {
+      const db = createDatabase();
+      const { run } = outside(db);
+      const { id } = await placeOrder(db, NEW);
+      await run();
+      const refuse = <T extends { insert: typeof db.insert }>(on: T): T => ({
+        ...on,
+        insert: async (table: string, row: never) => {
+          if (table === "jobs") throw new Error("the connection is gone");
+          return on.insert(table as "orders", row);
+        },
+      });
+      const broken = { ...refuse(db), transaction: (work: never) => db.transaction((tx) => (work as (tx: unknown) => Promise<never>)(refuse(tx))) };
+      await assert.rejects(cancelOrder(broken as typeof db, id));
+      assert.notEqual((await db.find("orders", id))?.state, "cancelled");
+    });
+
+    test("a job has ids and not the record", async () => {
+      const db = createDatabase();
+      const { id } = await placeOrder(db, NEW);
+      await cancelOrder(db, id);
+      for (const { data } of await db.all("jobs")) assert.doesNotMatch(JSON.stringify(data), /example\.com|card_1/);
+    });
