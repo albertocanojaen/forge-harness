@@ -20,6 +20,7 @@ export function buildAll(catalog: Catalog): File[] {
     step: one.step,
     description: one.description,
     conflicts: one.conflicts,
+    ...(one.packages.length > 0 && { packages: one.packages }),
     environments: Object.fromEntries(
       ENVIRONMENTS.map((environment) => {
         const { files, optional, levels, agents, notes } = render(catalog, one, environment);

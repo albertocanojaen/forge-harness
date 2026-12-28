@@ -186,6 +186,8 @@ const bundle = z.strictObject({
   mcps: ids,
   optional: z.strictObject({ mcps: ids }).default({ mcps: [] }),
   conflicts: ids,
+  /** The npm packages that this bundle is for. Forge shows it first in a repo that has one. */
+  packages: z.array(z.string().regex(/^(@[a-z0-9._-]+\/)?[a-z0-9._-]+$/)).default([]),
 });
 export const harness = z.strictObject({
   kind: z.literal("harness"),
