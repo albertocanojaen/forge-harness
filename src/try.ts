@@ -12,7 +12,7 @@ import type { Of } from "./schema.ts";
 const MAX_USD = "1.5";
 const TIMEOUT_MS = 8 * 60_000;
 const TOOLS =
-  "Read,Grep,Glob,Edit,Write,Skill,Bash(npm *),Bash(node *),Bash(git *),Bash(ls *),Bash(cat *),Bash(mktemp *)";
+  "Read,Grep,Glob,Edit,Write,Skill,Agent,Bash(npm *),Bash(node *),Bash(git *),Bash(ls *),Bash(cat *),Bash(mktemp *)";
 
 /** The last JSON object of a text, which can also be in a code block. */
 export function jsonIn(text: string): Record<string, unknown> | undefined {

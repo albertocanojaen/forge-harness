@@ -14,6 +14,7 @@ Everything is defined once, in YAML with fixed fields. `pnpm build` makes the fi
 | `build` | Build | `/build`: a story with a test for each criterion, the agent `builder`, and rules for code, security and tests |
 | `fix` | Fix a bug | `/fix`: the cause, a test that failed because of it, and the correction in that place, and the agent `fixer` |
 | `review` | Review | `/review`: problems with evidence, the agent `reviewer`, and rules for security and tests |
+| `security` | Security | `/security`: holes that somebody could use, each with its attack. The agent `attacker` looks for them, and `defender` tries to prove them wrong |
 | `release` | Release | `/release`: if a version can go to production, with its proof and a way back, and rules for delivery |
 | `retro` | End of the sprint | `/retro`: what is done, what is not, and what to change |
 

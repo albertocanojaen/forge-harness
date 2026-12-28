@@ -1,6 +1,6 @@
 kind: harness
 name: forge-harness
-version: 0.7.1
+version: 0.8.0
 
 # What a workspace can choose: a bundle for each step, in the order of the work, and then one for each part of the stack.
 bundles:
@@ -51,6 +51,15 @@ bundles:
     prompts: [review]
     optional:
       mcps: [context7, github]
+  - id: security
+    step: Security
+    description: Look for holes that somebody could use, and let a second agent try to prove each one wrong
+    skills: [check-security]
+    agents: [attacker, defender]
+    rules: [security]
+    prompts: [security]
+    optional:
+      mcps: [context7]
   - id: release
     step: Release
     description: Check if a version can go to production, with its proof and a way back

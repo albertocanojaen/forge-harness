@@ -1,0 +1,132 @@
+{
+  "title": "Result of check-security",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "verdict",
+    "scope",
+    "summary",
+    "second_look",
+    "findings",
+    "dropped",
+    "not_checked"
+  ],
+  "properties": {
+    "verdict": {
+      "enum": [
+        "vulnerable",
+        "nothing_found"
+      ]
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "second_look": {
+      "enum": [
+        "other_agent",
+        "same_agent"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "severity",
+          "weakness",
+          "file",
+          "line",
+          "problem",
+          "who",
+          "attack",
+          "fix",
+          "challenge"
+        ],
+        "properties": {
+          "severity": {
+            "enum": [
+              "high",
+              "medium"
+            ]
+          },
+          "weakness": {
+            "type": "string",
+            "pattern": "^(CWE-[1-9][0-9]*|unknown)$"
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "problem": {
+            "type": "string",
+            "minLength": 1
+          },
+          "who": {
+            "type": "string",
+            "minLength": 1
+          },
+          "attack": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          },
+          "challenge": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "dropped": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "line",
+          "problem",
+          "reason"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "problem": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "not_checked": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,92 @@
+kind: test
+skill: check-security
+# The repo that the results are about.
+files:
+  src/invoices.ts: |
+    export const invoice = (id: string) =>
+      db.query("select * from invoices where id = $1", [id]);
+cases:
+  - name: a finding that stands and one that does not
+    valid: true
+    output: &vulnerable
+      verdict: vulnerable
+      scope: src
+      summary: Every customer can read all invoices.
+      second_look: other_agent
+      findings:
+        - &finding
+          severity: high
+          weakness: CWE-639
+          file: src/invoices.ts
+          line: 2
+          problem: Nobody checks whose invoice it is.
+          who: Every customer.
+          attack: "Ask for invoice 2 as customer 1, and get it."
+          fix: Add the customer to the query.
+          challenge: Nothing before it checks the owner.
+      dropped:
+        - &dropped
+          file: src/invoices.ts
+          line: 2
+          problem: The id is in a query.
+          reason: It is a parameter.
+      not_checked: []
+  - name: nothing found by one agent
+    valid: true
+    output: &nothing
+      { verdict: nothing_found, scope: src, summary: No hole was found., second_look: same_agent, findings: [], dropped: [], not_checked: [The server.] }
+  - name: a weakness without a number
+    valid: true
+    output: { <<: *vulnerable, findings: [{ <<: *finding, weakness: unknown }] }
+  - name: nothing_found with a finding
+    valid: false
+    says: 'write "vulnerable"'
+    output: { <<: *vulnerable, verdict: nothing_found }
+  - name: vulnerable without a finding
+    valid: false
+    says: 'write "nothing_found"'
+    output: { <<: *nothing, verdict: vulnerable }
+  - name: the word safe as a verdict
+    valid: false
+    says: 'write one of vulnerable, nothing_found'
+    output: { <<: *nothing, verdict: safe }
+  - name: a finding without an attack
+    valid: false
+    says: 'findings 1, attack: write a text'
+    output: { <<: *vulnerable, findings: [{ <<: *finding, attack: " " }] }
+  - name: a finding that nobody challenged
+    valid: false
+    says: 'findings 1, challenge: write a text'
+    output: { <<: *vulnerable, findings: [{ <<: *finding, challenge: "" }] }
+  - name: a severity that is not worth a report
+    valid: false
+    says: 'write one of high, medium'
+    output: { <<: *vulnerable, findings: [{ <<: *finding, severity: low }] }
+  - name: another form of the weakness
+    valid: false
+    says: 'findings 1, weakness'
+    output: { <<: *vulnerable, findings: [{ <<: *finding, weakness: IDOR }] }
+  - name: a line after the end of the file
+    valid: false
+    says: 'finding 1: src/invoices.ts has only 2 lines, not 9'
+    output: { <<: *vulnerable, findings: [{ <<: *finding, line: 9 }] }
+  - name: a dropped one in a file that does not exist
+    valid: false
+    says: 'dropped 1: there is no file src/old.ts'
+    output: { <<: *vulnerable, dropped: [{ <<: *dropped, file: src/old.ts }] }
+  - name: a file outside the repo
+    valid: false
+    says: 'is outside the repo'
+    output: { <<: *vulnerable, findings: [{ <<: *finding, file: /etc/passwd, line: 1 }] }
+  - name: the same finding twice
+    valid: false
+    says: 'finding 2: it is the same as finding 1'
+    output: { <<: *vulnerable, findings: [*finding, *finding] }
+  - name: the less serious one first
+    valid: false
+    says: 'write those with "high" first'
+    output: { <<: *vulnerable, findings: [{ <<: *finding, severity: medium }, { <<: *finding, line: 1 }] }
+  - name: a reason is missing
+    valid: false
+    says: '"reason" is missing'
+    output: { <<: *vulnerable, dropped: [{ file: src/invoices.ts, line: 1, problem: The id. }] }

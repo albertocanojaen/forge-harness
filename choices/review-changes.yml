@@ -5,6 +5,8 @@ starts:
   - "Is this change right? It should take the discount off the total."
   - "Revisa los cambios que tengo sin commit y dime si hay problemas."
 not:
+  - says: "Could a stranger get into this app? Look at the login."
+    instead: check-security
   - says: "Can we put version 1.4 into production today?"
     instead: prepare-release
   - says: "Show me the last commit."

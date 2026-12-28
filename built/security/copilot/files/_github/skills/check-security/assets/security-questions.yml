@@ -1,0 +1,31 @@
+# Give an agent only the topics that fit the code.
+who_can_reach_it:
+  - Where does something from outside come in, such as a request, a message, a file, a webhook or a name of a branch?
+  - Who can send it: everybody, a user with an account, or only an administrator?
+access:
+  - Does the server check who asks, in each place, and not only in the page?
+  - When a request names something by its id, is it checked that it belongs to the person who asks?
+  - Can a person give themselves a role, a price or an owner, because all fields of the request are saved?
+  - Does a session, a link or a token end, and is its signature checked with a fixed algorithm?
+text_that_becomes_something_else:
+  - Does it become a part of a query, a command, a template or code, in place of a value?
+  - Does it become HTML without the protection of the framework?
+  - Does it choose a file, or an address that the server calls? Can it leave the folder, or reach the internal network?
+  - Is it read by something that can create objects or load other files, such as some readers of XML and YAML?
+secrets_and_personal_data:
+  - Is a secret in the code, in the history of the change, in a log, or in what the page gets?
+  - Does an answer or an error have more than the page shows, such as the hash of a password?
+  - Is something secret made with a random function that can be guessed, or a password saved with a fast hash?
+automation:
+  - Does a workflow run code or text of a stranger while it has a token or a secret?
+  - Can text of a stranger give orders to an agent that has a tool that can write or send?
+what_costs_money:
+  - Can a stranger repeat something without a limit that costs money or guesses a secret, such as a login, a message or a call of a model?
+# Drop these, unless you can name a concrete attack in this code.
+not_a_finding:
+  - A good practice that is missing, when nothing can be done with it.
+  - A value that only the owner of the server sets, such as a variable or an option of a command.
+  - Text that the framework makes safe itself, such as normal text in React.
+  - Something that only a test, an example or a script of a developer does.
+  - A crash that only stops the request of the person who caused it.
+  - An old package. Name the command that finds those, and look no further.

@@ -328,6 +328,28 @@ describe("an agent of its own", () => {
   });
 });
 
+it("AC1 of #14 both agents of the bundle security can only read, in every environment", () => {
+  const READ = {
+    "claude-code": "Read, Grep, Glob",
+    copilot: ["read", "search"],
+    "copilot-cli": ["read", "search"],
+    opencode: ["read", "glob", "grep", "skill"],
+  };
+  for (const environment of ENVIRONMENTS) {
+    const { files } = render(catalog, bundle("security"), environment);
+    for (const name of ["attacker", "defender"]) {
+      const file = files.find(({ path }) => path.includes(`/agents/${name}.`));
+      const { tools, permissions } = fieldsOf(file?.content);
+      const allowed = permissions
+        ?.filter(
+          ({ effect, resource }: Record<string, string>) => effect === "allow" && resource === "*",
+        )
+        .map(({ action }: { action: string }) => action);
+      expect([environment, tools ?? allowed]).toEqual([environment, READ[environment]]);
+    }
+  }
+});
+
 describe("cost levels", () => {
   const agentOf = (name: Environment, level?: (typeof LEVELS)[number]) => {
     const { files, levels } = review(name);
