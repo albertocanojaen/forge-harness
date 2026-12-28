@@ -1,0 +1,11 @@
+kind: choice
+skill: plan-sprint
+starts:
+  - "Turn \"customers can save their cart\" into small stories."
+  - "Plan the next sprint of this shop with me."
+  - "Esta petición es demasiado grande, divídela en historias con criterios de aceptación."
+not:
+  - says: "Implement issue #12, it has three acceptance criteria."
+    instead: build-story
+  - says: "How did the last sprint go? What do we change for the next one?"
+    instead: close-sprint

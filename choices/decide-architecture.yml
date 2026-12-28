@@ -1,0 +1,10 @@
+kind: choice
+skill: decide-architecture
+starts:
+  - "Help me decide the database, the hosting and the services for this project."
+  - "Should this shop have one app or separate services? I want to decide it with its cost."
+  - "Tenemos que elegir cómo desplegar el proyecto y qué base de datos usar. Decidámoslo juntos."
+not:
+  - says: "Split the goal \"customers can pay with a card\" into stories."
+    instead: plan-sprint
+  - says: "Explain what src/cart.js does."

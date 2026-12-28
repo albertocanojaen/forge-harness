@@ -1,0 +1,10 @@
+kind: choice
+skill: close-sprint
+starts:
+  - "The sprint ended. Look back at it with me."
+  - "Let us do the retro: what went wrong, and what do we change?"
+  - "Cerremos el sprint: qué se terminó, qué no y por qué."
+not:
+  - says: "What do we build in the next sprint?"
+    instead: plan-sprint
+  - says: "How many commits are there since Monday?"

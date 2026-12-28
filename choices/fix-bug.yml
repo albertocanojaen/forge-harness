@@ -1,0 +1,10 @@
+kind: choice
+skill: fix-bug
+starts:
+  - "The cart shows NaN when a product has no price. Fix it."
+  - "Login worked yesterday, and today it gives an error 500. Find out why and correct it."
+  - "El total del carrito sale mal con dos productos iguales, arréglalo."
+not:
+  - says: "Look at my branch before I open the pull request."
+    instead: review-changes
+  - says: "What does the error \"address already in use\" mean?"

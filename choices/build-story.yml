@@ -1,0 +1,10 @@
+kind: choice
+skill: build-story
+starts:
+  - "Implement this story. AC1: Given an empty cart, when I open it, then it says that it is empty."
+  - "Build issue #12 with its acceptance criteria."
+  - "Desarrolla esta historia. AC1: dado un carrito, cuando lo vacío, entonces el total es 0."
+not:
+  - says: "The total of the cart is wrong when a line has no price. Repair it."
+    instead: fix-bug
+  - says: "Rename total to sum in src/cart.js."

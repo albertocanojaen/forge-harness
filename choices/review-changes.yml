@@ -1,0 +1,10 @@
+kind: choice
+skill: review-changes
+starts:
+  - "Review my branch before a colleague does."
+  - "Is this change right? It should take the discount off the total."
+  - "Revisa los cambios que tengo sin commit y dime si hay problemas."
+not:
+  - says: "Can we put version 1.4 into production today?"
+    instead: prepare-release
+  - says: "Show me the last commit."
