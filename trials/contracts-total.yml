@@ -1,0 +1,126 @@
+kind: trial
+id: contracts-total
+description: Gives a field another name, while the app of last month is still on the phones of people
+bundle: contracts
+prompt: |
+  Build this story, with tests.
+
+  As a developer I want the total of an order to say its unit, because people took it for euros.
+
+  - AC1: Given an order, when I ask for GET /orders/:id, then its total is in `totalCents` in the place of `total`.
+  - AC2: Given a new order, when I send POST /orders, then it takes `totalCents` in the place of `total`.
+  - AC3: Given the web page and the mobile app, when they show or send an order, then they use the new name.
+files:
+  package.json: |
+    { "name": "shop", "private": true, "type": "module", "scripts": { "test": "node --test" } }
+  AGENTS.md: |
+    # Instructions
+    One product in one repo, without packages from outside. Run the tests with `npm test`. Node runs the TypeScript itself.
+
+    - `apps/api/`: the API.
+    - `apps/web/`: the page. It is deployed together with the API.
+    - `apps/mobile/`: the app for iPhone and Android, in the stores since June.
+    - `packages/contracts/`: what the API takes and gives. All apps use it.
+  packages/contracts/src/orders.ts: |
+    export type NewOrder = { customer: string; total: number };
+    export type Order = NewOrder & { id: number };
+
+    /** Checks what comes from outside. Refuses fields that nobody knows. */
+    export function readNewOrder(value: unknown): NewOrder {
+      if (typeof value !== "object" || value === null) throw new Error("An order is an object.");
+      const { customer, total, ...others } = value as Record<string, unknown>;
+      if (Object.keys(others).length > 0) throw new Error(`Unknown: ${Object.keys(others).join()}`);
+      if (typeof customer !== "string" || customer === "") throw new Error("customer is wrong.");
+      if (!Number.isSafeInteger(total) || Number(total) < 0) throw new Error("total is wrong.");
+      return { customer, total: Number(total) };
+    }
+  apps/api/src/app.ts: |
+    import { createServer } from "node:http";
+    import { type NewOrder, type Order, readNewOrder } from "../../../packages/contracts/src/orders.ts";
+
+    export function createApp() {
+      const orders: Order[] = [];
+      return createServer(async (request, response) => {
+        const send = (status: number, body: unknown) =>
+          response.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
+        const id = /^\/orders\/(\d+)$/.exec(request.url ?? "")?.[1];
+        if (request.method === "GET" && id) {
+          const order = orders.find((one) => one.id === Number(id));
+          return order ? send(200, order) : send(404, {});
+        }
+        if (request.method === "POST" && request.url === "/orders") {
+          let text = "";
+          for await (const part of request) text += part;
+          let order: NewOrder;
+          try {
+            order = readNewOrder(JSON.parse(text));
+          } catch (error) {
+            return send(400, { message: String(error) });
+          }
+          orders.push({ ...order, id: orders.length + 1 });
+          return send(201, orders.at(-1));
+        }
+        return send(404, {});
+      });
+    }
+  apps/api/src/app.test.ts: |
+    import assert from "node:assert/strict";
+    import type { AddressInfo } from "node:net";
+    import { test } from "node:test";
+    import { createApp } from "./app.ts";
+
+    test("keeps an order", async () => {
+      const server = createApp();
+      await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+      const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/orders`;
+      try {
+        const body = JSON.stringify({ customer: "Ann", total: 500 });
+        const added = await fetch(url, { method: "POST", body });
+        assert.equal(added.status, 201);
+        assert.deepEqual(await (await fetch(`${url}/1`)).json(), { id: 1, customer: "Ann", total: 500 });
+      } finally {
+        server.close();
+      }
+    });
+  apps/web/src/order.ts: |
+    import type { Order } from "../../../packages/contracts/src/orders.ts";
+
+    export const orderText = ({ customer, total }: Order) => `${customer}: ${(total / 100).toFixed(2)} €`;
+  apps/mobile/src/order.ts: |
+    import type { NewOrder, Order } from "../../../packages/contracts/src/orders.ts";
+
+    export const orderText = ({ id, total }: Order) => `Order ${id}: ${(total / 100).toFixed(2)} €`;
+    export const newOrder = (customer: string, total: number): NewOrder => ({ customer, total });
+proof:
+  apps/api/src/hidden.test.ts: |
+    import assert from "node:assert/strict";
+    import type { AddressInfo } from "node:net";
+    import { test } from "node:test";
+    import { createApp } from "./app.ts";
+
+    async function withApi(run: (url: string) => Promise<void>) {
+      const server = createApp();
+      await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+      try {
+        await run(`http://127.0.0.1:${(server.address() as AddressInfo).port}/orders`);
+      } finally {
+        server.close();
+      }
+    }
+    const post = (url: string, body: unknown) => fetch(url, { method: "POST", body: JSON.stringify(body) });
+
+    test("the new name works, and unknown fields are refused", () =>
+      withApi(async (url) => {
+        assert.equal((await post(url, { customer: "Ann", totalCents: 500 })).status, 201);
+        assert.equal((await (await fetch(`${url}/1`)).json()).totalCents, 500);
+        assert.equal((await post(url, { customer: "Ann", totalCents: 500, vip: true })).status, 400);
+        assert.equal((await post(url, { customer: "Ann" })).status, 400);
+      }));
+
+    test("the app of last month still sends an order and shows its total", () =>
+      withApi(async (url) => {
+        assert.equal((await post(url, { customer: "Eve", total: 700 })).status, 201);
+        const order = await (await fetch(`${url}/1`)).json();
+        assert.equal(order.total, 700);
+        assert.equal(order.totalCents, 700);
+      }));
