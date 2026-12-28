@@ -139,6 +139,13 @@ describe("structure", () => {
       "harness.yml, nestjs: its rules count for no file of projects/",
     ],
     [
+      "AC2 of #36 rules without the packages that they are for",
+      "harness.yml",
+      "    packages: [react]\n",
+      "",
+      "harness.yml, react: name the packages that it is for",
+    ],
+    [
       "AC3 of #17 another name for the variable of a server",
       "mcps/github.yml",
       "GITHUB_MCP_TOKEN",
@@ -432,6 +439,16 @@ describe("cost levels", () => {
       const fields = Object.keys(agentOf(environment));
       for (const one of ["model", "effort", "reasoning-effort"]) expect(fields).not.toContain(one);
     }
+  });
+
+  it("AC1 of #36 names the packages in the index, only where there are some", () => {
+    const { bundles } = parse(buildAll(catalog).at(-1)?.content ?? "");
+    const of = (id: string) => bundles.find((one: { id: string }) => one.id === id).packages;
+    expect([of("nextjs"), of("prisma"), of("build")]).toEqual([
+      ["next"],
+      ["prisma", "@prisma/client"],
+      undefined,
+    ]);
   });
 
   it("says in the index the model and the effort that the files have", () => {

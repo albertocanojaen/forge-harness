@@ -1,5 +1,5 @@
 format: 1
-version: 0.11.0
+version: 0.12.0
 bundles:
   - id: product
     step: Product
@@ -2064,6 +2064,8 @@ bundles:
     step: TypeScript
     description: Standards for types, input from outside, errors and promises
     conflicts: []
+    packages:
+      - typescript
     environments:
       claude-code:
         files:
@@ -2102,6 +2104,8 @@ bundles:
     step: React
     description: Standards for state, effects, lists, accessibility and tests of components
     conflicts: []
+    packages:
+      - react
     environments:
       claude-code:
         files:
@@ -2167,6 +2171,8 @@ bundles:
     step: Next.js
     description: Standards for server and client components, access, caching and accessibility
     conflicts: []
+    packages:
+      - next
     environments:
       claude-code:
         files:
@@ -2232,6 +2238,8 @@ bundles:
     step: NestJS
     description: Standards for controllers, services, access, answers and a clean stop
     conflicts: []
+    packages:
+      - "@nestjs/core"
     environments:
       claude-code:
         files:
@@ -2297,6 +2305,9 @@ bundles:
     step: Prisma and Postgres
     description: Standards for safe migrations, constraints, transactions and fast queries
     conflicts: []
+    packages:
+      - prisma
+      - "@prisma/client"
     environments:
       claude-code:
         files:
@@ -2362,6 +2373,8 @@ bundles:
     step: Login
     description: Standards for closed routes, the data of each person, sessions and better-auth
     conflicts: []
+    packages:
+      - better-auth
     environments:
       claude-code:
         files:
@@ -2427,6 +2440,11 @@ bundles:
     step: Contracts
     description: Standards for what an API takes and gives, also for apps that are installed already
     conflicts: []
+    packages:
+      - "@nestjs/core"
+      - express
+      - fastify
+      - hono
     environments:
       claude-code:
         files:
