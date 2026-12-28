@@ -1,5 +1,5 @@
 format: 1
-version: 0.9.0
+version: 0.10.0
 bundles:
   - id: product
     step: Product
@@ -2177,6 +2177,71 @@ bundles:
             files:
               - path: opencode.json
                 source: prisma/opencode/optional/context7/opencode.json
+                sha256: 2c54fe2fed57b957324a794381eae7cd0f910e155bb2e4cad857a311f659d625
+                merge: true
+        notes: []
+    mcps:
+      - id: context7
+        description: Current documentation of libraries. It receives your questions, so do not put private code in them
+        variables: []
+  - id: login
+    step: Login
+    description: Standards for closed routes, the data of each person, sessions and better-auth
+    conflicts: []
+    environments:
+      claude-code:
+        files:
+          - path: .claude/rules/login.md
+            source: login/claude-code/files/_claude/rules/login.md
+            sha256: 42f0888865bab4b12a7f6fb67f55cd349354f9539c9d6d57485fd366c3c42c29
+        optional:
+          - id: context7
+            files:
+              - path: .mcp.json
+                source: login/claude-code/optional/context7/_mcp.json
+                sha256: fce4dbd6f3476e6ba72f643e541aa12c70b4a13f129021b9cbcca3fd3bece200
+                merge: true
+        notes: []
+      copilot:
+        files:
+          - path: .github/instructions/login.instructions.md
+            source: login/copilot/files/_github/instructions/login.instructions.md
+            sha256: 0f5d6736c87b9c3b84bd971b4b7ad2d45a6206c980307adf3397b4f69e1a1a6d
+        optional:
+          - id: context7
+            files:
+              - path: .vscode/mcp.json
+                source: login/copilot/optional/context7/_vscode/mcp.json
+                sha256: f626718fae909e9ce74a62f67ae130dc3ad6e39fe3caeb698bd0e29cbdd4a506
+                merge: true
+        notes: []
+      copilot-cli:
+        files:
+          - path: .github/instructions/login.instructions.md
+            source: login/copilot-cli/files/_github/instructions/login.instructions.md
+            sha256: 0f5d6736c87b9c3b84bd971b4b7ad2d45a6206c980307adf3397b4f69e1a1a6d
+        optional:
+          - id: context7
+            files:
+              - path: .github/mcp.json
+                source: login/copilot-cli/optional/context7/_github/mcp.json
+                sha256: 135101b6f692af206b810ca9becc44f9d4bdd71e4d92e5dc8a471215faa4e7fa
+                merge: true
+        notes: []
+      opencode:
+        files:
+          - path: .opencode/rules/login.md
+            source: login/opencode/files/_opencode/rules/login.md
+            sha256: 49ad134a6b85c76ef0e029959d27ff51dd1c6d3a8130f2887863e8f11a3ef789
+          - path: opencode.json
+            source: login/opencode/files/opencode.json
+            sha256: 090db20598c08c1d4f0aa8652db83e627f96af7916f25a91739c05be04d64fb0
+            merge: true
+        optional:
+          - id: context7
+            files:
+              - path: opencode.json
+                source: login/opencode/optional/context7/opencode.json
                 sha256: 2c54fe2fed57b957324a794381eae7cd0f910e155bb2e4cad857a311f659d625
                 merge: true
         notes: []
