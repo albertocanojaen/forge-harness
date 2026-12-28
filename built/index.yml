@@ -1,5 +1,5 @@
 format: 1
-version: 0.12.0
+version: 0.13.0
 bundles:
   - id: product
     step: Product
@@ -2475,6 +2475,131 @@ bundles:
           - path: opencode.json
             source: contracts/opencode/files/opencode.json
             sha256: eecef75a3eaffa5d30c12cbb1224ff86b816ea82d57b91bab0b8d3bda8dc5056
+            merge: true
+        optional: []
+        notes: []
+    mcps: []
+  - id: jobs
+    step: Work in the background
+    description: Standards for jobs that lose nothing and do no harm when they run twice
+    conflicts: []
+    packages:
+      - "@app/jobs"
+      - pg-boss
+      - graphile-worker
+    environments:
+      claude-code:
+        files:
+          - path: .claude/rules/jobs.md
+            source: jobs/claude-code/files/_claude/rules/jobs.md
+            sha256: 92f4f3207a70ced5f0530df68f97c4e23ae39614570d3102216f93169dcc6d2d
+        optional: []
+        notes: []
+      copilot:
+        files:
+          - path: .github/instructions/jobs.instructions.md
+            source: jobs/copilot/files/_github/instructions/jobs.instructions.md
+            sha256: 3bb4eff1dc1467046f1431e1d49e197dc17125c286d113073a7e62e3cf9d6080
+        optional: []
+        notes: []
+      copilot-cli:
+        files:
+          - path: .github/instructions/jobs.instructions.md
+            source: jobs/copilot-cli/files/_github/instructions/jobs.instructions.md
+            sha256: 3bb4eff1dc1467046f1431e1d49e197dc17125c286d113073a7e62e3cf9d6080
+        optional: []
+        notes: []
+      opencode:
+        files:
+          - path: .opencode/rules/jobs.md
+            source: jobs/opencode/files/_opencode/rules/jobs.md
+            sha256: 24b6e638f6ac30f7828c4a4089ba583687903f06208b839242c7538191f8bf12
+          - path: opencode.json
+            source: jobs/opencode/files/opencode.json
+            sha256: a50b5dd0cba4c931dceac95c1008b25a33b0f31a378f8afccbc2a575b6ef9038
+            merge: true
+        optional: []
+        notes: []
+    mcps: []
+  - id: files
+    step: Uploads and files
+    description: Standards for what a person may upload, who may open it, and how a file and its row stay together
+    conflicts: []
+    packages:
+      - "@app/storage"
+      - "@aws-sdk/client-s3"
+      - multer
+    environments:
+      claude-code:
+        files:
+          - path: .claude/rules/files.md
+            source: files/claude-code/files/_claude/rules/files.md
+            sha256: 60beb407bd8d8c4015b5cd88f6513878ae2ddf871c62ebf0b746f098df14e882
+        optional: []
+        notes: []
+      copilot:
+        files:
+          - path: .github/instructions/files.instructions.md
+            source: files/copilot/files/_github/instructions/files.instructions.md
+            sha256: ac97b3f96a8d853f6e2dbaaefba69c61dee31f31516def5be0ee2f4168dc1580
+        optional: []
+        notes: []
+      copilot-cli:
+        files:
+          - path: .github/instructions/files.instructions.md
+            source: files/copilot-cli/files/_github/instructions/files.instructions.md
+            sha256: ac97b3f96a8d853f6e2dbaaefba69c61dee31f31516def5be0ee2f4168dc1580
+        optional: []
+        notes: []
+      opencode:
+        files:
+          - path: .opencode/rules/files.md
+            source: files/opencode/files/_opencode/rules/files.md
+            sha256: c1d0e524ddad424f7a8faf9d022bb6e45e31429e578a44a588372ea26f2f2835
+          - path: opencode.json
+            source: files/opencode/files/opencode.json
+            sha256: 95ffbbe9a58fbb8bd315f3ae18032ae89d48934fce5f7249d2f1b96869e268ec
+            merge: true
+        optional: []
+        notes: []
+    mcps: []
+  - id: mobile
+    step: Mobile app
+    description: Standards for screens, secrets, a bad network and packages in an app with Expo
+    conflicts: []
+    packages:
+      - expo
+      - react-native
+    environments:
+      claude-code:
+        files:
+          - path: .claude/rules/mobile.md
+            source: mobile/claude-code/files/_claude/rules/mobile.md
+            sha256: ab69bc01b7dd950fcdfbcb79d460f6167bf7353b7cc4a65f41101b76d2241a84
+        optional: []
+        notes: []
+      copilot:
+        files:
+          - path: .github/instructions/mobile.instructions.md
+            source: mobile/copilot/files/_github/instructions/mobile.instructions.md
+            sha256: a22effc789c59eaa0b66ce13d794b29e3f2f01dc53c475f3746277f06f3f08c5
+        optional: []
+        notes: []
+      copilot-cli:
+        files:
+          - path: .github/instructions/mobile.instructions.md
+            source: mobile/copilot-cli/files/_github/instructions/mobile.instructions.md
+            sha256: a22effc789c59eaa0b66ce13d794b29e3f2f01dc53c475f3746277f06f3f08c5
+        optional: []
+        notes: []
+      opencode:
+        files:
+          - path: .opencode/rules/mobile.md
+            source: mobile/opencode/files/_opencode/rules/mobile.md
+            sha256: 42ac3076d233a833242fd77c6087611f317a8d9f739dc912e195cd16f4e5ed65
+          - path: opencode.json
+            source: mobile/opencode/files/opencode.json
+            sha256: 16b123b47d57da4e2e931909ab3ab618b0617b12607e6119137f2ebbd37a7622
             merge: true
         optional: []
         notes: []

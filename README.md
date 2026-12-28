@@ -30,6 +30,9 @@ These have only rules, and only for the files that they are about:
 | `prisma` | Safe migrations, constraints, transactions and fast queries |
 | `contracts` | What an API takes and gives, also for apps that are installed already |
 | `login` | Closed routes, the data of each person, sessions and better-auth |
+| `jobs` | Work in the background that loses nothing and can run twice |
+| `files` | Uploads, who may open a file, and how it and its row stay together |
+| `mobile` | Screens, secrets, a bad network and packages in an app with Expo |
 
 Some have optional MCP servers: `context7`, `github`, `notion` and `playwright`.
 
