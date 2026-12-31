@@ -710,7 +710,11 @@ describe("setups of trials", () => {
 describe("small reads", () => {
   it("AC1 of #8 build, fix and review have the same text about what to read and print", () => {
     const text = catalog.snippets.get("small-reads")?.text ?? expect.fail();
-    for (const words of [/Search first/, /only the lines/, /only the failed tests/])
+    for (const words of [
+      /Before you open a file, search/,
+      /only the lines around/,
+      /only the failed tests/,
+    ])
       expect(text).toMatch(words);
     for (const environment of ENVIRONMENTS) {
       for (const name of ["build", "fix", "review"]) {
