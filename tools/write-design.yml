@@ -1,0 +1,5 @@
+kind: tool
+id: write-design
+description: Makes a page with the directions of a design, or saves the chosen one in the repo
+file: write-design.mjs
+runs_with: node

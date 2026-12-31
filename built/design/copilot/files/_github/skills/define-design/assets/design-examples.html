@@ -1,0 +1,42 @@
+<style>
+.look { background: var(--color-background); color: var(--color-text); font: var(--text-body)/1.5 var(--font-text); padding: calc(var(--spacing) * 6) }
+.look * { box-sizing: border-box }
+.look h1 { font: 700 var(--text-title)/1.2 var(--font-title); margin: 0 }
+.look h2 { font: 650 var(--text-section)/1.3 var(--font-title); margin: calc(var(--spacing) * 8) 0 calc(var(--spacing) * 3) }
+.look p { margin: calc(var(--spacing) * 2) 0 }
+.look small, .look th { color: var(--color-quiet); font-size: var(--text-small) }
+.look .row { display: flex; flex-wrap: wrap; gap: calc(var(--spacing) * 3); align-items: center }
+.look .swatch { width: 5.5rem; font-size: var(--text-small); color: var(--color-quiet) }
+.look .swatch i { display: block; height: 2.5rem; border: 1px solid var(--color-line); border-radius: var(--radius-control) }
+.look button, .look input { font: inherit; padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4); border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-background); color: var(--color-text) }
+.look ::placeholder { color: var(--color-quiet); opacity: 1 }
+.look button.main { background: var(--color-main); border-color: var(--color-main); color: var(--color-on-main) }
+.look :focus-visible { outline: 2px solid var(--color-main); outline-offset: 2px }
+.look label { display: grid; gap: var(--spacing) }
+.look .card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); padding: calc(var(--spacing) * 5); max-width: 26rem }
+.look table { width: 100%; border-collapse: collapse }
+.look th, .look td { text-align: left; padding: calc(var(--spacing) * 2) 0; border-bottom: 1px solid var(--color-line) }
+.look code { font-family: var(--font-code) }
+</style>
+<h1>A title that says what this is</h1>
+<p>Text that people read. <a href="#" style="color: var(--color-main)">A link</a> and <code>code</code>.</p>
+<small>Quiet text for what matters less.</small>
+<h2>Colors</h2>
+<div class="row">
+<span class="swatch"><i style="background: var(--color-background)"></i>background</span>
+<span class="swatch"><i style="background: var(--color-surface)"></i>surface</span>
+<span class="swatch"><i style="background: var(--color-text)"></i>text</span>
+<span class="swatch"><i style="background: var(--color-quiet)"></i>quiet</span>
+<span class="swatch"><i style="background: var(--color-line)"></i>line</span>
+<span class="swatch"><i style="background: var(--color-main)"></i>main</span>
+<span class="swatch"><i style="background: var(--color-good)"></i>good</span>
+<span class="swatch"><i style="background: var(--color-warning)"></i>warning</span>
+<span class="swatch"><i style="background: var(--color-bad)"></i>bad</span>
+</div>
+<h2>Actions and fields</h2>
+<div class="row"><button class="main" type="button">Save the order</button><button type="button">Cancel</button></div>
+<p><label>Email <input type="email" placeholder="ana@example.com"></label></p>
+<h2>A card</h2>
+<div class="card"><strong>Order 1042</strong><p>Three products, ready to send.</p><small>Changed 5 minutes ago</small></div>
+<h2>A table</h2>
+<table><tr><th>Product</th><th>State</th></tr><tr><td>Green tea</td><td style="color: var(--color-good)">✓ In stock</td></tr><tr><td>Black tea</td><td style="color: var(--color-warning)">! Two left</td></tr><tr><td>White tea</td><td style="color: var(--color-bad)">× Sold out</td></tr></table>
