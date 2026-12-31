@@ -708,7 +708,7 @@ describe("setups of trials", () => {
 });
 
 describe("small reads", () => {
-  it("AC1 of #8 build, fix and review have the same text about what to read and print", () => {
+  it("AC1 of #8 build and fix say what to read and print, and review does not, because it found less", () => {
     const text = catalog.snippets.get("small-reads")?.text ?? expect.fail();
     for (const words of [
       /Before you open a file, search/,
@@ -721,7 +721,7 @@ describe("small reads", () => {
         const { files } = render(catalog, bundle(name), environment);
         const skill = files.find(({ path }) => path.endsWith("/SKILL.md"));
         expect([environment, name, skill?.content.includes(text)]).toEqual([
-          ...[environment, name, true],
+          ...[environment, name, name !== "review"],
         ]);
       }
     }

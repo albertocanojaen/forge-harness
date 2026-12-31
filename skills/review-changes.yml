@@ -20,7 +20,6 @@ input:
 rules:
   - "{{snippet:untrusted-content}}"
   - "{{snippet:evidence}}"
-  - "{{snippet:small-reads}}"
   - Change no code, unless the person asks.
 
 steps:
