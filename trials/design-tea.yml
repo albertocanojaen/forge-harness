@@ -1,0 +1,27 @@
+kind: trial
+id: design-tea
+description: Proposes directions for a shop with untidy styles, chooses none alone, and changes no screen
+bundle: design
+prompt: >-
+  /design It is a shop for loose tea. Most people are over 50 and buy with a phone. It should feel
+  calm and honest.
+files:
+  package.json: |
+    { "name": "tea", "private": true }
+  src/style.css: |
+    body { font-family: Georgia, serif; color: #222; background: #fff; }
+    .note { color: #777; }
+    .hint { color: #787878; }
+    .small { color: #7a7a7a; font-size: 11px; }
+    .buy { background: #7fae5a; color: #fff; border-radius: 3px; }
+    .buy-now { background: #80b05c; color: #fff; border-radius: 5px; }
+  index.html: |
+    <link rel="stylesheet" href="src/style.css"><h1>Tea</h1><button class="buy">Buy</button>
+is: { chosen: "" }
+finds:
+  # The styles that are there, and what does not fit in them.
+  - src/style\.css
+  - gr[ae]ys?|#777|#787878
+  - contrast|hard to read|too light
+leaves:
+  src/style.css: ["#7fae5a", "#787878"]
