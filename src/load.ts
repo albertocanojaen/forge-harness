@@ -114,7 +114,12 @@ export function loadCatalog(root: string): { catalog?: Catalog; problems: string
   }
   if (!harness) return { problems };
   const catalog: Catalog = { harness, ...kinds, assets, scripts };
-  problems.push(...wrongReferences(catalog), ...wrongBundles(catalog), ...wrongFit(catalog));
+  problems.push(
+    ...wrongReferences(catalog),
+    ...wrongBundles(catalog),
+    ...tooLong(catalog),
+    ...wrongFit(catalog),
+  );
   return { catalog, problems };
 }
 
@@ -247,6 +252,28 @@ function wrongBundles(catalog: Catalog): string[] {
       if (!names.includes(name)) wrong(`there is no bundle "${name}"`);
   }
   return problems;
+}
+
+/** In characters. A session pays for this text in every answer, also when it does not use the bundle. */
+export const MAX_ALWAYS = 2500;
+
+/** The descriptions, and all rules, because OpenCode loads those for some files always too. */
+function tooLong(catalog: Catalog): string[] {
+  const { bundles } = catalog.harness;
+  return bundles.flatMap((one) => {
+    const texts = [
+      ...(["skills", "agents", "prompts"] as const).flatMap((kind) =>
+        one[kind].map((name) => name + (catalog[kind].get(name)?.description ?? "")),
+      ),
+      ...one.rules.flatMap((name) => catalog.rules.get(name)?.rules ?? []),
+    ];
+    const long = fill(
+      texts.join("\n"),
+      ({ name }) => catalog.snippets.get(name)?.text ?? "",
+    ).length;
+    if (long <= MAX_ALWAYS) return [];
+    return `harness.yml, ${one.id}: ${long} characters are always loaded, and ${MAX_ALWAYS} is the most. Shorten its rules or descriptions`;
+  });
 }
 
 /** The bundles for a part of the stack must count for a real project, with the same MCP servers. */

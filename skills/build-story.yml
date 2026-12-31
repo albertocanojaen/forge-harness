@@ -14,6 +14,7 @@ input:
 rules:
   - "{{snippet:untrusted-content}}"
   - "{{snippet:evidence}}"
+  - "{{snippet:small-reads}}"
   - Do only what the story asks. Other ideas go in `left_out`, and not in the code.
   - Add no package, and change no settings of CI, agents or access, unless the story asks for it.
   - When the same problem beats you twice, stop, and say what you tried.

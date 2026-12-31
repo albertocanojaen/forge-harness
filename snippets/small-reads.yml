@@ -1,0 +1,7 @@
+kind: snippet
+id: small-reads
+description: Only what is needed goes into the context
+text: >-
+  Every later answer pays again for what you read and print. Search first, and read only the lines
+  that you need of a large file. Run only the tests of your part while you work. Of a long run, show
+  only the failed tests and the last lines.

@@ -24,6 +24,8 @@ const result = z.strictObject({
   cost: z.number().nonnegative().nullable(),
   tokens: tokens.nullable(),
   turns: count.nullable(),
+  /** The characters that its tools gave it. */
+  output: count,
   seconds: z.number().nonnegative(),
 });
 export type Result = z.infer<typeof result>;
@@ -50,6 +52,41 @@ const end = z.object({
     .default({}),
 });
 export type End = z.infer<typeof end>;
+
+const toolResults = z.object({
+  type: z.literal("user"),
+  message: z.object({ content: z.array(z.unknown()) }),
+});
+const toolResult = z.object({
+  type: z.literal("tool_result"),
+  content: z.union([z.string(), z.array(z.object({ text: z.string().default("") }))]).default(""),
+});
+
+/** How many characters the tools gave the agent, and the agents that it started. */
+export function outputOf(stdout: string): number {
+  let sum = 0;
+  for (const text of stdout.split("\n")) {
+    let line: unknown;
+    try {
+      line = JSON.parse(text);
+    } catch {
+      continue;
+    }
+    for (const part of toolResults.safeParse(line).data?.message.content ?? []) {
+      const content = toolResult.safeParse(part).data?.content ?? "";
+      const texts = typeof content === "string" ? [content] : content.map((one) => one.text);
+      sum += texts.join("").length;
+    }
+  }
+  return sum;
+}
+
+/** Nothing at all is wrong too: then the limit has measured nothing. */
+export function tooMuch(output: number, max: number | undefined): string[] {
+  if (max === undefined) return [];
+  if (output === 0) return ["no output of a tool was seen, so its limit says nothing"];
+  return output > max ? [`the tools gave it ${output} characters, and ${max} is the most`] : [];
+}
 
 export function endOf(stdout: string): End | undefined {
   try {

@@ -17,9 +17,9 @@ import { buildAll } from "./build.ts";
 import { endIn, requestsOf, startedIn, wordsOf } from "./choose.ts";
 import { loadCatalog } from "./load.ts";
 import { join as joinJson, render } from "./render.ts";
-import { compare, type Result, readResults } from "./results.ts";
+import { compare, outputOf, type Result, readResults, tooMuch } from "./results.ts";
 import { ENVIRONMENTS, type Environment, KINDS, LEVELS } from "./schema.ts";
-import { jsonIn, judge } from "./try.ts";
+import { jsonIn, judge, largeFiles } from "./try.ts";
 
 const root = join(import.meta.dirname, "..");
 const loaded = loadCatalog(root);
@@ -628,7 +628,7 @@ describe("setups of trials", () => {
       {
         ...{ trial: "review-bugs", version: catalog.harness.version, bare: true },
         ...{ model: "sonnet", effort: "medium", answered: ["main", "other"] },
-        ...{ result: "passed", wrong: [], cost: 0.02, turns: 5 },
+        ...{ result: "passed", wrong: [], cost: 0.02, turns: 5, output: 0 },
         tokens: { input: 2, output: 4, cacheRead: 6, cacheWrite: 8 },
         ...{ at: expect.any(String), seconds: expect.any(Number) },
       },
@@ -651,7 +651,7 @@ describe("setups of trials", () => {
   const one = (model: string, result: Result["result"], cost: number | null): Result => ({
     ...{ at: "2026-12-31T00:00:00.000Z", trial: "review-bugs", version: "1.0.0", bare: false },
     ...{ model, effort: "low", answered: [], result, wrong: [], cost },
-    ...{ tokens: null, turns: null, seconds: 1 },
+    ...{ tokens: null, turns: null, output: 0, seconds: 1 },
   });
 
   it("AC3 of #5 compares the setups by the cost of a passed trial, with the failed ones in it", () => {
@@ -698,6 +698,73 @@ describe("setups of trials", () => {
     expect(yes.started).toHaveLength(3);
     expect(yes.stdout).toContain("3 of 3 passed, for $0.06.");
     expect(start(["--times", "0"]).stderr).toContain("--times needs a whole number");
+  });
+});
+
+describe("small reads", () => {
+  it("AC1 of #8 build, fix and review have the same text about what to read and print", () => {
+    const text = catalog.snippets.get("small-reads")?.text ?? expect.fail();
+    for (const words of [/Search first/, /only the lines/, /only the failed tests/])
+      expect(text).toMatch(words);
+    for (const environment of ENVIRONMENTS) {
+      for (const name of ["build", "fix", "review"]) {
+        const { files } = render(catalog, bundle(name), environment);
+        const skill = files.find(({ path }) => path.endsWith("/SKILL.md"));
+        expect([environment, name, skill?.content.includes(text)]).toEqual([
+          ...[environment, name, true],
+        ]);
+      }
+    }
+  });
+
+  const gave = (content: unknown) =>
+    JSON.stringify({ type: "user", message: { content: [{ type: "tool_result", content }] } });
+
+  it("AC2 of #8 counts what the tools gave, in both forms", () => {
+    const other = JSON.stringify({ type: "assistant", message: { content: [{ text: "12345" }] } });
+    const lines = [gave("12345"), gave([{ type: "text", text: "123" }, { type: "image" }]), other];
+    expect(outputOf([...lines, "no JSON", gave(undefined)].join("\n"))).toBe(8);
+  });
+
+  it("AC2 of #8 a trial fails above its limit, and when nothing was measured", () => {
+    expect(tooMuch(40_000, 40_000)).toEqual([]);
+    expect(tooMuch(99_999, undefined)).toEqual([]);
+    expect(tooMuch(40_001, 40_000)).toEqual([
+      "the tools gave it 40001 characters, and 40000 is the most",
+    ]);
+    expect(tooMuch(0, 40_000)).toEqual([expect.stringContaining("no output of a tool was seen")]);
+  });
+
+  it("AC2 of #8 the trial has a bug that only its hidden test sees, and both are too much alone", () => {
+    const one = catalog.trials.get("fix-loud") ?? expect.fail();
+    const put = (all: Record<string, string>) => {
+      for (const [path, content] of Object.entries(all)) {
+        mkdirSync(dirname(join(folder, path)), { recursive: true });
+        writeFileSync(join(folder, path), content);
+      }
+    };
+    const test = (path: string) =>
+      spawnSync("node", ["--test", path], { cwd: folder, encoding: "utf8" });
+    put({ ...one.files, ...largeFiles(one), ...one.proof });
+    const loud = test("src/shop.test.ts");
+    expect([loud.status, test("src/hidden.test.ts").status]).toEqual([0, 1]);
+    const shop = readFileSync(join(folder, "src/shop.ts"), "utf8");
+    for (const text of [loud.stdout, shop])
+      expect(text.length).toBeGreaterThan(one.max_output ?? expect.fail());
+    put({ "src/shop.ts": shop.replace("count > 10", "count >= 10") });
+    expect(test("src/hidden.test.ts").status).toBe(0);
+  });
+
+  it("AC3 of #8 names the bundle that always loads too much", () => {
+    cpSync(root, folder, {
+      recursive: true,
+      filter: (path) => !/node_modules|\.git$|built$/.test(path),
+    });
+    const path = join(folder, "rules/react.yml");
+    writeFileSync(path, `${readFileSync(path, "utf8")}  - ${"Long. ".repeat(300)}\n`);
+    expect(loadCatalog(folder).problems).toEqual([
+      expect.stringMatching(/^harness\.yml, react: \d+ characters are always loaded, and 2500/),
+    ]);
   });
 });
 
