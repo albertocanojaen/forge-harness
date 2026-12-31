@@ -56,6 +56,9 @@ const MODELS: Record<Setup["model"], { claude: string; copilot: string[]; openco
   },
 };
 
+/** The name that Claude Code has for a size. */
+export const claudeModel = (size: Setup["model"]): string => MODELS[size].claude;
+
 const CLAUDE: Record<Ability, string[]> = {
   read: ["Read"],
   search: ["Grep", "Glob"],
