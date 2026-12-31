@@ -28,11 +28,13 @@ Fields with `?` can be left out.
 | `tests/` | Only `kind`, `skill`, `files?` and `cases`, each with `name`, `valid`, `output`, and for an invalid one `says`: a part of what the check answers |
 | `choices/` | Only `kind`, `skill`, `starts` (sentences that must start it) and `not`, each with `says` and `instead?`: the skill that should start. Without it, none should |
 | `projects/` | `files` (paths of a real project) and `mcps?`: each server that it can have, with the variable of its token or nothing. Each bundle for the stack counts for at least one of the files. Agents never get this |
-| `trials/` | `bundle`, `prompt`, `files`, `change?` (on a branch), `is?` (fields of the result), `finds?` and `avoids?` (patterns in the answer), `leaves?` (patterns in files), `proof?` (tests that the agent never sees) |
+| `trials/` | `bundle`, `prompt`, `files`, `change?` (on a branch), `is?` (fields of the result), `finds?` and `avoids?` (patterns in the answer), `leaves?` (patterns in files), `proof?` (tests that the agent never sees), `large?` (files made of one line many times, with its number for `{n}`), `max_output?` (the most characters that the tools may give the agent) |
 
 `harness.yml` has `kind`, `name`, `version` and `bundles`. A bundle has `id`, `step`, `description`, the lists `skills`, `agents`, `rules`, `prompts` and `mcps`, then `optional.mcps` and `conflicts`. `packages` names the npm packages that a bundle is for, and every bundle with only rules needs it. Forge shows such a bundle first in a repo that has one of them, and installs nothing by itself.
 
 `levels` of an agent has `economy`, `balanced` and `thorough`, each with `model` (`small`, `standard` or `strong`) and `effort` (`low`, `medium`, `high`, `xhigh` or `max`). The names of the models are only in `MODELS` of `src/render.ts`.
+
+What a bundle always loads has at most 2500 characters: the names and descriptions of its skills, agents and prompts, and all its rules.
 
 A text uses a snippet as `{{snippet:ID}}`. A skill can also use `{{asset:FILE}}` and `{{template:ID}}`: the file goes with the skill, and the text gets a link to it.
 

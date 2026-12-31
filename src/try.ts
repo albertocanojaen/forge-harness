@@ -11,7 +11,17 @@ import { isDeepStrictEqual, parseArgs } from "node:util";
 import { type Catalog, loadCatalog } from "./load.ts";
 import { agreed } from "./pay.ts";
 import { claudeModel, render } from "./render.ts";
-import { addResult, compare, endOf, type Result, readResults, tokensOf } from "./results.ts";
+import {
+  addResult,
+  compare,
+  endOf,
+  outputOf,
+  type Result,
+  readResults,
+  tokensOf,
+  tooMuch,
+  turnsOf,
+} from "./results.ts";
 import { EFFORTS, type Of } from "./schema.ts";
 
 const MAX_USD = 1.5;
@@ -48,6 +58,14 @@ export function judge(one: Of<"trials">, answer: string, free: boolean): string[
   ];
 }
 
+export const largeFiles = ({ large }: Of<"trials">): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(large).map(([path, { start, line, times, end }]) => {
+      const lines = Array.from({ length: times }, (_, i) => line.replaceAll("{n}", String(i + 1)));
+      return [path, `${start}${lines.join("\n")}\n${end}`];
+    }),
+  );
+
 function put(folder: string, files: Record<string, string>) {
   for (const [path, content] of Object.entries(files)) {
     mkdirSync(dirname(join(folder, path)), { recursive: true });
@@ -80,7 +98,7 @@ async function run(catalog: Catalog, one: Of<"trials">, { bare, model, effort }:
   const files = render(catalog, bundle, "claude-code").files;
   git("init", "--quiet", "--initial-branch", "main");
   const own = bare ? [] : files.map(({ path, content }) => [path, content]);
-  save({ ...one.files, ...Object.fromEntries(own) });
+  save({ ...one.files, ...largeFiles(one), ...Object.fromEntries(own) });
   git("switch", "--quiet", "--create", "change");
   if (one.change) save(one.change);
 
@@ -108,12 +126,13 @@ async function run(catalog: Catalog, one: Of<"trials">, { bare, model, effort }:
   writeFileSync(`${folder}.jsonl`, stdout);
   const said = endOf(stdout);
   const answer = said?.result ?? "";
+  const output = outputOf(stdout);
   const outcome = (result: Result["result"], wrong: string[]): Outcome & { folder: string } => ({
-    ...{ folder, result, wrong, seconds },
+    ...{ folder, result, wrong, seconds, output },
     answered: Object.keys(said?.modelUsage ?? {}),
     cost: said?.total_cost_usd ?? null,
     tokens: said ? tokensOf(said) : null,
-    turns: said?.num_turns ?? null,
+    turns: turnsOf(stdout),
   });
   if (late) return outcome("stopped", [`it took more than ${TIMEOUT_MS / 60_000} minutes`]);
   if (!said) return outcome("error", ["Claude Code did not start, or ended without a result"]);
@@ -122,7 +141,7 @@ async function run(catalog: Catalog, one: Of<"trials">, { bare, model, effort }:
     return outcome(Object.keys(said.modelUsage).length > 0 ? "stopped" : "error", [why]);
   }
 
-  const wrong = judge(one, answer, free);
+  const wrong = [...judge(one, answer, free), ...tooMuch(output, one.max_output)];
   const skill = catalog.skills.get(bundle.skills[0] ?? "");
   const tool = catalog.tools.get(skill?.output.check ?? "");
   if (!bare && skill && tool) {
@@ -197,10 +216,10 @@ if (import.meta.main) {
       const { folder, ...outcome } = await run(catalog, one, setup);
       const at = new Date().toISOString();
       addResult(values.results, { at, trial: one.id, version, ...setup, ...outcome });
-      const { result, wrong, seconds, turns, cost } = outcome;
+      const { result, wrong, seconds, turns, cost, output } = outcome;
       if (result === "passed") passed++;
       spent += cost ?? 0;
-      const about = `${Math.round(seconds)}s, ${turns ?? "unknown"} turns, ${usd(cost)}`;
+      const about = `${Math.round(seconds)}s, ${turns} turns, ${output} characters from tools, ${usd(cost)}`;
       console.log(
         `${result === "passed" ? "ok   " : result.toUpperCase()} ${one.id} (${about}) ${folder}`,
       );

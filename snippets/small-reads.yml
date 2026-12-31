@@ -1,0 +1,8 @@
+kind: snippet
+id: small-reads
+description: Only what is needed goes into the context
+text: >-
+  Every later answer pays again for what you read and print. Before you open a file, search it with
+  `grep -n` for the name that you need, and open only the lines around it. Open a whole file only when
+  `wc -l` says that it has less than 300 lines. Of a long run, show only the failed tests and the last
+  lines.

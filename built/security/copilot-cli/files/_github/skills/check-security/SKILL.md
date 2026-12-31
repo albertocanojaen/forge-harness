@@ -72,8 +72,8 @@ One JSON object, as in [output.schema.json](output.schema.json):
 - `attack` names what somebody sends and what they get. `challenge` says what the second look tried, and why that does not stop it.
 - `dropped` has what looked dangerous and is not, so that nobody looks at it again.
 
-Write it to a file in the temporary folder of the computer, with a name that no other run has, such as `/tmp/check-security-7f3a.json`, and not in the repo. Then check it from the root of the repo. The check says what is wrong, so do not read the script or the schema first. It is in the folder of this skill:
+Make a new folder with `mktemp -d`, because another run can work at the same time, and write it there to `result.json`, not in the repo. Then check it from the root of the repo. The check says what is wrong, so do not read the script or the schema first. It is in the folder of this skill:
 
 ```sh
-node <folder of this skill>/scripts/check-security-result.mjs RESULT.json
+node <folder of this skill>/scripts/check-security-result.mjs <new folder>/result.json
 ```
