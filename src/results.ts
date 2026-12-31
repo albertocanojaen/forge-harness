@@ -23,7 +23,7 @@ const result = z.strictObject({
   /** Null when the agent did not come to the point of saying it. */
   cost: z.number().nonnegative().nullable(),
   tokens: tokens.nullable(),
-  turns: count.nullable(),
+  turns: count,
   /** The characters that its tools gave it. */
   output: count,
   seconds: z.number().nonnegative(),
@@ -36,7 +36,6 @@ const end = z.object({
   subtype: z.string(),
   is_error: z.boolean().default(false),
   result: z.string().default(""),
-  num_turns: count.nullable().default(null),
   total_cost_usd: z.number().nonnegative().nullable().default(null),
   /** Has the agents that the session started too, and `usage` does not. */
   modelUsage: z
@@ -62,16 +61,25 @@ const toolResult = z.object({
   content: z.union([z.string(), z.array(z.object({ text: z.string().default("") }))]).default(""),
 });
 
+const linesOf = (stdout: string): unknown[] =>
+  stdout.split("\n").flatMap((text) => {
+    try {
+      return [JSON.parse(text)];
+    } catch {
+      return [];
+    }
+  });
+
+const said = z.object({ type: z.literal("assistant"), message: z.object({ id: z.string() }) });
+
+/** The answers of all agents. Claude Code itself says 0 for a prompt with an agent of its own. */
+export const turnsOf = (stdout: string): number =>
+  new Set(linesOf(stdout).flatMap((line) => said.safeParse(line).data?.message.id ?? [])).size;
+
 /** How many characters the tools gave the agent, and the agents that it started. */
 export function outputOf(stdout: string): number {
   let sum = 0;
-  for (const text of stdout.split("\n")) {
-    let line: unknown;
-    try {
-      line = JSON.parse(text);
-    } catch {
-      continue;
-    }
+  for (const line of linesOf(stdout)) {
     for (const part of toolResults.safeParse(line).data?.message.content ?? []) {
       const content = toolResult.safeParse(part).data?.content ?? "";
       const texts = typeof content === "string" ? [content] : content.map((one) => one.text);

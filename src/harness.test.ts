@@ -17,7 +17,7 @@ import { buildAll } from "./build.ts";
 import { endIn, requestsOf, startedIn, wordsOf } from "./choose.ts";
 import { loadCatalog } from "./load.ts";
 import { join as joinJson, render } from "./render.ts";
-import { compare, outputOf, type Result, readResults, tooMuch } from "./results.ts";
+import { compare, outputOf, type Result, readResults, tooMuch, turnsOf } from "./results.ts";
 import { ENVIRONMENTS, type Environment, KINDS, LEVELS } from "./schema.ts";
 import { jsonIn, judge, largeFiles } from "./try.ts";
 
@@ -565,7 +565,7 @@ describe("setups of trials", () => {
     ...{ inputTokens: 1, outputTokens: 2, cacheReadInputTokens: 3, cacheCreationInputTokens: 4 },
   };
   const end = {
-    ...{ type: "result", subtype: "success", num_turns: 5, total_cost_usd: 0.02 },
+    ...{ type: "result", subtype: "success", total_cost_usd: 0.02 },
     result: "inverted, whole cents, innerHTML, 404, AC2 test, no server, nothing uses it",
     modelUsage: { main: usage, other: usage },
   };
@@ -628,7 +628,7 @@ describe("setups of trials", () => {
       {
         ...{ trial: "review-bugs", version: catalog.harness.version, bare: true },
         ...{ model: "sonnet", effort: "medium", answered: ["main", "other"] },
-        ...{ result: "passed", wrong: [], cost: 0.02, turns: 5, output: 0 },
+        ...{ result: "passed", wrong: [], cost: 0.02, turns: 0, output: 0 },
         tokens: { input: 2, output: 4, cacheRead: 6, cacheWrite: 8 },
         ...{ at: expect.any(String), seconds: expect.any(Number) },
       },
@@ -651,7 +651,13 @@ describe("setups of trials", () => {
   const one = (model: string, result: Result["result"], cost: number | null): Result => ({
     ...{ at: "2026-12-31T00:00:00.000Z", trial: "review-bugs", version: "1.0.0", bare: false },
     ...{ model, effort: "low", answered: [], result, wrong: [], cost },
-    ...{ tokens: null, turns: null, output: 0, seconds: 1 },
+    ...{ tokens: null, turns: 0, output: 0, seconds: 1 },
+  });
+
+  it("AC2 of #5 counts the turns also of an agent in a session of its own", () => {
+    const line = (id: string) => JSON.stringify({ type: "assistant", message: { id } });
+    // One answer can be several lines.
+    expect(turnsOf([line("a"), line("a"), line("b"), "no JSON", "{}"].join("\n"))).toBe(2);
   });
 
   it("AC3 of #5 compares the setups by the cost of a passed trial, with the failed ones in it", () => {
@@ -719,6 +725,16 @@ describe("small reads", () => {
 
   const gave = (content: unknown) =>
     JSON.stringify({ type: "user", message: { content: [{ type: "tool_result", content }] } });
+
+  it("a skill names no file that two runs at the same time would share", () => {
+    for (const one of catalog.harness.bundles.filter(({ skills }) => skills.length > 0)) {
+      for (const { path, content } of render(catalog, one, "claude-code").files) {
+        if (!path.endsWith("/SKILL.md")) continue;
+        expect(content).toContain("`mktemp -d`");
+        expect(content).not.toMatch(/\/tmp\/[\w-]+\.json/);
+      }
+    }
+  });
 
   it("AC2 of #8 counts what the tools gave, in both forms", () => {
     const other = JSON.stringify({ type: "assistant", message: { content: [{ text: "12345" }] } });

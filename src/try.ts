@@ -20,6 +20,7 @@ import {
   readResults,
   tokensOf,
   tooMuch,
+  turnsOf,
 } from "./results.ts";
 import { EFFORTS, type Of } from "./schema.ts";
 
@@ -131,7 +132,7 @@ async function run(catalog: Catalog, one: Of<"trials">, { bare, model, effort }:
     answered: Object.keys(said?.modelUsage ?? {}),
     cost: said?.total_cost_usd ?? null,
     tokens: said ? tokensOf(said) : null,
-    turns: said?.num_turns ?? null,
+    turns: turnsOf(stdout),
   });
   if (late) return outcome("stopped", [`it took more than ${TIMEOUT_MS / 60_000} minutes`]);
   if (!said) return outcome("error", ["Claude Code did not start, or ended without a result"]);
@@ -218,7 +219,7 @@ if (import.meta.main) {
       const { result, wrong, seconds, turns, cost, output } = outcome;
       if (result === "passed") passed++;
       spent += cost ?? 0;
-      const about = `${Math.round(seconds)}s, ${turns ?? "unknown"} turns, ${output} characters from tools, ${usd(cost)}`;
+      const about = `${Math.round(seconds)}s, ${turns} turns, ${output} characters from tools, ${usd(cost)}`;
       console.log(
         `${result === "passed" ? "ok   " : result.toUpperCase()} ${one.id} (${about}) ${folder}`,
       );

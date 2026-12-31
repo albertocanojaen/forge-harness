@@ -76,8 +76,8 @@ One JSON object, as in [output.schema.json](output.schema.json):
 - Each criterion is one line that says "Given ..., when ..., then ...". Do not number them, because Forge does.
 - `read_first` has the files that the other agent needs, and `out_of_scope` what it could do by mistake.
 
-Write it to a file in the temporary folder of the computer, with a name that no other run has, such as `/tmp/plan-sprint-7f3a.json`, and not in the repo. Then check it from the root of the repo. The check says what is wrong, so do not read the script or the schema first. It is in the folder of this skill:
+Make a new folder with `mktemp -d`, because another run can work at the same time, and write it there to `result.json`, not in the repo. Then check it from the root of the repo. The check says what is wrong, so do not read the script or the schema first. It is in the folder of this skill:
 
 ```sh
-node <folder of this skill>/scripts/check-sprint.mjs RESULT.json
+node <folder of this skill>/scripts/check-sprint.mjs <new folder>/result.json
 ```
