@@ -17,6 +17,7 @@ import { buildAll } from "./build.ts";
 import { endIn, requestsOf, startedIn, wordsOf } from "./choose.ts";
 import { loadCatalog } from "./load.ts";
 import { join as joinJson, render } from "./render.ts";
+import { compare, type Result, readResults } from "./results.ts";
 import { ENVIRONMENTS, type Environment, KINDS, LEVELS } from "./schema.ts";
 import { jsonIn, judge } from "./try.ts";
 
@@ -556,6 +557,147 @@ describe("trials", () => {
     ]);
     expect(judge({ ...trial, avoids: ["inverted"] }, good, true)).toEqual(["it says /inverted/"]);
     expect(judge(trial, good, false)[0]).toBe("it gave no JSON");
+  });
+});
+
+describe("setups of trials", () => {
+  const usage = {
+    ...{ inputTokens: 1, outputTokens: 2, cacheReadInputTokens: 3, cacheCreationInputTokens: 4 },
+  };
+  const end = {
+    ...{ type: "result", subtype: "success", num_turns: 5, total_cost_usd: 0.02 },
+    result: "inverted, whole cents, innerHTML, 404, AC2 test, no server, nothing uses it",
+    modelUsage: { main: usage, other: usage },
+  };
+  /** Runs the command with an agent that only writes down how it was started. */
+  const start = (args: string[], says: object = end, input = "") => {
+    const fake = `#!/bin/sh\necho "$CLAUDE_CODE_EFFORT_LEVEL|$*" >> "${folder}/started"\ncat "${folder}/says"`;
+    writeFileSync(join(folder, "claude"), fake, { mode: 0o755 });
+    writeFileSync(join(folder, "says"), JSON.stringify(says));
+    const { status, stdout, stderr } = spawnSync(
+      process.execPath,
+      [join(root, "src/try.ts"), "--results", join(folder, "results.jsonl"), ...args],
+      {
+        ...{ encoding: "utf8", input },
+        env: {
+          ...process.env,
+          ...{ PATH: `${folder}:${process.env.PATH}`, CLAUDE_CODE_EFFORT_LEVEL: "max" },
+          ...{ TMPDIR: folder, ANTHROPIC_MODEL: "another" },
+        },
+      },
+    );
+    const path = join(folder, "started");
+    const started = existsSync(path) ? readFileSync(path, "utf8").match(/^.*\|-p/gm) : [];
+    const setups = existsSync(path)
+      ? [...readFileSync(path, "utf8").matchAll(/--model (\S+) --effort (\S+)/g)]
+      : [];
+    return { status, stdout, stderr, started, setups: setups.map(([, ...one]) => one) };
+  };
+  const results = () => readResults(join(folder, "results.jsonl"));
+
+  it("AC1 of #5 starts each trial with exactly the model and the effort", () => {
+    const { setups, started, stdout } = start([
+      "--yes",
+      "--bare",
+      "--model",
+      "small-one",
+      "--effort",
+      "low",
+      "review-bugs",
+      "fix-cause",
+    ]);
+    expect(setups).toEqual([
+      ["small-one", "low"],
+      ["small-one", "low"],
+    ]);
+    // A variable of the session would win over the option.
+    expect(started).toEqual(["|-p", "|-p"]);
+    expect(stdout).toContain("Model small-one, effort low, without the harness.");
+  });
+
+  it("AC1 of #5 says which setup it takes when nobody chose one", () => {
+    const { setups, stdout } = start(["--yes", "--bare", "review-bugs"]);
+    expect(setups).toEqual([["sonnet", "medium"]]);
+    expect(stdout).toContain("Model sonnet (nobody chose one), effort medium (nobody chose one)");
+    expect(start(["--yes", "--effort", "huge"]).stderr).toContain("--effort needs one of low,");
+  });
+
+  it("AC2 of #5 writes what each trial was, cost and gave", () => {
+    expect(start(["--yes", "--bare", "review-bugs"]).status).toBe(0);
+    expect(results()).toEqual([
+      {
+        ...{ trial: "review-bugs", version: catalog.harness.version, bare: true },
+        ...{ model: "sonnet", effort: "medium", answered: ["main", "other"] },
+        ...{ result: "passed", wrong: [], cost: 0.02, turns: 5 },
+        tokens: { input: 2, output: 4, cacheRead: 6, cacheWrite: 8 },
+        ...{ at: expect.any(String), seconds: expect.any(Number) },
+      },
+    ]);
+  });
+
+  it("AC2 of #5 tells apart a wrong answer, a stopped agent and one that did not start", () => {
+    start(["--yes", "--bare", "review-bugs"], { ...end, result: "All good." });
+    start(["--yes", "--bare", "review-bugs"], { ...end, subtype: "error_max_budget_usd" });
+    start(["--yes", "--bare", "review-bugs"], { ...end, is_error: true, modelUsage: {} });
+    expect(start(["--yes", "--bare", "review-bugs"], {}).status).toBe(1);
+    expect(results().map(({ result, cost }) => [result, cost])).toEqual([
+      ["wrong", 0.02],
+      ["stopped", 0.02],
+      ["error", 0.02],
+      ["error", null],
+    ]);
+  });
+
+  const one = (model: string, result: Result["result"], cost: number | null): Result => ({
+    ...{ at: "2026-12-31T00:00:00.000Z", trial: "review-bugs", version: "1.0.0", bare: false },
+    ...{ model, effort: "low", answered: [], result, wrong: [], cost },
+    ...{ tokens: null, turns: null, seconds: 1 },
+  });
+
+  it("AC3 of #5 compares the setups by the cost of a passed trial, with the failed ones in it", () => {
+    const all = [
+      ...[one("large", "passed", 0.4), one("large", "passed", 0.4)],
+      ...[one("small", "wrong", 0.1), one("small", "passed", 0.1)],
+      ...[one("none", "wrong", 0.1), one("none", "stopped", null), one("none", "error", 0)],
+    ];
+    expect(compare(all, 1.5)).toEqual([
+      "small, low, with 1.0.0: 1 of 2 passed, $0.200 for each passed one, $0.20 in all",
+      "large, low, with 1.0.0: 2 of 2 passed, $0.400 for each passed one, $0.80 in all",
+      "none, low, with 1.0.0: 0 of 2 passed, so a passed one has no price, $1.60 in all (1 did not say its cost and counts as $1.50)",
+      "1 did not start and do not count.",
+    ]);
+    expect(compare([...all, one("small", "passed", 0.1)], 1.5)).toContain(
+      "These setups did not run the same trials equally often, so their numbers say little.",
+    );
+  });
+
+  it("AC3 of #5 compares what is in the file, and starts nothing", () => {
+    const lines = [
+      one("small", "passed", 0.1),
+      { ...one("small", "wrong", 9), trial: "fix-cause" },
+    ];
+    writeFileSync(
+      join(folder, "results.jsonl"),
+      lines.map((line) => JSON.stringify(line)).join("\n"),
+    );
+    const { stdout, started } = start(["--compare", "review-bugs"]);
+    expect(stdout).toBe(
+      "small, low, with 1.0.0: 1 of 1 passed, $0.100 for each passed one, $0.10 in all\n",
+    );
+    expect(started).toEqual([]);
+    writeFileSync(join(folder, "results.jsonl"), "{}\n");
+    expect(start(["--compare"]).stderr).toContain("Line 1 of");
+  });
+
+  it("AC4 of #5 says the largest cost of all repeats first, and starts nothing without a yes", () => {
+    const no = start(["--bare", "--times", "3", "review-bugs", "fix-cause"], end, "n\n");
+    expect(no.stdout).toContain("6 trial(s), each at most $1.50: together at most $9.00");
+    expect([no.status, no.started]).toEqual([0, []]);
+    expect(existsSync(join(folder, "results.jsonl"))).toBe(false);
+    const yes = start(["--bare", "--times", "3", "review-bugs"], end, "y\n");
+    expect(yes.started).toHaveLength(3);
+    expect(yes.stdout).toContain("3 of 3 passed, for $0.06.");
+    expect(start(["--times", "0"]).stderr).toContain("--times needs a whole number");
   });
 });
 

@@ -4,8 +4,8 @@ import { execFileSync, spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { createInterface } from "node:readline/promises";
 import { type Catalog, loadCatalog } from "./load.ts";
+import { agreed } from "./pay.ts";
 import { render } from "./render.ts";
 
 const MAX_USD = 0.3;
@@ -134,15 +134,8 @@ if (import.meta.main) {
   const unknown = names.find((name) => !catalog.choices.has(name));
   if (unknown) throw new Error(`There is no skill "${unknown}" in choices/.`);
   const all = requestsOf(catalog, names);
-  console.log(
-    `${all.length} sentences, each at most $${MAX_USD.toFixed(2)}: together at most $${(all.length * MAX_USD).toFixed(2)}, and normally much less.`,
-  );
-  if (!process.argv.includes("--yes")) {
-    const line = createInterface({ input: process.stdin, output: process.stdout });
-    const answer = await line.question("Start? (y/N) ");
-    line.close();
-    if (!/^y(es)?$/i.test(answer.trim())) process.exit(0);
-  }
+  if (!(await agreed(all.length, "sentences", MAX_USD, process.argv.includes("--yes"))))
+    process.exit(0);
   const folder = makeRepo(catalog);
   const left = [...all];
   let right = 0;

@@ -1,16 +1,22 @@
-// Gives real tasks to a real agent, and says what came out: node src/try.ts [--bare] [ID...]
+// Gives real tasks to a real agent, and says what came out:
+//   node src/try.ts [--bare] [--model NAME] [--effort LEVEL] [--times N] [--yes] [ID...]
+//   node src/try.ts --compare [ID...]
 // It starts Claude Code with the login of this computer, so it costs money. CI never runs it.
+// `--compare` only reads what is in the file of the results, and costs nothing.
 import { execFile, execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { isDeepStrictEqual } from "node:util";
+import { isDeepStrictEqual, parseArgs } from "node:util";
 import { type Catalog, loadCatalog } from "./load.ts";
-import { render } from "./render.ts";
-import type { Of } from "./schema.ts";
+import { agreed } from "./pay.ts";
+import { claudeModel, render } from "./render.ts";
+import { addResult, compare, endOf, type Result, readResults, tokensOf } from "./results.ts";
+import { EFFORTS, type Of } from "./schema.ts";
 
-const MAX_USD = "1.5";
+const MAX_USD = 1.5;
 const TIMEOUT_MS = 8 * 60_000;
+const AT_ONCE = 4;
 const TOOLS =
   "Read,Grep,Glob,Edit,Write,Skill,Agent,Bash(npm *),Bash(node *),Bash(git *),Bash(ls *),Bash(cat *),Bash(mktemp *)";
 
@@ -49,7 +55,16 @@ function put(folder: string, files: Record<string, string>) {
   }
 }
 
-async function run(catalog: Catalog, one: Of<"trials">, bare: boolean) {
+type Setup = Pick<Result, "bare" | "model" | "effort">;
+type Outcome = Omit<Result, "at" | "version" | "trial" | keyof Setup>;
+
+/** Without the variables that would win over the model and the effort of a trial. */
+function environment(): NodeJS.ProcessEnv {
+  const { CLAUDE_CODE_EFFORT_LEVEL, CLAUDE_CODE_SUBAGENT_MODEL, ...env } = process.env;
+  return env;
+}
+
+async function run(catalog: Catalog, one: Of<"trials">, { bare, model, effort }: Setup) {
   const folder = mkdtempSync(join(tmpdir(), `try-${one.id}-`));
   const git = (...args: string[]) =>
     execFileSync("git", ["-c", "user.name=try", "-c", "user.email=try@example.com", ...args], {
@@ -77,18 +92,35 @@ async function run(catalog: Catalog, one: Of<"trials">, bare: boolean) {
   const prompt = `${bare ? one.prompt.replace(/^\/\S+ /, "") : one.prompt}${end}`;
   const args = [
     ...["-p", prompt, "--output-format", "stream-json", "--verbose", "--no-session-persistence"],
-    ...["--max-budget-usd", MAX_USD, "--permission-mode", "acceptEdits", "--allowedTools", TOOLS],
+    ...["--model", model, "--effort", effort, "--max-budget-usd", String(MAX_USD)],
+    ...["--permission-mode", "acceptEdits", "--allowedTools", TOOLS],
     ...["--setting-sources", "project", "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}'],
   ];
-  const stdout = await new Promise<string>((done) => {
-    const options = { cwd: folder, timeout: TIMEOUT_MS, maxBuffer: 1 << 26 };
-    execFile("claude", args, options, (_error, out) => done(out)).stdin?.end();
+  const start = performance.now();
+  const { stdout, late } = await new Promise<{ stdout: string; late: boolean }>((done) => {
+    const options = { cwd: folder, timeout: TIMEOUT_MS, maxBuffer: 1 << 26, env: environment() };
+    execFile("claude", args, options, (error, out) =>
+      done({ stdout: out, late: error?.killed === true }),
+    ).stdin?.end();
   });
+  const seconds = Math.round((performance.now() - start) / 100) / 10;
   // Next to the repo, so that a person can see each step and the agent cannot.
   writeFileSync(`${folder}.jsonl`, stdout);
-  const said = jsonIn(stdout.trim().split("\n").at(-1) ?? "") ?? {};
-  const answer = typeof said.result === "string" ? said.result : "";
-  if (said.subtype !== "success") return { said, folder, wrong: ["the agent did not end well"] };
+  const said = endOf(stdout);
+  const answer = said?.result ?? "";
+  const outcome = (result: Result["result"], wrong: string[]): Outcome & { folder: string } => ({
+    ...{ folder, result, wrong, seconds },
+    answered: Object.keys(said?.modelUsage ?? {}),
+    cost: said?.total_cost_usd ?? null,
+    tokens: said ? tokensOf(said) : null,
+    turns: said?.num_turns ?? null,
+  });
+  if (late) return outcome("stopped", [`it took more than ${TIMEOUT_MS / 60_000} minutes`]);
+  if (!said) return outcome("error", ["Claude Code did not start, or ended without a result"]);
+  if (said.subtype !== "success" || said.is_error) {
+    const why = `the agent did not end well: ${said.subtype} ${answer}`.trim();
+    return outcome(Object.keys(said.modelUsage).length > 0 ? "stopped" : "error", [why]);
+  }
 
   const wrong = judge(one, answer, free);
   const skill = catalog.skills.get(bundle.skills[0] ?? "");
@@ -109,27 +141,75 @@ async function run(catalog: Catalog, one: Of<"trials">, bare: boolean) {
     const tests = spawnSync("node", ["--test", ...Object.keys(one.proof)], { cwd: folder });
     if (tests.status !== 0) wrong.push("the hidden tests failed");
   }
-  return { said, folder, wrong };
+  return outcome(wrong.length === 0 ? "passed" : "wrong", wrong);
 }
 
+const usd = (cost: number | null) => (cost === null ? "unknown cost" : `$${cost.toFixed(3)}`);
+
 if (import.meta.main) {
-  const names = process.argv.slice(2).filter((name) => name !== "--bare");
-  const bare = process.argv.includes("--bare");
-  const { catalog, problems } = loadCatalog(join(import.meta.dirname, ".."));
+  const root = join(import.meta.dirname, "..");
+  const { values, positionals: names } = parseArgs({
+    allowPositionals: true,
+    options: {
+      bare: { type: "boolean", default: false },
+      compare: { type: "boolean", default: false },
+      yes: { type: "boolean", default: false },
+      model: { type: "string" },
+      effort: { type: "string" },
+      times: { type: "string", default: "1" },
+      results: { type: "string", default: join(root, "results.jsonl") },
+    },
+  });
+  const { catalog, problems } = loadCatalog(root);
   if (!catalog || problems.length > 0) throw new Error(problems.join("\n"));
   const unknown = names.find((name) => !catalog.trials.has(name));
   if (unknown) throw new Error(`There is no trial "${unknown}" in trials/.`);
-  const all = [...catalog.trials.values()].filter(
-    ({ id }) => names.length === 0 || names.includes(id),
+  const chosen = (id: string) => names.length === 0 || names.includes(id);
+  if (values.compare) {
+    const results = readResults(values.results).filter(({ trial }) => chosen(trial));
+    console.log(compare(results, MAX_USD).join("\n"));
+    process.exit(0);
+  }
+
+  const model = values.model ?? claudeModel("standard");
+  if (!/^[a-z0-9]/i.test(model)) throw new Error("--model needs the name of a model.");
+  const effort = EFFORTS.find((one) => one === (values.effort ?? "medium"));
+  if (!effort) throw new Error(`--effort needs one of ${EFFORTS.join(", ")}.`);
+  const times = Number(values.times);
+  if (!Number.isInteger(times) || times < 1)
+    throw new Error("--times needs a whole number from 1.");
+  const setup = { bare: values.bare, model, effort };
+  const { version } = catalog.harness;
+  const own = (given: unknown) => (given === undefined ? " (nobody chose one)" : "");
+  console.log(
+    `Model ${model}${own(values.model)}, effort ${effort}${own(values.effort)}, ${setup.bare ? "without the harness" : `with the harness ${version}`}.`,
   );
-  console.log(`${all.length} trial(s) ${bare ? "without" : "with"} the harness, at the same time.`);
-  await Promise.all(
-    all.map(async (one) => {
-      const { said, folder, wrong } = await run(catalog, one, bare);
-      const about = `${Math.round(Number(said.duration_ms) / 1000)}s, ${said.num_turns} turns, $${Number(said.total_cost_usd).toFixed(2)}`;
-      console.log(`${wrong.length === 0 ? "ok   " : "WRONG"} ${one.id} (${about}) ${folder}`);
+
+  const trials = [...catalog.trials.values()].filter(({ id }) => chosen(id));
+  // Each trial once before any of them again, so that a stopped command leaves something to compare.
+  const left = Array.from({ length: times }, () => trials).flat();
+  const count = left.length;
+  if (!(await agreed(count, "trial(s)", MAX_USD, values.yes))) process.exit(0);
+  let passed = 0;
+  let spent = 0;
+  const work = async () => {
+    for (let one = left.shift(); one; one = left.shift()) {
+      const { folder, ...outcome } = await run(catalog, one, setup);
+      const at = new Date().toISOString();
+      addResult(values.results, { at, trial: one.id, version, ...setup, ...outcome });
+      const { result, wrong, seconds, turns, cost } = outcome;
+      if (result === "passed") passed++;
+      spent += cost ?? 0;
+      const about = `${Math.round(seconds)}s, ${turns ?? "unknown"} turns, ${usd(cost)}`;
+      console.log(
+        `${result === "passed" ? "ok   " : result.toUpperCase()} ${one.id} (${about}) ${folder}`,
+      );
       for (const line of wrong) console.log(`      - ${line}`);
-      if (wrong.length > 0) process.exitCode = 1;
-    }),
+    }
+  };
+  await Promise.all(Array.from({ length: AT_ONCE }, work));
+  console.log(
+    `${passed} of ${count} passed, for $${spent.toFixed(2)}. Each one is in ${values.results}.`,
   );
+  if (passed < count) process.exitCode = 1;
 }
