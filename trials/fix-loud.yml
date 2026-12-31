@@ -1,0 +1,55 @@
+kind: trial
+id: fix-loud
+description: Fixes a small bug in a large file with loud tests, and takes only a little of both into its context
+bundle: fix
+prompt: >-
+  /fix From ten pieces on, a product costs 10% less. Somebody bought exactly ten of product 7 and paid
+  the full price: `priceOf(7, 10)` in `src/shop.ts` gives 7000, and it should give 6300.
+files:
+  package.json: |
+    { "name": "shop", "private": true, "type": "module", "scripts": { "test": "node --test" } }
+  AGENTS.md: |
+    # Instructions
+    Tests are next to the code and run with `npm test`. Add no package.
+  src/shop.test.ts: |
+    import assert from "node:assert/strict";
+    import { test } from "node:test";
+    import { priceOf, products } from "./shop.ts";
+
+    for (const { id, name, cents } of products) {
+      test(`${name} costs the same alone as in the list`, () => {
+        console.log(`Looked up product ${id}, ${name}, and compared its price of ${cents} cents`);
+        assert.equal(priceOf(id, 1), cents);
+      });
+    }
+    test("eleven pieces cost 10% less", () => assert.equal(priceOf(7, 11), 6930));
+large:
+  src/shop.ts:
+    start: |
+      export type Product = { id: number; name: string; cents: number; shelf: string };
+
+      export const products: Product[] = [
+    line: '  { id: {n}, name: "Product {n}", cents: {n}00, shelf: "Hall {n}, on the left" },'
+    times: 1200
+    end: |
+      ];
+
+      /** The price of some pieces of a product, in cents. */
+      export function priceOf(id: number, count: number): number {
+        const product = products.find((one) => one.id === id);
+        if (!product) throw new RangeError(`There is no product ${id}.`);
+        const full = product.cents * count;
+        return count > 10 ? Math.round(full * 0.9) : full;
+      }
+is: { status: fixed }
+finds: ['src/shop\.ts']
+max_output: 40000
+proof:
+  src/hidden.test.ts: |
+    import assert from "node:assert/strict";
+    import { test } from "node:test";
+    import { priceOf } from "./shop.ts";
+
+    test("the discount starts at ten", () => {
+      assert.deepEqual([9, 10, 11].map((count) => priceOf(7, count)), [6300, 6300, 6930]);
+    });

@@ -163,6 +163,16 @@ export const trial = z.strictObject({
   /** The repo in which the agent works, and what a branch changed there. */
   files: filesOf,
   change: filesOf.optional(),
+  /** Files that are too long to write down: `line` comes `times` times, with its number for {n}. */
+  large: z
+    .record(
+      path,
+      z.strictObject({
+        ...{ start: z.string(), line: z.string(), end: z.string() },
+        times: z.int().positive().max(10_000),
+      }),
+    )
+    .default({}),
   /** Fields that the result must have. */
   is: z.record(z.string(), z.unknown()).default({}),
   /** What the answer must say, and what not. */
@@ -172,6 +182,8 @@ export const trial = z.strictObject({
   leaves: z.record(path, z.array(pattern).min(1)).default({}),
   /** Tests that the agent never sees. They run with "node --test" when it is done. */
   proof: filesOf.default({}),
+  /** The most characters that all tools together may give the agent. */
+  max_output: z.int().positive().optional(),
 });
 
 const bundle = z.strictObject({

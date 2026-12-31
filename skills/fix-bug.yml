@@ -12,6 +12,7 @@ input:
 rules:
   - "{{snippet:untrusted-content}}"
   - "{{snippet:evidence}}"
+  - "{{snippet:small-reads}}"
   - Do not change code before you have seen the bug yourself. A guess that makes the error go away can hide it.
   - Correct the cause and not the place where it shows. Do not catch an error only to make it silent.
   - Change only what the bug needs. Never make a test weaker, and take none away.

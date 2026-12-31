@@ -88,7 +88,15 @@ Needs Node 24 and pnpm. Run `pnpm install` once.
 
 1. Change the definition, not `built/`. When `built/` changes, raise `version` in `harness.yml`: the last number for a correction, the middle one for something new. CI checks it. A merge into `main` is the release, because Forge takes the newest commit.
 2. Run `pnpm build`, and then `pnpm check`: types, lint, tests, and that `built/` is up to date.
-3. When you changed what a skill says, run `pnpm try`, or `pnpm try review-bugs` for one task. It starts Claude Code on your computer with each task of `trials/` in a new repo, and costs about $0.20 for each. `--bare` does the same without the harness, so you see if the skill helps at all.
+3. When you changed what a skill says, run `pnpm try`, or `pnpm try review-bugs` for one task. It starts Claude Code on your computer with each task of `trials/` in a new repo. It shows the largest possible cost first, and asks. `--bare` does the same without the harness, so you see if the skill helps at all. To choose a setup with numbers:
+
+   ```sh
+   pnpm try --model haiku --effort low --times 5 review-bugs         # five times with this setup
+   pnpm try --model haiku --effort low --times 5 --bare review-bugs  # the same without the harness
+   pnpm try --compare review-bugs                                    # costs nothing
+   ```
+
+   Each trial is one line in `results.jsonl`, which stays on your computer. The comparison shows how many passed, and what a passed one cost with the failed ones in it.
 4. When you added a skill or changed a `description`, run `pnpm choose`, or `pnpm choose fix-bug` for one skill. It gives the sentences of `choices/` to Claude Code with all bundles installed, and says which skill started. It stops the agent there. It shows the largest possible cost first, and asks.
 5. Try it in another repo before you push: `forge harness update --from ../forge-harness`.
 6. Commit the definition and `built/` together.

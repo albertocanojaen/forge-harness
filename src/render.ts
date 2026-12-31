@@ -56,6 +56,9 @@ const MODELS: Record<Setup["model"], { claude: string; copilot: string[]; openco
   },
 };
 
+/** The name that Claude Code has for a size. */
+export const claudeModel = (size: Setup["model"]): string => MODELS[size].claude;
+
 const CLAUDE: Record<Ability, string[]> = {
   read: ["Read"],
   search: ["Grep", "Glob"],
@@ -326,8 +329,8 @@ function skillFiles(catalog: Catalog, one: Of<"skills">): File[] {
     "## Output\n\nOne JSON object, as in [output.schema.json](output.schema.json):",
     `\`\`\`json\n${json(output.example)}\`\`\``,
     ...(output.rules.length > 0 ? [all(output.rules)] : []),
-    `Write it to a file in the temporary folder of the computer, with a name that no other run has, such as \`/tmp/${id}-7f3a.json\`, and not in the repo. Then check it from the root of the repo. The check says what is wrong, so do not read the script or the schema first. It is in the folder of this skill:`,
-    `\`\`\`sh\n${tool.runs_with} <folder of this skill>/scripts/${tool.file} RESULT.json\n\`\`\``,
+    `Make a new folder with \`mktemp -d\`, because another run can work at the same time, and write it there to \`result.json\`, not in the repo. Then check it from the root of the repo. The check says what is wrong, so do not read the script or the schema first. It is in the folder of this skill:`,
+    `\`\`\`sh\n${tool.runs_with} <folder of this skill>/scripts/${tool.file} <new folder>/result.json\n\`\`\``,
   ].join("\n\n");
   return [
     { path: "SKILL.md", content: markdown({ name: id, description }, `${body}\n`) },
