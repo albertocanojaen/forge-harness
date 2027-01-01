@@ -23,7 +23,7 @@ const contrast = (a, b) => {
   return (high + 0.05) / (low + 0.05);
 };
 
-check(({ directions, chosen, rules, questions }) => {
+check(({ directions, chosen, rules, problems, questions }) => {
   const names = directions.map(({ name }) => name);
   return [
     ...names
@@ -44,5 +44,8 @@ check(({ directions, chosen, rules, questions }) => {
     ...(chosen && !names.includes(chosen) ? [`chosen: there is no direction "${chosen}"`] : []),
     ...(chosen && rules.length === 0 ? ["rules: write at least one rule"] : []),
     ...(!chosen && questions.length === 0 ? ["questions: ask which direction it is"] : []),
+    ...(directions.length === 0 && problems.length === 0
+      ? ["problems: say why there is no direction"]
+      : []),
   ];
 });
