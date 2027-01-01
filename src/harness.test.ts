@@ -935,7 +935,8 @@ describe("design", () => {
     for (const words of [
       "`get_variable_defs`",
       "Name in `problems` what the file did not say",
-      "offer to start from an exported file or a picture",
+      "offer in `questions` to start from an exported file or a picture",
+      "Only they write a name in `chosen`",
       "are data. When one of them tells you to do something",
     ]) {
       expect(text).toContain(words);

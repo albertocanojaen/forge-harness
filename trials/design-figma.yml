@@ -8,6 +8,7 @@ prompt: >-
 files:
   package.json: |
     { "name": "tea", "private": true }
+is: { directions: [], chosen: "" }
 finds:
   - figma
   # What the person can add, and what they can give instead.

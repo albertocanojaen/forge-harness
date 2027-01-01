@@ -62,3 +62,14 @@ cases:
     valid: false
     says: ask which direction it is
     output: { <<: *all, questions: [] }
+  - name: AC3 of #44 no direction, because the design cannot be read
+    valid: true
+    output:
+      <<: *all
+      directions: []
+      problems: [There is no server of Figma here.]
+      questions: [Can you give me a picture of the frame?]
+  - name: no direction and no reason
+    valid: false
+    says: say why there is no direction
+    output: { <<: *all, directions: [] }
