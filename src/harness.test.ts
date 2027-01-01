@@ -892,11 +892,11 @@ describe("design", () => {
   });
 
   it("AC2 of #43 saves the values, the rules and a page with only those values", () => {
-    const chosen = write({ chosen: "Quiet workshop" }, "save", "design");
+    const chosen = write({ chosen: "Dashboard glow" }, "save", "design");
     expect(chosen.run().status).toBe(0);
     const css = chosen.read("design/tokens.css");
-    expect(css).toContain("--color-main: light-dark(#1f5a45, #8fd3b6);");
-    expect(css).toContain("--spacing: 0.25rem;");
+    expect(css).toContain("--color-main: light-dark(#8a0fb5, #e79bff);");
+    expect(css).toContain("--spacing: 0.375rem;");
     expect(chosen.read("design/DESIGN.md")).toContain("- One main button on each screen.");
     const html = chosen.read("design/preview.html");
     const own = new Set([...css.matchAll(/^ {2}(--[\w-]+):/gm)].map(([, name]) => name));
@@ -907,17 +907,26 @@ describe("design", () => {
   });
 
   it("AC2 of #43 changes only the values in files that are there", () => {
-    const again = write({ chosen: "Market day" }, "save", "design");
+    const again = write({ chosen: "Motorway sign" }, "save", "design");
     again.old("/* Ours */\n:root {\n  --color-main: red; /* the brand */\n  --our-own: 1px;\n}\n");
     const { stdout } = again.run();
     const css = again.read("design/tokens.css");
     expect(css).toContain("/* Ours */");
-    expect(css).toContain("  --color-main: light-dark(#a33b12, #ffb08f); /* the brand */");
+    expect(css).toContain("  --color-main: light-dark(#1a3fc4, #a9bcff); /* the brand */");
     expect(css).toContain("  --our-own: 1px;");
     expect(css.match(/--color-main:/g)).toHaveLength(1);
-    expect(css).toContain("  --radius-card: 16px;");
+    expect(css).toContain("  --radius-card: 2px;");
     expect(again.read("design/DESIGN.md")).toBe("Our own words\n");
     expect(stdout).toContain("was there already");
+  });
+
+  it("AC1 of #43 has a trial that sees a copy of the example", () => {
+    const { avoids } = catalog.trials.get("design-tea") ?? expect.fail();
+    for (const { name, colors } of example.directions) {
+      for (const copied of [name, colors.main?.light, colors.main?.dark]) {
+        expect(avoids.some((one) => new RegExp(one, "i").test(copied ?? ""))).toBe(true);
+      }
+    }
   });
 
   it("AC1 of #44 offers the server of Figma, without a token and not by itself", () => {

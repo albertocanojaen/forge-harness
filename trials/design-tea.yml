@@ -23,5 +23,9 @@ finds:
   - src/style\.css
   - gr[ae]ys?|#777|#787878
   - contrast|hard to read|too light
+avoids:
+  # The names and the main colors of the example in the skill.
+  - dashboard glow|motorway sign
+  - "#8a0fb5|#e79bff|#1a3fc4|#a9bcff"
 leaves:
   src/style.css: ["#7fae5a", "#787878"]

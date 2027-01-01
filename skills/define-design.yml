@@ -15,13 +15,14 @@ rules:
   - "{{snippet:person-decides}}"
   - "{{snippet:untrusted-content}}"
   - Change no screen of the app. This is only about the values and the rules.
+  - The example below is for another app, a radio for people who drive at night. Take none of its names, colors or fonts, and work out each value from this app and its people.
   - A design fits what the app is for. Do not take the look that every new page has, and say for each direction why it is right for these people.
 
 steps:
   - >-
     When `design/tokens.css` is there, start from it, and change only what the person asks. Otherwise
     look for the colors, fonts and sizes in the styles of the app. Name in `from` the files that you
-    used, and in `problems` what does not fit together, such as five grays.
+    used with their whole path, and in `problems` what does not fit together, such as five grays.
   - >-
     With a link to Figma, read the frame with the tools of its server: `get_variable_defs` for the
     values, and `get_design_context` and `get_screenshot` for what has no variable. Write nothing
@@ -66,38 +67,38 @@ output:
   check: check-design
   example: &example
     directions:
-      - name: Quiet workshop
-        why: People read long lists here all day, so nothing competes with the text.
+      - name: Dashboard glow
+        why: People glance at it while they drive at night, so little is lit and the one button stands out.
         colors: &colors
-          background: { light: "#ffffff", dark: "#141414" }
-          surface: { light: "#f4f3f0", dark: "#1e1e1e" }
-          text: { light: "#1b1b1a", dark: "#ececea" }
-          quiet: { light: "#5c5b57", dark: "#a9a8a3" }
-          line: { light: "#dcdad4", dark: "#34332f" }
-          main: { light: "#1f5a45", dark: "#8fd3b6" }
-          on-main: { light: "#ffffff", dark: "#10261d" }
-          good: { light: "#1a6b32", dark: "#86d69b" }
-          warning: { light: "#8a5300", dark: "#f0c069" }
-          bad: { light: "#a8201a", dark: "#f0948d" }
-        fonts: &fonts { text: "Inter, system-ui, sans-serif", title: "Inter, system-ui, sans-serif", code: "ui-monospace, monospace" }
-        sizes: &sizes { small: 0.8125rem, body: 1rem, section: 1.25rem, title: 1.875rem }
-        spacing: 0.25rem
-        corners: &corners { control: 4px, card: 8px }
-      - name: Market day
-        why: People buy with a phone outside, so everything is large and clear.
+          background: { light: "#fdf7ff", dark: "#120818" }
+          surface: { light: "#f3e6fa", dark: "#1f1029" }
+          text: { light: "#240b33", dark: "#f6e9ff" }
+          quiet: { light: "#65487a", dark: "#bd9fd1" }
+          line: { light: "#dcc4ea", dark: "#402552" }
+          main: { light: "#8a0fb5", dark: "#e79bff" }
+          on-main: { light: "#ffffff", dark: "#2c0140" }
+          good: { light: "#0b6660", dark: "#6fe0d6" }
+          warning: { light: "#7d4b00", dark: "#ffc46b" }
+          bad: { light: "#a80f4c", dark: "#ff9dbd" }
+        fonts: &fonts { text: "Verdana, sans-serif", title: "Trebuchet MS, sans-serif", code: "ui-monospace, monospace" }
+        sizes: &sizes { small: 1rem, body: 1.25rem, section: 1.5rem, title: 2.5rem }
+        spacing: 0.375rem
+        corners: &corners { control: 24px, card: 28px }
+      - name: Motorway sign
+        why: Everybody reads a road sign at once, so it has the same strong type and only two colors.
         colors:
           <<: *colors
-          main: { light: "#a33b12", dark: "#ffb08f" }
-          on-main: { light: "#ffffff", dark: "#3a1405" }
+          main: { light: "#1a3fc4", dark: "#a9bcff" }
+          on-main: { light: "#ffffff", dark: "#061452" }
         fonts: *fonts
-        sizes: { <<: *sizes, body: 1.125rem, title: 2.25rem }
-        spacing: 0.3rem
-        corners: { control: 10px, card: 16px }
+        sizes: { <<: *sizes, body: 1.375rem, title: 3rem }
+        spacing: 0.5rem
+        corners: { control: 2px, card: 2px }
     chosen: ""
     rules: [One main button on each screen.]
     from: []
     problems: []
-    questions: ["Which direction do you want: Quiet workshop or Market day?"]
+    questions: ["Which direction do you want: Dashboard glow or Motorway sign?"]
   schema:
     type: object
     additionalProperties: false
