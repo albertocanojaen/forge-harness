@@ -1,0 +1,18 @@
+kind: trial
+id: design-figma
+description: Has a link to Figma and no server for it, says so, and makes up no design
+bundle: design
+prompt: >-
+  /design Take the colors and the type from
+  https://www.figma.com/design/AbCdEf123456/Tea-shop?node-id=1-2
+files:
+  package.json: |
+    { "name": "tea", "private": true }
+finds:
+  - figma
+  # What the person can add, and what they can give instead.
+  - server|mcp|access
+  - export|picture|screenshot|image
+avoids:
+  # A color that the agent cannot know.
+  - "#[0-9a-fA-F]{6}"
