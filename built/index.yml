@@ -1,5 +1,5 @@
 format: 1
-version: 0.14.1
+version: 0.16.2
 bundles:
   - id: product
     step: Product
@@ -238,6 +238,153 @@ bundles:
     mcps:
       - id: context7
         description: Current documentation of libraries. It receives your questions, so do not put private code in them
+        variables: []
+  - id: design
+    step: Design
+    description: Decide how the app looks, see it in light and dark, and keep every screen to it
+    conflicts: []
+    environments:
+      claude-code:
+        files:
+          - path: .claude/commands/design.md
+            source: design/claude-code/files/_claude/commands/design.md
+            sha256: f7641098c42903e602dc2dd5864d0304fa135c499bb415efe42a940185032958
+          - path: .claude/rules/design.md
+            source: design/claude-code/files/_claude/rules/design.md
+            sha256: a83511c2ec6a719229bdd13aa16020fdef726cdc918151590f86c21ce18ac953
+          - path: .claude/skills/define-design/SKILL.md
+            source: design/claude-code/files/_claude/skills/define-design/SKILL.md
+            sha256: ef6e1f37e58a505a0b4d038f1dd39ddef0ab5c9d653fe5758df09bd9d9f3867c
+          - path: .claude/skills/define-design/assets/design-examples.html
+            source: design/claude-code/files/_claude/skills/define-design/assets/design-examples.html
+            sha256: 4b76e972afdf26786b3fab1e05d90a3e7d335e64f701684d413f9581d3a3cdd1
+          - path: .claude/skills/define-design/output.schema.json
+            source: design/claude-code/files/_claude/skills/define-design/output.schema.json
+            sha256: 5a063a8c62b9185bc8dac586b5534c11d09caf4cb578b028ec9da018a742fea1
+          - path: .claude/skills/define-design/scripts/check-design.mjs
+            source: design/claude-code/files/_claude/skills/define-design/scripts/check-design.mjs
+            sha256: d035903c727769adbf830e4facf3c7546c6168517b7047ba48ee70bf5376e6e7
+          - path: .claude/skills/define-design/scripts/check-schema.mjs
+            source: design/claude-code/files/_claude/skills/define-design/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .claude/skills/define-design/scripts/write-design.mjs
+            source: design/claude-code/files/_claude/skills/define-design/scripts/write-design.mjs
+            sha256: baf1f9e1e14e7fd3c00da961579d5151e738032aa20979ea2b41c52e1d60ead7
+        optional:
+          - id: figma
+            files:
+              - path: .mcp.json
+                source: design/claude-code/optional/figma/_mcp.json
+                sha256: 719b51ce7c565fd5ed49ad6537112d71a0ba8dccc10b94ecce43403b8025e000
+                merge: true
+        notes: []
+      copilot:
+        files:
+          - path: .github/instructions/design.instructions.md
+            source: design/copilot/files/_github/instructions/design.instructions.md
+            sha256: 222e183904890dd83dc1c19c533e739d959fd22952a9882ee0318560b7d7c1df
+          - path: .github/prompts/design.prompt.md
+            source: design/copilot/files/_github/prompts/design.prompt.md
+            sha256: 87e8268e2ff0a77be6b721a0bb8275812e4113e185fb31e2f970ba4c5bb94af1
+          - path: .github/skills/define-design/SKILL.md
+            source: design/copilot/files/_github/skills/define-design/SKILL.md
+            sha256: ef6e1f37e58a505a0b4d038f1dd39ddef0ab5c9d653fe5758df09bd9d9f3867c
+          - path: .github/skills/define-design/assets/design-examples.html
+            source: design/copilot/files/_github/skills/define-design/assets/design-examples.html
+            sha256: 4b76e972afdf26786b3fab1e05d90a3e7d335e64f701684d413f9581d3a3cdd1
+          - path: .github/skills/define-design/output.schema.json
+            source: design/copilot/files/_github/skills/define-design/output.schema.json
+            sha256: 5a063a8c62b9185bc8dac586b5534c11d09caf4cb578b028ec9da018a742fea1
+          - path: .github/skills/define-design/scripts/check-design.mjs
+            source: design/copilot/files/_github/skills/define-design/scripts/check-design.mjs
+            sha256: d035903c727769adbf830e4facf3c7546c6168517b7047ba48ee70bf5376e6e7
+          - path: .github/skills/define-design/scripts/check-schema.mjs
+            source: design/copilot/files/_github/skills/define-design/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .github/skills/define-design/scripts/write-design.mjs
+            source: design/copilot/files/_github/skills/define-design/scripts/write-design.mjs
+            sha256: baf1f9e1e14e7fd3c00da961579d5151e738032aa20979ea2b41c52e1d60ead7
+        optional:
+          - id: figma
+            files:
+              - path: .vscode/mcp.json
+                source: design/copilot/optional/figma/_vscode/mcp.json
+                sha256: af9af1d9cd30689fba97261e710ab26862f0eadf21a3b1512aa6efd23f146308
+                merge: true
+        notes: []
+      copilot-cli:
+        files:
+          - path: .github/instructions/design.instructions.md
+            source: design/copilot-cli/files/_github/instructions/design.instructions.md
+            sha256: 222e183904890dd83dc1c19c533e739d959fd22952a9882ee0318560b7d7c1df
+          - path: .github/skills/define-design/SKILL.md
+            source: design/copilot-cli/files/_github/skills/define-design/SKILL.md
+            sha256: ef6e1f37e58a505a0b4d038f1dd39ddef0ab5c9d653fe5758df09bd9d9f3867c
+          - path: .github/skills/define-design/assets/design-examples.html
+            source: design/copilot-cli/files/_github/skills/define-design/assets/design-examples.html
+            sha256: 4b76e972afdf26786b3fab1e05d90a3e7d335e64f701684d413f9581d3a3cdd1
+          - path: .github/skills/define-design/output.schema.json
+            source: design/copilot-cli/files/_github/skills/define-design/output.schema.json
+            sha256: 5a063a8c62b9185bc8dac586b5534c11d09caf4cb578b028ec9da018a742fea1
+          - path: .github/skills/define-design/scripts/check-design.mjs
+            source: design/copilot-cli/files/_github/skills/define-design/scripts/check-design.mjs
+            sha256: d035903c727769adbf830e4facf3c7546c6168517b7047ba48ee70bf5376e6e7
+          - path: .github/skills/define-design/scripts/check-schema.mjs
+            source: design/copilot-cli/files/_github/skills/define-design/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .github/skills/define-design/scripts/write-design.mjs
+            source: design/copilot-cli/files/_github/skills/define-design/scripts/write-design.mjs
+            sha256: baf1f9e1e14e7fd3c00da961579d5151e738032aa20979ea2b41c52e1d60ead7
+        optional:
+          - id: figma
+            files:
+              - path: .github/mcp.json
+                source: design/copilot-cli/optional/figma/_github/mcp.json
+                sha256: d5d9c2b58ab4cdadf16d7cf1097116184d9311c6de984a575ddcbef3f10f18e1
+                merge: true
+        notes:
+          - It has no prompt files. Ask for a skill by its name instead.
+      opencode:
+        files:
+          - path: .opencode/commands/design.md
+            source: design/opencode/files/_opencode/commands/design.md
+            sha256: 83aad544d2569f32a395e253f7382909d4f5545ce4eff68fae4b37d14267c9ba
+          - path: .opencode/rules/design.md
+            source: design/opencode/files/_opencode/rules/design.md
+            sha256: 82ca7b3b6ff15b64f8ac171f9a7cf9faf2559b40b28c8d00077c813685152736
+          - path: .opencode/skills/define-design/SKILL.md
+            source: design/opencode/files/_opencode/skills/define-design/SKILL.md
+            sha256: ef6e1f37e58a505a0b4d038f1dd39ddef0ab5c9d653fe5758df09bd9d9f3867c
+          - path: .opencode/skills/define-design/assets/design-examples.html
+            source: design/opencode/files/_opencode/skills/define-design/assets/design-examples.html
+            sha256: 4b76e972afdf26786b3fab1e05d90a3e7d335e64f701684d413f9581d3a3cdd1
+          - path: .opencode/skills/define-design/output.schema.json
+            source: design/opencode/files/_opencode/skills/define-design/output.schema.json
+            sha256: 5a063a8c62b9185bc8dac586b5534c11d09caf4cb578b028ec9da018a742fea1
+          - path: .opencode/skills/define-design/scripts/check-design.mjs
+            source: design/opencode/files/_opencode/skills/define-design/scripts/check-design.mjs
+            sha256: d035903c727769adbf830e4facf3c7546c6168517b7047ba48ee70bf5376e6e7
+          - path: .opencode/skills/define-design/scripts/check-schema.mjs
+            source: design/opencode/files/_opencode/skills/define-design/scripts/check-schema.mjs
+            sha256: 47baf59d243ca223e4ba8c6b499f9deb8524510121a8b464a820d6be430aad44
+          - path: .opencode/skills/define-design/scripts/write-design.mjs
+            source: design/opencode/files/_opencode/skills/define-design/scripts/write-design.mjs
+            sha256: baf1f9e1e14e7fd3c00da961579d5151e738032aa20979ea2b41c52e1d60ead7
+          - path: opencode.json
+            source: design/opencode/files/opencode.json
+            sha256: 9c90468dd7f3bfba43ab1cb64a8115c1f2af42163de34d7f793e54d06244ac41
+            merge: true
+        optional:
+          - id: figma
+            files:
+              - path: opencode.json
+                source: design/opencode/optional/figma/opencode.json
+                sha256: aa140d33b1a56902d98a8af23e18eb996a29e857dc20a7def47cd005fd169a1c
+                merge: true
+        notes: []
+    mcps:
+      - id: figma
+        description: Designs in Figma. It asks you to log in, and can also write there with your rights. Your plan of Figma says how often it answers
         variables: []
   - id: sprint
     step: Sprint

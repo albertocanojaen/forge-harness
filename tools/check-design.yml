@@ -1,0 +1,6 @@
+kind: tool
+id: check-design
+description: Checks that text can be read on its background in light and dark, and that the choice is one of the directions
+file: check-design.mjs
+runs_with: node
+uses: [check-schema, write-design]

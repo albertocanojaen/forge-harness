@@ -1,0 +1,75 @@
+kind: test
+skill: define-design
+cases:
+  - name: directions that a person can choose from
+    valid: true
+    output: &all
+      directions:
+        - &one
+          name: Calm
+          why: People read here.
+          colors: &colors
+            background: { light: "#ffffff", dark: "#141414" }
+            surface: { light: "#f4f3f0", dark: "#1e1e1e" }
+            text: { light: "#1b1b1a", dark: "#ececea" }
+            quiet: { light: "#5c5b57", dark: "#a9a8a3" }
+            line: { light: "#dcdad4", dark: "#34332f" }
+            main: { light: "#1f5a45", dark: "#8fd3b6" }
+            on-main: { light: "#ffffff", dark: "#10261d" }
+            good: { light: "#1a6b32", dark: "#86d69b" }
+            warning: { light: "#8a5300", dark: "#f0c069" }
+            bad: { light: "#a8201a", dark: "#f0948d" }
+          fonts: { text: "Inter, sans-serif", title: "Inter, sans-serif", code: monospace }
+          sizes: { small: 13px, body: 1rem, section: 1.25rem, title: 2rem }
+          spacing: 4px
+          corners: { control: 4px, card: 8px }
+        - { <<: *one, name: Loud }
+      chosen: ""
+      rules: []
+      from: []
+      problems: []
+      questions: [Which one?]
+  - name: a choice with a rule
+    valid: true
+    output: { <<: *all, chosen: Loud, rules: [One main button on each screen.], questions: [] }
+  - name: AC4 of #43 a name that is missing
+    valid: false
+    says: '"spacing" is missing'
+    output:
+      <<: *all
+      directions:
+        - name: Calm
+          why: People read here.
+          colors: *colors
+          fonts: { text: serif, title: serif, code: monospace }
+          sizes: { small: 13px, body: 1rem, section: 1.25rem, title: 2rem }
+          corners: { control: 4px, card: 8px }
+  - name: AC4 of #43 a value that is not CSS
+    valid: false
+    says: "spacing: this does not have the form"
+    output: { <<: *all, directions: [{ <<: *one, spacing: "4px; } body { display: none" }] }
+  - name: AC4 of #43 text that is hard to read in dark
+    valid: false
+    says: '"quiet" on "background" in dark has a contrast of 2'
+    output:
+      <<: *all
+      directions: [{ <<: *one, colors: { <<: *colors, quiet: { light: "#5c5b57", dark: "#555555" } } }]
+  - name: a choice that is no direction
+    valid: false
+    says: 'there is no direction "Blue"'
+    output: { <<: *all, chosen: Blue, rules: [One.] }
+  - name: no choice and no question
+    valid: false
+    says: ask which direction it is
+    output: { <<: *all, questions: [] }
+  - name: AC3 of #44 no direction, because the design cannot be read
+    valid: true
+    output:
+      <<: *all
+      directions: []
+      problems: [There is no server of Figma here.]
+      questions: [Can you give me a picture of the frame?]
+  - name: no direction and no reason
+    valid: false
+    says: say why there is no direction
+    output: { <<: *all, directions: [] }

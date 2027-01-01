@@ -10,6 +10,7 @@ Everything is defined once, in YAML with fixed fields. `pnpm build` makes the fi
 | --- | --- | --- |
 | `product` | Product | `/brief`: agree on the goal, the people and the first version |
 | `architecture` | Architecture | `/architecture`: decide each topic, and what must always hold |
+| `design` | Design | `/design`: two or three directions on one page, and the chosen one as `design/tokens.css`, with rules for every screen. It can start from a design in Figma |
 | `sprint` | Sprint | `/sprint`: small stories, in the format that Forge reads |
 | `build` | Build | `/build`: a story with a test for each criterion, the agent `builder`, and rules for code, security and tests |
 | `fix` | Fix a bug | `/fix`: the cause, a test that failed because of it, and the correction in that place, and the agent `fixer` |
@@ -34,7 +35,7 @@ These have only rules, and only for the files that they are about:
 | `files` | Uploads, who may open a file, and how it and its row stay together |
 | `mobile` | Screens, secrets, a bad network and packages in an app with Expo |
 
-Some have optional MCP servers: `context7`, `github`, `notion` and `playwright`.
+Some have optional MCP servers: `context7`, `figma`, `github`, `notion` and `playwright`.
 
 ## Use it in a repo
 

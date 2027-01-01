@@ -1,0 +1,11 @@
+kind: choice
+skill: define-design
+starts:
+  - "Help me choose the colors, fonts and spacing for this app."
+  - "Our screens all look different. Let us agree on one design system."
+  - "Quiero definir el estilo visual de mi tienda antes de hacer más pantallas."
+not:
+  - says: "The button on the login page does nothing when I click it."
+    instead: fix-bug
+  - says: "Should this shop have one app or separate services?"
+    instead: decide-architecture
