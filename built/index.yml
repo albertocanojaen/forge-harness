@@ -1,5 +1,5 @@
 format: 1
-version: 0.16.1
+version: 0.16.2
 bundles:
   - id: product
     step: Product
@@ -254,7 +254,7 @@ bundles:
             sha256: a83511c2ec6a719229bdd13aa16020fdef726cdc918151590f86c21ce18ac953
           - path: .claude/skills/define-design/SKILL.md
             source: design/claude-code/files/_claude/skills/define-design/SKILL.md
-            sha256: 89182ff74ace3d7b63ff20fad7808dac086f8a94877f549908e107f60be745a9
+            sha256: ef6e1f37e58a505a0b4d038f1dd39ddef0ab5c9d653fe5758df09bd9d9f3867c
           - path: .claude/skills/define-design/assets/design-examples.html
             source: design/claude-code/files/_claude/skills/define-design/assets/design-examples.html
             sha256: 4b76e972afdf26786b3fab1e05d90a3e7d335e64f701684d413f9581d3a3cdd1
@@ -288,7 +288,7 @@ bundles:
             sha256: 87e8268e2ff0a77be6b721a0bb8275812e4113e185fb31e2f970ba4c5bb94af1
           - path: .github/skills/define-design/SKILL.md
             source: design/copilot/files/_github/skills/define-design/SKILL.md
-            sha256: 89182ff74ace3d7b63ff20fad7808dac086f8a94877f549908e107f60be745a9
+            sha256: ef6e1f37e58a505a0b4d038f1dd39ddef0ab5c9d653fe5758df09bd9d9f3867c
           - path: .github/skills/define-design/assets/design-examples.html
             source: design/copilot/files/_github/skills/define-design/assets/design-examples.html
             sha256: 4b76e972afdf26786b3fab1e05d90a3e7d335e64f701684d413f9581d3a3cdd1
@@ -319,7 +319,7 @@ bundles:
             sha256: 222e183904890dd83dc1c19c533e739d959fd22952a9882ee0318560b7d7c1df
           - path: .github/skills/define-design/SKILL.md
             source: design/copilot-cli/files/_github/skills/define-design/SKILL.md
-            sha256: 89182ff74ace3d7b63ff20fad7808dac086f8a94877f549908e107f60be745a9
+            sha256: ef6e1f37e58a505a0b4d038f1dd39ddef0ab5c9d653fe5758df09bd9d9f3867c
           - path: .github/skills/define-design/assets/design-examples.html
             source: design/copilot-cli/files/_github/skills/define-design/assets/design-examples.html
             sha256: 4b76e972afdf26786b3fab1e05d90a3e7d335e64f701684d413f9581d3a3cdd1
@@ -354,7 +354,7 @@ bundles:
             sha256: 82ca7b3b6ff15b64f8ac171f9a7cf9faf2559b40b28c8d00077c813685152736
           - path: .opencode/skills/define-design/SKILL.md
             source: design/opencode/files/_opencode/skills/define-design/SKILL.md
-            sha256: 89182ff74ace3d7b63ff20fad7808dac086f8a94877f549908e107f60be745a9
+            sha256: ef6e1f37e58a505a0b4d038f1dd39ddef0ab5c9d653fe5758df09bd9d9f3867c
           - path: .opencode/skills/define-design/assets/design-examples.html
             source: design/opencode/files/_opencode/skills/define-design/assets/design-examples.html
             sha256: 4b76e972afdf26786b3fab1e05d90a3e7d335e64f701684d413f9581d3a3cdd1

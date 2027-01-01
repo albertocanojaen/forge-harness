@@ -1,6 +1,6 @@
 kind: harness
 name: forge-harness
-version: 0.16.1
+version: 0.16.2
 
 # What a workspace can choose: a bundle for each step, in the order of the work, and then one for each part of the stack.
 bundles:
