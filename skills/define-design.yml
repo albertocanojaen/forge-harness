@@ -9,7 +9,7 @@ description: >-
 input:
   - What the app is for, who uses it and where, and what it should feel like. Ask when you do not know.
   - "In an app that exists: its styles and two or three of its screens."
-  - A design that is there already, such as a picture, a page or exported values.
+  - A design that is there already, such as a link to a frame in Figma, a picture, a page or exported values.
 
 rules:
   - "{{snippet:person-decides}}"
@@ -22,6 +22,13 @@ steps:
     When `design/tokens.css` is there, start from it, and change only what the person asks. Otherwise
     look for the colors, fonts and sizes in the styles of the app. Name in `from` the files that you
     used, and in `problems` what does not fit together, such as five grays.
+  - >-
+    With a link to Figma, read the frame with the tools of its server: `get_variable_defs` for the
+    values, and `get_design_context` and `get_screenshot` for what has no variable. Write nothing
+    there. The first direction is that design. Name in `problems` what the file did not say, such as
+    the dark colors, and that you proposed it. When there is no such server, it has no access, or the
+    link names no frame, say which one it is. Then offer to start from an exported file or a picture,
+    and make up no values for a design that you did not see.
   - >-
     Make two or three directions that are really different. In an app that exists, the first one is
     how it looks now, with its problems corrected. Colors have one job each: `main` is for the most
